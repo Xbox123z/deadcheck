@@ -199,7 +199,16 @@ def get_screen_size(
         if matches:
             w, h = int(matches[-1][0]), int(matches[-1][1])
             return w, h
-    return 960, 540
+    # Last resort: configured CLS-AL00 landscape profile (same env contract
+    # as ci_e2e.py), never the old 960x540 baseline.
+    def _env_int(name: str, default: int) -> int:
+        try:
+            value = int(os.environ.get(name, "") or default)
+        except ValueError:
+            return default
+        return value if value > 0 else default
+
+    return _env_int("DC_SCREEN_W", 2688), _env_int("DC_SCREEN_H", 1216)
 
 
 def get_resumed_activity(

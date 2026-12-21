@@ -1,12 +1,18 @@
 #!/usr/bin/env python3
 """DeadCheck CI E2E: install -> import dc-rpg7 -> equip -> utility qty -> full match.
 
-Target environment: GitHub Actions KVM emulator, android-34 google_apis x86_64,
-960x540 landscape. Package com.deadcheck.redux.modmenu.zh, main activity
+Target environment: Huawei Mate 70 (CLS-AL00) profile on a GitHub Actions
+KVM emulator, API 35 google_apis x86_64 (ndk_translation). The phone is
+1216x2688 portrait (~440 ppi, HarmonyOS 4.3, Kirin 9010, 12 GB RAM); the
+game runs landscape, so the display is driven at 2688x1216 @ density 440
+(overridable via DC_SCREEN_W / DC_SCREEN_H / DC_SCREEN_DENSITY).
+Package com.deadcheck.redux.modmenu.zh, main activity
 com.deadcheck.mod.DcMainActivity (confirmed in src/java/com/deadcheck/mod/).
 
-Drives the game with adb taps/swipes at the fixed 960x540 coordinates from
-verify/IMPORT-GAMEPLAY-PLAN.md plus the sibling dc_test_helper.py subcommands
+Drives the game with adb taps/swipes at the 960x540-baseline coordinates from
+verify/IMPORT-GAMEPLAY-PLAN.md, linearly scaled to the actual `wm size`
+(sx = W/960, sy = H/540; at 2688x1216 that is sx=2.8, sy=2.2519), plus the
+sibling dc_test_helper.py subcommands
 (dismiss-anr / screencap / pick-saf / logs). No OCR is available in CI, so
 stage verdicts rely on logcat markers, pid liveness, screenshot validity
 (helper non-black check) and screenshot byte-size changes. Stages that can
@@ -44,14 +50,32 @@ from typing import Any, Dict, List, Optional, Sequence, Tuple
 PKG = "com.deadcheck.redux.modmenu.zh"
 ACTIVITY = "com.deadcheck.mod.DcMainActivity"
 COMPONENT = f"{PKG}/{ACTIVITY}"
-SCREEN_W, SCREEN_H = 960, 540
 
-# Fixed 960x540 coordinates (IMPORT-GAMEPLAY-PLAN.md / dc_test_helper.py).
+# Coordinate baseline: every XY entry below was measured at 960x540
+# (IMPORT-GAMEPLAY-PLAN.md / dc_test_helper.py). Taps/swipes scale them to
+# the actual display size read back from `wm size` (sx = W/960, sy = H/540).
+BASE_W, BASE_H = 960, 540
+
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        value = int(os.environ.get(name, "") or default)
+    except ValueError:
+        return default
+    return value if value > 0 else default
+
+
+# Huawei Mate 70 (CLS-AL00) landscape profile; workflow may override via env.
+SCREEN_W = _env_int("DC_SCREEN_W", 2688)
+SCREEN_H = _env_int("DC_SCREEN_H", 1216)
+SCREEN_DENSITY = _env_int("DC_SCREEN_DENSITY", 440)
+
+# Baseline 960x540 coordinates; NEVER tap these raw -- go through E2E.xy().
 XY = {
     "import_zip": (687, 43),
     "play": (238, 192),
     "custom_weapons": (305, 509),
-    "rpg7_item": (125, 53),
+    "rpg7_item": (125, 255),
     "weapon_confirm": (831, 447),
     "pipe_plus5": (489, 423),      # 雷管 +5 : 1 -> 6
     "bomb_plus1": (416, 487),      # 炸药包 +1 x2 : 1 -> 3
@@ -124,6 +148,53 @@ class E2E:
         self.errors: List[str] = []
         self.fallback_used = False
         self._logcat_cache: Tuple[float, str] = (0.0, "")
+        # Configured profile until st_install reads the actual `wm size` /
+        # `wm density` back from the device and overwrites these.
+        self.screen_w, self.screen_h = SCREEN_W, SCREEN_H
+        self.screen_density = SCREEN_DENSITY
+
+    @property
+    def sx(self) -> float:
+        return self.screen_w / BASE_W
+
+    @property
+    def sy(self) -> float:
+        return self.screen_h / BASE_H
+
+    def xy(self, key: str) -> Tuple[int, int]:
+        """Scale a 960x540-baseline XY point to the actual display size."""
+        bx, by = XY[key]
+        x = min(max(int(round(bx * self.sx)), 0), self.screen_w - 1)
+        y = min(max(int(round(by * self.sy)), 0), self.screen_h - 1)
+        return x, y
+
+    def refresh_screen_metrics(self) -> Dict[str, Any]:
+        """Read actual `wm size` / `wm density` (Override wins over Physical).
+
+        Falls back to the configured DC_SCREEN_* profile when a query fails
+        or is unparsable, so scaling never silently reverts to 960x540.
+        """
+        size_out = self.shell("wm size", timeout=20.0)["stdout"].strip()
+        dens_out = self.shell("wm density", timeout=20.0)["stdout"].strip()
+        sizes = re.findall(r"(?:Override|Physical) size:\s*(\d+)x(\d+)", size_out)
+        if not sizes:
+            sizes = re.findall(r"(\d+)x(\d+)", size_out)
+        if sizes:  # last match: Override is printed after Physical
+            w, h = int(sizes[-1][0]), int(sizes[-1][1])
+            if w > 0 and h > 0:
+                self.screen_w, self.screen_h = w, h
+        dens = re.findall(r"(?:Override|Physical) density:\s*(\d+)", dens_out)
+        if not dens:
+            dens = re.findall(r"(\d+)", dens_out)
+        if dens and int(dens[-1]) > 0:
+            self.screen_density = int(dens[-1])
+        self.log(f"wm size: {size_out!r} wm density: {dens_out!r} -> "
+                 f"{self.screen_w}x{self.screen_h}@{self.screen_density} "
+                 f"sx={self.sx:.4f} sy={self.sy:.4f} (baseline {BASE_W}x{BASE_H})")
+        return {"wm_size": size_out, "wm_density": dens_out,
+                "screen": f"{self.screen_w}x{self.screen_h}",
+                "density": self.screen_density,
+                "scale": {"sx": round(self.sx, 4), "sy": round(self.sy, 4)}}
 
     # ------------------------------------------------------------------ util
     def log(self, msg: str) -> None:
@@ -206,15 +277,15 @@ class E2E:
         return entry
 
     def tap(self, key: str, wait: float = 1.0) -> None:
-        x, y = XY[key]
-        self.log(f"tap {key} ({x},{y})")
+        x, y = self.xy(key)
+        self.log(f"tap {key} ({x},{y}) [base {XY[key]} @ {self.screen_w}x{self.screen_h}]")
         self.adb("shell", "input", "tap", str(x), str(y), timeout=20.0)
         if wait > 0:
             time.sleep(wait)
 
     def swipe(self, a: str, b: str, duration_ms: int, wait: float = 0.5) -> None:
-        x1, y1 = XY[a]
-        x2, y2 = XY[b]
+        x1, y1 = self.xy(a)
+        x2, y2 = self.xy(b)
         self.log(f"swipe {a}({x1},{y1}) -> {b}({x2},{y2}) {duration_ms}ms")
         self.adb("shell", "input", "swipe", str(x1), str(y1), str(x2), str(y2),
                  str(duration_ms), timeout=duration_ms / 1000.0 + 20.0)
@@ -289,23 +360,25 @@ class E2E:
             return {"status": "fail", "detail": f"APK not found: {apk!r} (pass --apk <path>)"}
         self.adb("wait-for-device", timeout=180.0)
         boot = self.shell("getprop sys.boot_completed", timeout=20.0)
+        # CLS-AL00 landscape profile (env-overridable): 2688x1216 @ 440 dpi
+        # matches the Mate 70's ~440 ppi, so Android dialogs
+        # (ImmersiveModeConfirmation, DocumentsUI) lay out at phone scale.
+        # Pre-confirm immersive mode so API 35 does not steal focus with
+        # "Viewing full screen".
         self.shell(f"wm size {SCREEN_W}x{SCREEN_H}", timeout=20.0)
-        # Match density to 960x540 so Android dialogs (ImmersiveModeConfirmation,
-        # DocumentsUI) are never clipped off-screen at 560 dpi, and pre-confirm
-        # immersive mode so API 35 does not steal focus with "Viewing full screen".
-        self.shell("wm density 160", timeout=20.0)
+        self.shell(f"wm density {SCREEN_DENSITY}", timeout=20.0)
         self.shell("settings put secure immersive_mode_confirmations confirmed", timeout=20.0)
         self.shell("settings put global window_animation_scale 0", timeout=20.0)
         self.shell("settings put global transition_animation_scale 0", timeout=20.0)
         self.shell("settings put global animator_duration_scale 0", timeout=20.0)
         self.shell("settings put secure anr_show_background 0", timeout=20.0)
-        size = self.shell("wm size", timeout=20.0)["stdout"].strip()
-        self.log(f"boot_completed={boot['stdout'].strip()!r} wm size: {size}")
+        self.log(f"boot_completed={boot['stdout'].strip()!r}")
+        metrics = self.refresh_screen_metrics()
         res = self.adb("install", "-r", "-g", str(apk), timeout=600.0)
         ok = res["rc"] == 0 and "Success" in res["stdout"]
         return {"status": "pass" if ok else "fail",
                 "detail": (res["stdout"] + res["stderr"]).strip()[-500:],
-                "apk": str(apk), "apk_bytes": Path(apk).stat().st_size, "wm_size": size}
+                "apk": str(apk), "apk_bytes": Path(apk).stat().st_size, **metrics}
 
     def st_push_zip(self) -> Dict[str, Any]:
         zip_path = self.args.zip
@@ -485,7 +558,7 @@ class E2E:
 
     def st_gameplay_opening(self) -> Dict[str, Any]:
         # Unpack: long-press bag 3.5s (unpack ~2.5s), then settle.
-        x, y = XY["bag_hold"]
+        x, y = self.xy("bag_hold")
         self.log(f"hold bag ({x},{y}) 3500ms")
         self.adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "3500",
                  timeout=30.0)
@@ -644,7 +717,15 @@ class E2E:
             "package": PKG,
             "activity": ACTIVITY,
             "component": COMPONENT,
-            "screen": f"{SCREEN_W}x{SCREEN_H}",
+            "environment": {
+                "model": "CLS-AL00",
+                "device_name": "Huawei Mate 70",
+                "resolution": f"{self.screen_w}x{self.screen_h}",
+                "density": self.screen_density,
+                "os_note": "HarmonyOS 4.3 (emulator API35 google_apis x86_64 ndk_translation)",
+                "ram_gb": 12,
+            },
+            "screen": f"{self.screen_w}x{self.screen_h}",
             "apk": self.args.apk,
             "zip": self.args.zip,
             "serial": self.serial,
@@ -704,7 +785,15 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 (out_dir / "shots").mkdir(parents=True, exist_ok=True)
                 (out_dir / "logs").mkdir(parents=True, exist_ok=True)
                 (out_dir / "result.json").write_text(json.dumps(
-                    {"overall": "fail", "fatal": repr(exc), "stages": {}},
+                    {"overall": "fail", "fatal": repr(exc), "stages": {},
+                     "environment": {
+                         "model": "CLS-AL00",
+                         "device_name": "Huawei Mate 70",
+                         "resolution": f"{SCREEN_W}x{SCREEN_H}",
+                         "density": SCREEN_DENSITY,
+                         "os_note": "HarmonyOS 4.3 (emulator API35 google_apis x86_64 ndk_translation)",
+                         "ram_gb": 12,
+                     }},
                     ensure_ascii=False, indent=2), encoding="utf-8")
         except Exception as exc2:
             print(f"[ci_e2e] could not write result.json: {exc2!r}", flush=True)

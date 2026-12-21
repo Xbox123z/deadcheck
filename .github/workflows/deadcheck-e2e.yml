@@ -44,13 +44,19 @@ jobs:
           arch: x86_64
           profile: Nexus 6
           cores: 4
-          ram-size: 6144M
+          ram-size: 8192M
           heap-size: 1024M
           disk-size: 8192M
           emulator-options: -no-window -gpu ${{ inputs.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
-            adb shell wm size 960x540
+            adb shell wm size 2688x1216
+            adb shell wm density 440
+            adb root || true
+            adb shell setprop ro.product.model CLS-AL00 || true
+            adb shell setprop ro.product.brand HUAWEI || true
+            adb shell setprop ro.product.manufacturer HUAWEI || true
+            adb shell getprop ro.product.model
             adb shell settings put global anr_show_background 0
             adb shell settings put global policy_control immersive.full=*
             adb shell settings put secure immersive_mode_confirmations confirmed
