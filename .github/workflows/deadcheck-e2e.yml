@@ -1,0 +1,51 @@
+name: deadcheck-e2e
+on:
+  workflow_dispatch:
+    inputs:
+      match_minutes:
+        description: match loop minutes
+        default: "12"
+permissions:
+  contents: read
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+      - name: Download APK and zip
+        run: |
+          curl -L --fail -o dc.apk https://github.com/Xbox123z/deadcheck/releases/download/v1.2-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk
+          ls -l dc.apk DeadCheck-Android-dc-rpg7-1.12.0-android.zip
+          sha256sum dc.apk
+      - name: Run emulator E2E
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          cores: 4
+          ram-size: 6144M
+          heap-size: 1024M
+          disk-size: 8192M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            adb shell wm size 960x540
+            adb shell settings put global anr_show_background 0
+            pip install -q pillow
+            python3 verify/ci_e2e.py --apk dc.apk --zip DeadCheck-Android-dc-rpg7-1.12.0-android.zip --out-dir ci-e2e-out --match-minutes ${{ inputs.match_minutes }}
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: deadcheck-e2e-evidence
+          path: ci-e2e-out
+          if-no-files-found: warn
