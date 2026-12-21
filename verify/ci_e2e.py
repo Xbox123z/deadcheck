@@ -382,6 +382,7 @@ class E2E:
         return entry
 
     def tap(self, key: str, wait: float = 1.0) -> None:
+        self.dismiss_anr()
         x, y = self.xy(key)
         src = (f"abs{ABS_XY[key]}@{REF_W}x{REF_H}" if key in ABS_XY
                else "overlay-formula" if self._overlay_xy(key) is not None
