@@ -418,6 +418,30 @@ class E2E:
         if wait > 0:
             time.sleep(wait)
 
+    def hold_drag(self, x1, y1, x2, y2, hold=4.0, steps=8):
+        """Touch down, drag in steps, HOLD deflected, release.
+
+        run15/run16: `input swipe` linear drag never moved the player
+        (same spawn spot for 37 rounds). motionevent with a held MOVE
+        keeps the virtual joystick deflected like a real thumb.
+        Coordinates are absolute 2688x1216 reference, scaled here.
+        """
+        sx = self.screen_w / REF_W; sy = self.screen_h / REF_H
+        pts = [(int((x1 + (x2 - x1) * i / steps) * sx),
+                int((y1 + (y2 - y1) * i / steps) * sy)) for i in range(steps + 1)]
+        cmds = [f"input motionevent DOWN {pts[0][0]} {pts[0][1]}"]
+        cmds += [f"input motionevent MOVE {x} {y}; sleep 0.08" for x, y in pts[1:]]
+        cmds.append(f"sleep {hold}")
+        cmds.append(f"input motionevent UP {pts[-1][0]} {pts[-1][1]}")
+        self.log(f"hold_drag {pts[0]}->{pts[-1]} hold={hold}s")
+        self.shell("; ".join(cmds), timeout=hold + 30.0)
+
+    def hold_tap(self, key, hold=1.2):
+        x, y = self.xy(key)
+        self.log(f"hold_tap {key} ({x},{y}) {hold}s")
+        self.shell(f"input motionevent DOWN {x} {y}; sleep {hold}; "
+                   f"input motionevent UP {x} {y}", timeout=hold + 30.0)
+
     def swipe(self, a: str, b: str, duration_ms: int, wait: float = 0.5) -> None:
         x1, y1 = self.xy(a)
         x2, y2 = self.xy(b)
@@ -887,21 +911,27 @@ class E2E:
         time.sleep(3.0)
         self.dismiss_anr()
         self.shot("unpack")
-        # Move forward, fire RPG-7, reload (3.4s), fire again.
-        self.swipe("joystick", "joystick_fwd", 3000)
-        self.swipe("aim_from", "aim_to", 400)
+        # Turn around (spawn faces skyline; store is behind) and move
+        # with held joystick deflection; explore shots prove movement.
+        for i in range(4):
+            self.hold_drag(1900, 500, 1000, 500, hold=0.3)
+        self.shot("turned-around")
+        self.hold_drag(415, 925, 415, 745, hold=6.0)
+        self.shot("moved-forward")
         self.tap("fire", wait=2.0)
         self.shot("fire-rpg7-1")
         self.tap("reload", wait=4.0)
         self.tap("fire", wait=2.0)
         self.shot("fire-rpg7-2")
-        # Pipe bomb: select slot, throw with fire.
+        # Pipe bomb: select slot, hold-release fire to throw.
         self.tap("pipe_slot", wait=1.5)
-        self.tap("fire", wait=2.0)
+        self.hold_tap("fire", hold=1.2)
+        time.sleep(2.0)
         self.shot("pipe-bomb-thrown")
-        # Bomb bag: select slot, throw/place with fire.
+        # Bomb bag: select slot, hold-release fire.
         self.tap("bomb_slot", wait=1.5)
-        self.tap("fire", wait=2.0)
+        self.hold_tap("fire", hold=1.2)
+        time.sleep(2.0)
         entry = self.shot("bomb-bag-thrown")
         # Switch back to gun1 (RPG-7) so match loop fires weapon & surrender works
         self.tap("gun1", wait=1.5)
@@ -944,12 +974,13 @@ class E2E:
             # Correct ABS joystick now; move longer, fire a burst, and
             # every 4th round throw a pipe bomb at own feet (aim down)
             # for natural self-damage death -> AfterMath (not surrender).
-            self.swipe("joystick", "joystick_fwd", 4000, wait=0.0)
+            self.hold_drag(415, 925, 415, 745, hold=5.0)
             if rounds % 4 == 0:
                 self.tap("pipe_slot", wait=1.0)
-                self.swipe("aim_down_from", "aim_down_to", 500, wait=0.0)
-                self.tap("fire", wait=0.5)
+                self.hold_drag(1500, 400, 1500, 900, hold=0.3)
+                self.hold_tap("fire", hold=1.2)
                 self.tap("gun1", wait=0.5)
+                self.hold_drag(1500, 900, 1500, 400, hold=0.3)
             else:
                 self.swipe("aim_from", "aim_to", 400, wait=0.0)
                 for _ in range(3):
