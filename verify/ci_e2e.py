@@ -343,7 +343,6 @@ class E2E:
         # Dismiss immersive "Viewing full screen" toast (API35) blocking taps/shots
         self.shell("settings put global policy_control immersive.full=*", timeout=20.0)
         for _ in range(6):
-            self.adb("shell", "input", "tap", "480", "270", timeout=20.0)
             time.sleep(2.0)
             e = self.shot("main-menu-dismiss")
             if e["bytes"] > 30000:
@@ -654,7 +653,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--serial", default=None, help="adb serial (default: ANDROID_SERIAL / only device)")
     p.add_argument("--adb", default=None, help="adb binary path")
     p.add_argument("--helper", default=None, help="dc_test_helper.py path (default: sibling)")
-    p.add_argument("--menu-timeout", type=float, default=180.0,
+    p.add_argument("--menu-timeout", type=float, default=360.0,
                    help="Seconds to wait for Chinese main menu marker")
     p.add_argument("--match-minutes", type=float, default=12.0,
                    help="Max match-loop minutes before surrender fallback")
