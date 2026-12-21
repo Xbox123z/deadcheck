@@ -6,7 +6,7 @@ on:
         description: match loop minutes
         default: "12"
       api_level:
-        default: "34"
+        default: "35"
       target:
         default: "google_apis"
       gpu:
@@ -16,7 +16,7 @@ on:
         default: ""
       apk_url:
         description: apk download url
-        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.2-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk"
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.3-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk"
 permissions:
   contents: read
 jobs:

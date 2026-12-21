@@ -340,6 +340,14 @@ class E2E:
                 last_shot = time.time()
             time.sleep(2.0)
         self.dismiss_anr()
+        # Dismiss immersive "Viewing full screen" toast (API35) blocking taps/shots
+        self.shell("settings put global policy_control immersive.full=*", timeout=20.0)
+        for _ in range(6):
+            self.adb("shell", "input", "tap", "480", "270", timeout=20.0)
+            time.sleep(2.0)
+            e = self.shot("main-menu-dismiss")
+            if e["bytes"] > 30000:
+                break
         entry = self.shot("main-menu")
         sizes.append(entry["bytes"])
         shot_ok = shot_ok or entry["ok"]
