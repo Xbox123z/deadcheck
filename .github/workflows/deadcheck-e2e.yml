@@ -5,6 +5,12 @@ on:
       match_minutes:
         description: match loop minutes
         default: "12"
+      api_level:
+        default: "34"
+      target:
+        default: "google_apis"
+      gpu:
+        default: "swiftshader_indirect"
       launch_pkg:
         description: optional package to monkey-launch first (isolation test)
         default: ""
@@ -33,15 +39,15 @@ jobs:
       - name: Run emulator E2E
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
-          target: google_apis
+          api-level: ${{ inputs.api_level }}
+          target: ${{ inputs.target }}
           arch: x86_64
           profile: Nexus 6
           cores: 4
           ram-size: 6144M
           heap-size: 1024M
           disk-size: 8192M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: |
             adb shell wm size 960x540
