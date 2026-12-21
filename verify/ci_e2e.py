@@ -129,6 +129,7 @@ ABS_XY = {
     "utility_confirm": (2156, 1016),
     "convenience_store": (605, 275),
     "map_blue_block": (1623, 423),
+    "map_confirm_abs": (1995, 985),
     "companion_dropdown": (1623, 297),
     "map_settings_below": (1509, 982),
 }
@@ -786,6 +787,7 @@ class E2E:
         before = self.shot("map-probe-start")["bytes"]
         probes = (
             ("convenience_store", "map-selected", 8.0),
+            ("map_confirm_abs", "map-confirm-abs-probe", 30.0),
             ("map_blue_block", "map-blue-block-probe", 15.0),
             ("convenience_store", "map-selected-2", 15.0),
             ("companion_dropdown", "companion-dropdown", 5.0),
