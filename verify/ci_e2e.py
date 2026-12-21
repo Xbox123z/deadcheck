@@ -12,7 +12,13 @@ com.deadcheck.mod.DcMainActivity (confirmed in src/java/com/deadcheck/mod/).
 Drives the game with adb taps/swipes at the 960x540-baseline coordinates from
 verify/IMPORT-GAMEPLAY-PLAN.md, linearly scaled to the actual `wm size`
 (sx = W/960, sy = H/540; at 2688x1216 that is sx=2.8, sy=2.2519), plus the
-sibling dc_test_helper.py subcommands
+exceptions measured on the run10 2688x1216 evidence: IMGUI overlay
+buttons (import_zip / pipe_plus5 / bomb_plus1) use the exact overlay
+formula in E2E._overlay_xy (pipe +5 -> (684,987), bomb +1 -> (582,1116)
+at 2688x1216; both collapse to the 960x540 baseline), and
+convenience_store / map_confirm / map_settings_below use absolute
+2688x1216 reference points scaled by (W/2688, H/1216). Sibling
+dc_test_helper.py subcommands
 (dismiss-anr / screencap / pick-saf / logs). No OCR is available in CI, so
 stage verdicts rely on logcat markers, pid liveness, screenshot validity
 (helper non-black check) and screenshot byte-size changes. Stages that can
@@ -77,11 +83,12 @@ XY = {
     "custom_weapons": (305, 509),
     "rpg7_item": (125, 255),
     "weapon_confirm": (831, 447),
-    "pipe_plus5": (489, 423),      # 雷管 +5 : 1 -> 6
-    "bomb_plus1": (416, 487),      # 炸药包 +1 x2 : 1 -> 3
+    "pipe_plus5": (489, 423),      # 雷管 +5 : 1 -> 6 (xy: overlay formula)
+    "bomb_plus1": (416, 487),      # 炸药包 +1 x2 : 1 -> 3 (xy: overlay formula)
     "utility_confirm": (845, 451),
-    "convenience_store": (147, 125),
-    "map_confirm": (770, 436),
+    "convenience_store": (147, 125),  # 960 ref only; xy: ABS_XY (605,275)@2688
+    "map_confirm": (770, 436),        # xy: ABS_XY (2156,982)@2688 (same scaled)
+    "map_settings_below": (539, 436), # 960 ref only; xy: ABS_XY (1509,982)@2688
     "bag_hold": (886, 291),        # long-press >=3.2s to unpack
     "gun1": (387, 440),
     "gun2": (537, 440),
@@ -96,6 +103,21 @@ XY = {
     "menu": (886, 54),
     "surrender": (203, 70),
     "back_to_menu": (767, 469),
+}
+
+# Absolute reference points measured on run10 screenshots at 2688x1216
+# (CLS-AL00). xy() scales them by (W/2688, H/1216), so 960x540 stays
+# proportional: convenience_store -> (216,122), map_confirm -> (770,436),
+# map_settings_below -> (539,436). Linear 960-baseline scaling put
+# convenience_store at (412,281)@2688 -- left of the actual tile centre
+# (605,275) -- and there is no visible confirm button at (2156,982)
+# (settings panel sits right-of-centre, ~x1274-1744, bottom ~y900), so
+# st_map_hud probes map_confirm and below-settings only as fallbacks.
+REF_W, REF_H = 2688, 1216
+ABS_XY = {
+    "convenience_store": (605, 275),
+    "map_confirm": (2156, 982),
+    "map_settings_below": (1509, 982),
 }
 
 IMPORT_LOG_MARKERS = [
@@ -161,8 +183,66 @@ class E2E:
     def sy(self) -> float:
         return self.screen_h / BASE_H
 
+    def _overlay_xy(self, key: str) -> Optional[Tuple[int, int]]:
+        """Exact IMGUI overlay coordinates from dcmod_main.cpp (min/max capped, non-linear).
+
+        Run10 (2688x1216): pipe_plus5 -> (684,987), bomb_plus1 -> (582,1116),
+        matching the panel button centres in 12-utility-selector.png; at
+        960x540 both collapse to the XY baseline (489,423) / (416,487).
+        Linear scaling from 960 missed both buttons in run10.
+        """
+        if key not in ("import_zip", "pipe_plus5", "bomb_plus1"):
+            return None
+        sw, sh = float(self.screen_w), float(self.screen_h)
+        margin = max(16.0, sh * 0.025)
+        if key == "import_zip":
+            imp_w = max(210.0, sw * 0.21)
+            imp_h = max(54.0, sh * 0.085)
+            stats_left = sw - 152.0 * (sh / 540.0)
+            imp_x = stats_left - imp_w - margin
+            return int(round(imp_x + imp_w * 0.5)), int(round(margin + imp_h * 0.5))
+        confirm_left = sw - 226.0 * (sh / 540.0)
+        panel_w = min(sw * 0.62, 820.0, confirm_left - margin * 2.0)
+        panel_h = max(175.0, sh * 0.28)
+        px = margin
+        py = sh - panel_h - margin
+        header_h = max(34.0, panel_h * 0.22)
+        row_h = (panel_h - header_h - 20.0) * 0.5
+        inner_pad = 16.0
+        name_w = panel_w * 0.22
+        ctrl_start = px + inner_pad + name_w
+        ctrl_w = panel_w - inner_pad * 2.0 - name_w
+        gap = 8.0
+        cell_w = (ctrl_w - gap * 5.0) / 6.0
+        if key == "pipe_plus5":
+            ry = py + header_h + 6.0
+            cx = ctrl_start + 4 * (cell_w + gap)
+            return int(round(cx + cell_w * 0.5)), int(round(ry + row_h * 0.5))
+        if key == "bomb_plus1":
+            ry = py + header_h + 6.0 + (row_h + 6.0)
+            cx = ctrl_start + 3 * (cell_w + gap)
+            return int(round(cx + cell_w * 0.5)), int(round(ry + row_h * 0.5))
+        return None
+
     def xy(self, key: str) -> Tuple[int, int]:
-        """Scale a 960x540-baseline XY point to the actual display size."""
+        """Map a coordinate key to actual display pixels.
+
+        Order: exact IMGUI overlay formula (import_zip/pipe_plus5/
+        bomb_plus1, from actual W/H) -> absolute 2688x1216 reference
+        scaled by (W/2688, H/1216) (convenience_store/map_confirm/
+        map_settings_below) -> linear 960x540 baseline scaling.
+        """
+        ov = self._overlay_xy(key)
+        if ov is not None:
+            return (
+                min(max(ov[0], 0), self.screen_w - 1),
+                min(max(ov[1], 0), self.screen_h - 1),
+            )
+        if key in ABS_XY:
+            ax, ay = ABS_XY[key]
+            x = min(max(int(round(ax * self.screen_w / REF_W)), 0), self.screen_w - 1)
+            y = min(max(int(round(ay * self.screen_h / REF_H)), 0), self.screen_h - 1)
+            return x, y
         bx, by = XY[key]
         x = min(max(int(round(bx * self.sx)), 0), self.screen_w - 1)
         y = min(max(int(round(by * self.sy)), 0), self.screen_h - 1)
@@ -278,7 +358,9 @@ class E2E:
 
     def tap(self, key: str, wait: float = 1.0) -> None:
         x, y = self.xy(key)
-        self.log(f"tap {key} ({x},{y}) [base {XY[key]} @ {self.screen_w}x{self.screen_h}]")
+        src = (f"abs{ABS_XY[key]}@{REF_W}x{REF_H}" if key in ABS_XY
+               else f"base {XY[key]}")
+        self.log(f"tap {key} ({x},{y}) [{src} @ {self.screen_w}x{self.screen_h}]")
         self.adb("shell", "input", "tap", str(x), str(y), timeout=20.0)
         if wait > 0:
             time.sleep(wait)
@@ -524,26 +606,51 @@ class E2E:
         return {"status": status,
                 "detail": f"qty_log_雷管6_炸药包3={qty_ok} pid={pid}", "pid": pid}
 
-    def st_map_hud(self) -> Dict[str, Any]:
-        self.tap("convenience_store", wait=1.5)
-        self.shot("map-selected")
-        before = self.shots[-1]["bytes"] if self.shots else 0
-        self.tap("map_confirm", wait=2.0)
-        # Plan: load 30-90s TCG -> poll <=60s KVM, shot every ~10s.
-        deadline = time.time() + 60.0
-        scene1 = False
-        last_shot = 0.0
-        sizes: List[int] = []
+    def _wait_scene1(self, timeout: float, sizes: List[int], slug: str) -> bool:
+        """Poll logcat for latest scene buildIndex==1; shot every ~10s."""
+        deadline = time.time() + timeout
+        last_shot = time.time()
         while time.time() < deadline:
             scenes = SCENE_MARKER_RE.findall(self.logcat())
             if scenes and scenes[-1] == "1":
-                scene1 = True
-                break
+                return True
             if time.time() - last_shot >= 10.0:
                 self.dismiss_anr()
-                sizes.append(self.shot("loading")["bytes"])
+                sizes.append(self.shot(slug)["bytes"])
                 last_shot = time.time()
-            time.sleep(2.0)
+            time.sleep(1.5)
+        scenes = SCENE_MARKER_RE.findall(self.logcat(max_age=0))
+        return bool(scenes and scenes[-1] == "1")
+
+    def st_map_hud(self) -> Dict[str, Any]:
+        # Run10: linear convenience_store (412,281)@2688 missed the tile
+        # (actual centre ~(605,275)) and map_confirm (2156,982) has no
+        # visible button -- settings panel is right-of-centre with no
+        # confirm under it. So: tap the tile (ABS_XY), screenshot, poll
+        # scene; only if still not scene1, re-tap the tile (select-then-
+        # confirm), then probe the old right-bottom point and below the
+        # settings panel, polling scene after each. First hit wins;
+        # later probes are skipped once scene1 is seen.
+        sizes: List[int] = []
+        attempts: List[str] = []
+        self.tap("convenience_store", wait=1.5)
+        attempts.append(f"convenience_store{self.xy('convenience_store')}")
+        self.shot("map-selected")
+        before = self.shots[-1]["bytes"] if self.shots else 0
+        scene1 = self._wait_scene1(6.0, sizes, "loading")
+        # (key, shot slug, poll seconds) fallbacks, in order.
+        for key, slug, poll in (
+            ("convenience_store", "map-selected-2", 20.0),
+            ("map_confirm", "map-confirm-probe", 20.0),
+            ("map_settings_below", "map-settings-below-probe", 25.0),
+        ):
+            if scene1:
+                break
+            self.log(f"map_hud: no scene1 yet; probing {key} {self.xy(key)}")
+            self.tap(key, wait=1.5)
+            attempts.append(f"{key}{self.xy(key)}")
+            self.shot(slug)
+            scene1 = self._wait_scene1(poll, sizes, "loading")
         time.sleep(3.0)  # let HUD settle after scene switch
         self.dismiss_anr()
         entry = self.shot("hud-start")
@@ -553,8 +660,9 @@ class E2E:
             ("unknown" if pid and entry["ok"] else "fail")
         return {"status": status,
                 "detail": f"scene_buildIndex1={scene1} pid={pid} hud_bytes={entry['bytes']} "
-                          f"pre_load_bytes={before} size_changed={entry['bytes'] != before}",
-                "pid": pid, "loading_shot_sizes": sizes}
+                          f"pre_load_bytes={before} size_changed={entry['bytes'] != before} "
+                          f"attempts={attempts}",
+                "pid": pid, "loading_shot_sizes": sizes, "attempts": attempts}
 
     def st_gameplay_opening(self) -> Dict[str, Any]:
         # Unpack: long-press bag 3.5s (unpack ~2.5s), then settle.
