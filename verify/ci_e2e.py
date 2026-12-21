@@ -129,30 +129,31 @@ XY = {
 # candidate (REVIEW §2 R2 / §4.2).
 REF_W, REF_H = 2688, 1216
 ABS_XY = {
-    # run15 measured @2688x1216: linear 960-scaling missed these.
-    # custom_weapons button centre ~(696,1149) (scaled tap (854,1146)
-    # landed right of the button -> RPG-7 never equipped, TAC-V6 on HUD);
-    # HUD joystick centre ~(415,925), slots gun (1110/1480,1035),
-    # utility (1110/1480,1175), fire (2350,900), reload (2015,840),
-    # bag (2395,660), surrender (650,105).
+    # run15/run17 measured @2688x1216 (sub-pixel verified via circle fits & level1 RectTransforms):
+    # custom_weapons ~(696,1149); HUD joystick resting centre (421,921),
+    # slots gun (1110/1487,1035), utility (1110/1487,1165), fire (2314,899),
+    # reload (2023,839), bag (2363,661), end_op (335,106), surrender (649,106),
+    # pause menu (2361,64), AfterMath BackToMenu (2063,1106).
     "custom_weapons": (696, 1149),
     "rpg7_item": (285, 574),
     "weapon_confirm": (2390, 1005),
-    "bag_hold": (2395, 660),
+    "bag_hold": (2363, 661),
     "gun1": (1110, 1035),
-    "gun2": (1480, 1035),
-    "fire": (2350, 900),
-    "reload": (2015, 840),
-    "pipe_slot": (1110, 1175),
-    "bomb_slot": (1480, 1175),
-    "joystick": (415, 925),
-    "joystick_fwd": (415, 745),
+    "gun2": (1487, 1035),
+    "fire": (2314, 899),
+    "reload": (2023, 839),
+    "pipe_slot": (1110, 1165),
+    "bomb_slot": (1487, 1165),
+    "joystick": (421, 921),
+    "joystick_fwd": (421, 740),
     "aim_from": (1500, 500),
     "aim_to": (1700, 500),
     "aim_down_from": (1500, 450),
     "aim_down_to": (1500, 850),
-    "menu": (2355, 70),
-    "surrender": (650, 105),
+    "menu": (2361, 64),
+    "end_op": (335, 106),
+    "surrender": (649, 106),
+    "back_to_menu": (2063, 1106),
     "utility_confirm": (2156, 1016),
     "convenience_store": (605, 275),
     "map_blue_block": (1623, 423),
@@ -171,6 +172,16 @@ MAIN_MENU_MARKER = "Drawing top-right [导入模组 (ZIP)] button"
 UTILITY_PANEL_MARKER = "Drawing custom utility quantity panel"
 UTILITY_QTY_MARKER = "Custom utility quantities updated: 雷管=6, 炸药包=3"
 UTILITY_QTY_RE = re.compile(r"Custom utility quantities updated: 雷管=(\d+), 炸药包=(\d+)")
+RPG7_EQUIPPED_MARKERS = (
+    "[MODS Content] Equipped dc-rpg7 in slot 1",
+    "RPG-7 equipped in slot 1",
+)
+BAG_UNPACKED_MARKER = "WeaponManager.UnpackBag completed"
+FIRST_SHOT_MARKER = "GameEventManager.TriggerFirstShot"
+PIPE_THREW_MARKER = "Threw utility in slot 2 -> remaining=5"
+BOMB_THREW_MARKER = "Threw utility in slot 3 -> remaining=2"
+TAKE_DAMAGE_MARKER = "PlayerHealth.TakeDamage"
+BACK_TO_MENU_MARKER = "UIManager.BackToMenu called"
 # Crash lines only count when attributable to the game pid/package
 # (REVIEW §4.5): run10 counted 2 ANRs of other apps (gms/wallpaper)
 # while the game pid stayed alive the whole run.
@@ -221,6 +232,9 @@ class E2E:
         self.fallback_used = False
         self.game_pids: set = set()  # every pid pidof(PKG) ever returned
         self._logcat_cache: Tuple[float, str] = (0.0, "")
+        self._scene1_ts: str = ""
+        self._unpacked: bool = False
+        self._first_shot: bool = False
         # Configured profile until st_install reads the actual `wm size` /
         # `wm density` back from the device and overwrites these.
         self.screen_w, self.screen_h = SCREEN_W, SCREEN_H
@@ -437,11 +451,62 @@ class E2E:
         self.log(f"hold_drag {pts[0]}->{pts[-1]} hold={hold}s")
         self.shell("; ".join(cmds), timeout=hold + 30.0)
 
-    def hold_tap(self, key, hold=1.2):
+    def hold_tap(self, key: str, hold: float = 4.5) -> None:
+        """Press DOWN, hold across >=1 Unity frame (0.31 FPS -> ~3.2s/frame), then UP."""
         x, y = self.xy(key)
-        self.log(f"hold_tap {key} ({x},{y}) {hold}s")
+        self.log(f"hold_tap {key} ({x},{y}) {hold:.1f}s")
         self.shell(f"input motionevent DOWN {x} {y}; sleep {hold}; "
                    f"input motionevent UP {x} {y}", timeout=hold + 30.0)
+
+    def hold_until_marker(self, key: str, marker: str, max_hold: float = 65.0,
+                          min_hold: float = 5.0, poll_interval: float = 2.5) -> bool:
+        """Keep touch DOWN until DcMod logcat emits marker after baseline, then release UP.
+
+        ONLY use for IsPressed()-style holds (e.g. BagButton), never for rising-edge
+        WasPressedThisFrame() inputs (use hold_tap retry loop for those).
+        """
+        x, y = self.xy(key)
+        baseline_ts = self._last_marker_ts(self.dcmod_logcat(), marker)
+        self.log(f"hold_until_marker {key} ({x},{y}) waiting for {marker!r} "
+                 f"(min={min_hold:.1f}s max={max_hold:.1f}s)")
+        t_start = time.time()
+        found = False
+        self.shell(f"input motionevent DOWN {x} {y}", timeout=15.0)
+        try:
+            while time.time() - t_start < max_hold:
+                time.sleep(poll_interval)
+                elapsed = time.time() - t_start
+                if elapsed < min_hold:
+                    continue
+                cur = self.dcmod_logcat()
+                if self._last_marker_ts(cur, marker) > baseline_ts:
+                    found = True
+                    self.log(f"hold_until_marker {key}: hit {marker!r} at +{elapsed:.1f}s")
+                    break
+        finally:
+            self.shell(f"input motionevent UP {x} {y}", timeout=15.0)
+        return found
+
+    def wait_for_marker(self, marker: str, baseline_ts: str, timeout: float = 45.0,
+                        poll_interval: float = 3.0) -> bool:
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            cur = self.dcmod_logcat()
+            if self._last_marker_ts(cur, marker) > baseline_ts:
+                return True
+            time.sleep(poll_interval)
+        return self._last_marker_ts(self.dcmod_logcat(), marker) > baseline_ts
+
+    def dcmod_logcat(self) -> str:
+        """Tag-filtered DcMod logcat (tiny: ~60 lines across a 40-min run, never truncates)."""
+        res = self.adb("logcat", "-d", "-v", "threadtime", "-s", "DcMod:I", "*:S", timeout=30.0)
+        return res["stdout"]
+
+    def unity_dcmod_logcat(self, tail_lines: int = 4000) -> str:
+        """Tag-filtered DcMod + Unity logcat (immune to non-Unity system/audio spam)."""
+        res = self.adb("logcat", "-d", "-v", "threadtime", "-t", str(tail_lines),
+                       "-s", "DcMod:I", "Unity:I", "*:S", timeout=30.0)
+        return res["stdout"]
 
     def swipe(self, a: str, b: str, duration_ms: int, wait: float = 0.5) -> None:
         x1, y1 = self.xy(a)
@@ -584,6 +649,9 @@ class E2E:
         self.shell("settings put global transition_animation_scale 0", timeout=20.0)
         self.shell("settings put global animator_duration_scale 0", timeout=20.0)
         self.shell("settings put secure anr_show_background 0", timeout=20.0)
+        # Expand logd ring buffer so a 30+ min match (~18-20 MB spam) never evicts
+        # early import_dc_rpg7 / weapon / qty log markers before final dump.
+        self.adb("logcat", "-G", "32M", timeout=20.0)
         self.log(f"boot_completed={boot['stdout'].strip()!r}")
         metrics = self.refresh_screen_metrics()
         res = self.adb("install", "-r", "-g", str(apk), timeout=600.0)
@@ -827,20 +895,24 @@ class E2E:
                 "pid": pid, "attempts": attempts, "qty_latest": latest}
 
     def _wait_scene1(self, timeout: float, sizes: List[int], slug: str) -> bool:
-        """Poll logcat for latest scene buildIndex==1; shot every ~10s."""
+        """Poll DcMod logcat for latest scene buildIndex==1; shot every ~10s."""
         deadline = time.time() + timeout
         last_shot = time.time()
         while time.time() < deadline:
-            scenes = SCENE_MARKER_RE.findall(self.logcat())
-            if scenes and scenes[-1] == "1":
+            events = self._scene_events(self.dcmod_logcat())
+            if events and events[-1][1] == "1":
+                self._scene1_ts = events[-1][0]
                 return True
             if time.time() - last_shot >= 10.0:
                 self.dismiss_anr()
                 sizes.append(self.shot(slug)["bytes"])
                 last_shot = time.time()
             time.sleep(1.5)
-        scenes = SCENE_MARKER_RE.findall(self.logcat(max_age=0))
-        return bool(scenes and scenes[-1] == "1")
+        events = self._scene_events(self.dcmod_logcat())
+        if events and events[-1][1] == "1":
+            self._scene1_ts = events[-1][0]
+            return True
+        return False
 
     def st_map_hud(self) -> Dict[str, Any]:
         # Probe order (REVIEW §4.2), polling scene buildIndex=1 after
@@ -889,7 +961,28 @@ class E2E:
                     "pid": self.pid(), "loading_shot_sizes": sizes,
                     "attempts": attempts, "logs": logs_info,
                     "shot_bytes": entry["bytes"]}
-        time.sleep(3.0)  # let HUD settle after scene switch
+        # Wait for BOTH Canvas/Loading fade-out (3.0 game-sec ~= 30s at 0.32 FPS,
+        # blocksRaycasts=true) AND RPG-7's 39-frame async staging coroutine
+        # (11 materials + 28 geometry, ~57-128s wall-clock) before taking hud-start
+        # or sending any HUD input!
+        rpg7_ready = False
+        stage_deadline = time.time() + 240.0
+        last_stage_shot = time.time()
+        self.log("map_hud: scene1 active; waiting for RPG-7 staging & Loading fade-out...")
+        while time.time() < stage_deadline:
+            cur_log = self.unity_dcmod_logcat(tail_lines=4000)
+            if any(m in cur_log for m in RPG7_EQUIPPED_MARKERS):
+                rpg7_ready = True
+                self.log("map_hud: RPG-7 equipped & scene ready!")
+                break
+            if time.time() - last_stage_shot >= 30.0:
+                self.dismiss_anr()
+                self.shot("loading-hud-wait")
+                last_stage_shot = time.time()
+            if self.pid() is None:
+                break
+            time.sleep(3.0)
+        time.sleep(5.0)  # >=1 rendered frame settle after staging completes
         self.dismiss_anr()
         entry = self.shot("hud-start")
         pid = self.pid()
@@ -897,70 +990,127 @@ class E2E:
         size_changed = entry["bytes"] != before and entry["bytes"] > 0
         status = "pass" if (pid and entry["ok"] and size_changed) else "fail"
         return {"status": status,
-                "detail": f"scene_buildIndex1={scene1} pid={pid} hud_bytes={entry['bytes']} "
-                          f"map_bytes={before} size_changed={size_changed} "
-                          f"attempts={attempts}; HUD coords/slots x6/x3 judged "
-                          f"visually from hud-start shot (REVIEW §4.3)",
-                "pid": pid, "loading_shot_sizes": sizes, "attempts": attempts}
+                "detail": f"scene_buildIndex1={scene1} rpg7_ready={rpg7_ready} pid={pid} "
+                          f"hud_bytes={entry['bytes']} map_bytes={before} "
+                          f"size_changed={size_changed} attempts={attempts}; "
+                          f"HUD coords/slots x6/x3 judged visually from hud-start shot",
+                "pid": pid, "rpg7_ready": rpg7_ready,
+                "loading_shot_sizes": sizes, "attempts": attempts}
+
+    def _fire_until_first_shot(self, attempts: int = 4) -> bool:
+        """Fire rising-edge single shots until GameEventManager.TriggerFirstShot logs.
+
+        Weapon.HandleShootingInput checks WasPressedThisFrame() (rising edge only)
+        and ignores input during EquipRoutine (1.0s game-time ~= 10-13s wall-clock).
+        Using discrete hold_tap(5.0s) pulses guarantees a fresh rising edge once
+        canShoot flips to 1.
+        """
+        for i in range(1, attempts + 1):
+            if FIRST_SHOT_MARKER in self.dcmod_logcat():
+                return True
+            base_ts = self._last_marker_ts(self.dcmod_logcat(), FIRST_SHOT_MARKER)
+            self.log(f"fire_first_shot attempt {i}/{attempts}")
+            self.hold_tap("fire", hold=5.0)
+            if self.wait_for_marker(FIRST_SHOT_MARKER, base_ts, timeout=10.0, poll_interval=2.0):
+                return True
+            if i == 2:
+                self.hold_tap("gun1", hold=5.0)
+                time.sleep(14.0)  # allow EquipRoutine (1.0 game-sec ~= 10-13s)
+        return FIRST_SHOT_MARKER in self.dcmod_logcat()
 
     def st_gameplay_opening(self) -> Dict[str, Any]:
-        # Unpack: long-press bag 3.5s (unpack ~2.5s), then settle.
-        x, y = self.xy("bag_hold")
-        self.log(f"hold bag ({x},{y}) 3500ms")
-        self.adb("shell", "input", "swipe", str(x), str(y), str(x), str(y), "3500",
-                 timeout=30.0)
-        time.sleep(3.0)
+        # 1. Unpack bag (2.5 game-sec = 8 held frames -> ~26-32s at 0.31 FPS, ~12s at 0.74 FPS).
+        # Hold continuously until WeaponManager.UnpackBag logs completion (up to 65s).
+        unpacked = self.hold_until_marker(
+            "bag_hold", BAG_UNPACKED_MARKER, max_hold=65.0, min_hold=6.0, poll_interval=2.5)
+        if not unpacked:
+            self.log("bag unpack marker not seen on attempt 1; retrying with 75s max hold")
+            unpacked = self.hold_until_marker(
+                "bag_hold", BAG_UNPACKED_MARKER, max_hold=75.0, min_hold=6.0, poll_interval=2.5)
+        self._unpacked = unpacked
+        # Wait for EquipRoutine (equipTime=1.0 game-sec = 3-4 frames ~= 10-13s at 0.31 FPS)
+        # so canShoot flips to 1 before pressing Fire!
+        time.sleep(14.0)
         self.dismiss_anr()
         self.shot("unpack")
-        if STRATEGY == "modmenu":
-            self.adb("shell","input","tap","1344","65",timeout=15.0); time.sleep(3.0)
-            self.shot("modmenu-open")
-            for i,(mx,my) in enumerate([(700,400),(1344,400),(1988,400),(700,700),(1344,700),(1988,700)]):
-                self.adb("shell","input","tap",str(mx),str(my),timeout=15.0); time.sleep(2.0)
-                self.shot(f"modmenu-probe-{i+1}")
-            self.adb("shell","input","tap","1344","65",timeout=15.0); time.sleep(2.0)
-        if STRATEGY == "keys":
-            for i in range(6):
-                for _ in range(10):
-                    self.adb("shell","input","keyevent","51",timeout=10.0)  # W
-                    time.sleep(0.3)
-                self.shot(f"keys-w-{i+1}")
-        if STRATEGY == "endop":
-            self.adb("shell","input","tap","340","105",timeout=15.0); time.sleep(5.0)
-            self.shot("endop-tapped")
-            time.sleep(5.0); self.shot("endop-wait")
-        # Turn around (spawn faces skyline; store is behind) and move
-        # with held joystick deflection; explore shots prove movement.
-        for i in range(4):
-            self.hold_drag(1900, 500, 1000, 500, hold=0.3)
-        self.shot("turned-around")
-        self.hold_drag(415, 925, 415, 745, hold=6.0)
-        self.shot("moved-forward")
-        self.tap("fire", wait=2.0)
+
+        # 2. Fire RPG-7 immediately via rising-edge hold_tap pulses -> starts the
+        # 120 game-sec SWAT countdown (GameEventManager.TriggerFirstShot)!
+        first_shot = self._fire_until_first_shot(attempts=4)
+        self._first_shot = first_shot
+        time.sleep(5.0)
         self.shot("fire-rpg7-1")
-        self.tap("reload", wait=4.0)
-        self.tap("fire", wait=2.0)
+
+        # Reload RPG-7 (reloadSeconds=3.4 game-sec = 11 frames ~= 35-42s at 0.31 FPS!)
+        # Wait full 45s so ReloadStandardRoutine finishes before firing 2nd rocket,
+        # then wait 16s (rpm=50 -> fireRate=1.2 game-sec ~= 13s) so canSwitch=1!
+        self.hold_tap("reload", hold=5.0)
+        time.sleep(45.0)
+        self.hold_tap("fire", hold=5.0)
+        time.sleep(5.0)
         self.shot("fire-rpg7-2")
-        # Pipe bomb: select slot, hold-release fire to throw.
-        self.tap("pipe_slot", wait=1.5)
-        self.hold_tap("fire", hold=1.2)
-        time.sleep(2.0)
+        time.sleep(12.0)  # complete ShootingSequence (total 17s > 13s) -> unlocks slot switch
+
+        # 3. Pipe bomb: select slot 3 (雷管 x6), press fire (>=5s), wait for
+        # GrenadeScript.ThrowGrenadeRoutine (2.15 game-sec = 7 frames ~= 21-25s)
+        # until dcmod logs remaining=5.
+        pipe_threw = False
+        for attempt in range(1, 3):
+            base_ts = self._last_marker_ts(self.dcmod_logcat(), PIPE_THREW_MARKER)
+            self.hold_tap("pipe_slot", hold=5.0)
+            time.sleep(4.0)
+            self.hold_tap("fire", hold=5.0)
+            if self.wait_for_marker(PIPE_THREW_MARKER, base_ts, timeout=45.0, poll_interval=3.0):
+                pipe_threw = True
+                self.log(f"pipe bomb throw confirmed (雷管 6->5) on attempt {attempt}")
+                break
+            self.log(f"pipe bomb throw marker not yet seen (attempt {attempt})")
+        time.sleep(5.0)  # let MobileUIUpdater render 雷管 x5 on HUD
         self.shot("pipe-bomb-thrown")
-        # Bomb bag: select slot, hold-release fire.
-        self.tap("bomb_slot", wait=1.5)
-        self.hold_tap("fire", hold=1.2)
-        time.sleep(2.0)
+
+        # 4. Bomb bag: select slot 4 (炸药包 x3), press fire (>=5s), wait ~21-25s
+        # until dcmod logs remaining=2.
+        bomb_threw = False
+        for attempt in range(1, 3):
+            base_ts = self._last_marker_ts(self.dcmod_logcat(), BOMB_THREW_MARKER)
+            self.hold_tap("bomb_slot", hold=5.0)
+            time.sleep(4.0)
+            self.hold_tap("fire", hold=5.0)
+            if self.wait_for_marker(BOMB_THREW_MARKER, base_ts, timeout=45.0, poll_interval=3.0):
+                bomb_threw = True
+                self.log(f"bomb bag throw confirmed (炸药包 3->2) on attempt {attempt}")
+                break
+            self.log(f"bomb bag throw marker not yet seen (attempt {attempt})")
+        time.sleep(5.0)  # let MobileUIUpdater render 炸药包 x2 on HUD
         entry = self.shot("bomb-bag-thrown")
-        # Switch back to gun1 (RPG-7) so match loop fires weapon & surrender works
-        self.tap("gun1", wait=1.5)
+
+        # 5. Switch back to RPG-7 (gun1) and move into open street LOS of Police!
+        # CRITICAL level1 geometry: Player spawns at (27.16, 28.14, -1.82) facing -X,
+        # walkSpeed=3.0 m/s (~0.31 m/wall-sec at 0.31 FPS). Solid CarCollider (2) sits
+        # 5.16m straight ahead at x=[19..22], z=[-5.35..+2.49]. First strafe RIGHT (+Z)
+        # ~6.5m to z=+4.7 (clear driving aisle), then walk straight forward (-X) ~18-24m
+        # to x~=3..9, z~=+4.7 (~11-17m unobstructed LOS to Police (1) at (-7.69, 28.09, 1.71)).
+        self.hold_tap("gun1", hold=5.0)
+        time.sleep(4.0)
+        self.log("strafing right (+Z) to clear parked CarCollider row (z<=2.53)")
+        self.hold_drag(421, 921, 580, 921, hold=22.0)
+        time.sleep(2.0)
+        self.shot("strafed-clear")
+        for step in range(3):
+            self.log(f"advancing forward (-X) down clear street aisle step {step+1}/3")
+            self.hold_drag(421, 921, 421, 740, hold=20.0)
+            time.sleep(2.0)
+        self.shot("moved-forward")
         pid = self.pid()
-        # Explosion / count decrement are visual-only without OCR.
-        return {"status": "unknown" if (pid and entry["ok"]) else "fail",
-                "detail": f"pid={pid}; unpack/fire/reload/throws judged from shots",
-                "pid": pid}
+        opening_ok = bool(pid and entry["ok"] and unpacked and first_shot and pipe_threw and bomb_threw)
+        return {"status": "pass" if opening_ok else ("unknown" if (pid and entry["ok"]) else "fail"),
+                "detail": f"pid={pid} unpacked={unpacked} first_shot={first_shot} "
+                          f"pipe_threw_6to5={pipe_threw} bomb_threw_3to2={bomb_threw}",
+                "pid": pid, "unpacked": unpacked, "first_shot": first_shot,
+                "pipe_threw": pipe_threw, "bomb_threw": bomb_threw}
 
     def _scene_left_match(self, baseline_ts: str) -> Optional[str]:
-        text = self.logcat()
+        text = self.dcmod_logcat()
         if self._last_marker_ts(text, AFTERMATH_MARKER) > baseline_ts:
             return "aftermath"
         for ts, idx in self._scene_events(text):
@@ -969,67 +1119,89 @@ class E2E:
         return None
 
     def st_match_loop(self) -> Dict[str, Any]:
-        # Draw-fire-and-take-damage (REVIEW §4.4): the natural end we
-        # can force is being shot dead into AfterMath. Each round:
-        # joystick forward 3s -> aim swipe right -> fire once to draw
-        # police -> stand still 5s taking damage -> screenshot.
-        # No 22s sleep; round interval target <=10s. The reload tap
-        # right after firing overlaps the 5s stand (reload ~3.4s), so
-        # the weapon is ready next round at no extra interval cost.
-        # Timeout is a fail -- surrender never masquerades as a clear.
+        # Real natural combat playthrough to SWAT kill -> PlayerHealth.Die -> AfterMath.
+        # In level1 (Convenience Store), SwatTeam activates 120.0 game-seconds after
+        # GameEventManager.TriggerFirstShot (~8 min at 0.74 FPS, ~19.3 min at 0.31 FPS).
+        # After strafing clear of CarCollider (2) to z~=+4.7 and advancing ~24m down the
+        # clear driving aisle to x~=3, we stand ~11m in unobstructed LOS of Police (1)
+        # (-7.69, 28.09, 1.71) & Police (-9.84, 28.09, 1.61) (9-19 dmg every 0.6s -> dead in ~45s).
         max_sec = max(1.0, self.args.match_minutes * 60.0)
-        events = self._scene_events(self.logcat(max_age=0))
-        baseline = events[-1][0] if events else ""
+        events = self._scene_events(self.dcmod_logcat())
+        baseline = self._scene1_ts or (events[-1][0] if events else "")
         deadline = time.time() + max_sec
         rounds = 0
         left_to: Optional[str] = None
         round_secs: List[float] = []
+        dmg_hits = 0
         while time.time() < deadline:
             rounds += 1
             round_t0 = time.time()
-            # run15: joystick swipe started outside the stick base and
-            # the player never moved / never drew police fire in 12min.
-            # Correct ABS joystick now; move longer, fire a burst, and
-            # every 4th round throw a pipe bomb at own feet (aim down)
-            # for natural self-damage death -> AfterMath (not surrender).
-            if STRATEGY == "keys":
-                for _ in range(12):
-                    self.adb("shell","input","keyevent","51",timeout=10.0); time.sleep(0.3)
-            elif STRATEGY == "endop" and rounds == 2:
-                self.adb("shell","input","tap","340","105",timeout=15.0); time.sleep(5.0)
-                self.hold_drag(415, 925, 415, 745, hold=5.0)
+            cur_log = self.dcmod_logcat()
+            dmg_hits = cur_log.count(TAKE_DAMAGE_MARKER)
+            if BAG_UNPACKED_MARKER in cur_log:
+                self._unpacked = True
+            if FIRST_SHOT_MARKER in cur_log:
+                self._first_shot = True
+
+            if not self._unpacked and rounds <= 2:
+                self.log("match_loop: bag still not unpacked; holding bag_hold")
+                self._unpacked = self.hold_until_marker(
+                    "bag_hold", BAG_UNPACKED_MARKER, max_hold=65.0, min_hold=6.0)
+                time.sleep(14.0)
+            if not self._first_shot and rounds <= 3:
+                self.log("match_loop: first shot not logged yet; firing RPG-7")
+                self._first_shot = self._fire_until_first_shot(attempts=3)
+
+            if dmg_hits > 0:
+                # SWAT is actively engaging and damaging the player!
+                # Stand still so hits land cleanly until PlayerHealth.Die -> AfterMath.
+                self.log(f"match round {rounds}: SWAT combat active (TakeDamage hits={dmg_hits}); "
+                         "standing ground until natural death")
+                for _ in range(5):
+                    left_to = self._scene_left_match(baseline)
+                    if left_to is not None or time.time() >= deadline:
+                        break
+                    time.sleep(3.0)
+                self.dismiss_anr()
+                self.shot(f"match-swat-{rounds:02d}")
             else:
-                self.hold_drag(415, 925, 415, 745, hold=5.0)
-            if rounds % 4 == 0:
-                self.tap("pipe_slot", wait=1.0)
-                self.hold_drag(1500, 400, 1500, 900, hold=0.3)
-                self.hold_tap("fire", hold=1.2)
-                self.tap("gun1", wait=0.5)
-                self.hold_drag(1500, 900, 1500, 400, hold=0.3)
-            else:
-                self.swipe("aim_from", "aim_to", 400, wait=0.0)
-                for _ in range(3):
-                    self.tap("fire", wait=0.4)
-                self.tap("reload", wait=0.0)
-            stand = min(5.0, max(0.0, deadline - time.time()))
-            if stand > 0:
-                time.sleep(stand)  # stand still, take damage
-            self.dismiss_anr()
-            self.shot(f"match-{rounds:02d}")
-            left_to = self._scene_left_match(baseline)
+                # Final 20s advance down clear aisle z~=+4.7 in round 1 (bringing total
+                # forward progress to ~24m -> x~=3, ~11m from Police (1)), then hold
+                # position in unobstructed open street and await SWAT arrival.
+                if rounds == 1:
+                    self.hold_drag(421, 921, 421, 740, hold=20.0)
+                # Poll in short slices so AfterMath / TakeDamage is detected promptly.
+                wait_end = min(deadline, time.time() + 18.0)
+                while time.time() < wait_end:
+                    left_to = self._scene_left_match(baseline)
+                    if left_to is not None:
+                        break
+                    if self.dcmod_logcat().count(TAKE_DAMAGE_MARKER) > 0:
+                        break
+                    time.sleep(3.0)
+                self.dismiss_anr()
+                if rounds <= 3 or rounds % 2 == 0 or left_to is not None:
+                    self.shot(f"match-{rounds:02d}")
+
+            if left_to is None:
+                left_to = self._scene_left_match(baseline)
             round_secs.append(round(time.time() - round_t0, 1))
-            self.log(f"match round {rounds}: {round_secs[-1]}s left_to={left_to}")
+            self.log(f"match round {rounds}: {round_secs[-1]}s dmg_hits={dmg_hits} left_to={left_to}")
             if left_to is not None:
-                self.log(f"scene left match -> {left_to} (aftermath candidate)")
+                self.log(f"scene left match -> {left_to} (aftermath reached!)")
                 break
             if self.pid() is None:
                 self.log("pid gone during match loop")
                 break
         pid = self.pid()
+        cur_log = self.dcmod_logcat()
+        dmg_hits = cur_log.count(TAKE_DAMAGE_MARKER)
+        player_death = "AfterMath screen shown (cause=player_death)" in cur_log
         aftermath = left_to == "aftermath"
         if aftermath:
             status = "pass"
-            detail = f"natural end: AfterMath marker after {rounds} rounds"
+            detail = (f"natural end: AfterMath marker after {rounds} rounds "
+                      f"(player_death={player_death}, take_damage_hits={dmg_hits})")
         elif left_to is not None:
             status = "unknown"
             detail = (f"scene left match -> buildIndex={left_to} after {rounds} rounds "
@@ -1039,54 +1211,66 @@ class E2E:
         else:
             status = "fail"
             detail = (f"timeout: no AfterMath/scene-exit within "
-                      f"{self.args.match_minutes}min ({rounds} rounds); "
-                      f"surrender fallback is diagnostic only, not a clear")
+                      f"{self.args.match_minutes}min ({rounds} rounds, dmg_hits={dmg_hits}); "
+                      f"no surrender fallback used")
         return {"status": status, "detail": detail, "rounds": rounds,
                 "left_to_build_index": left_to, "aftermath_marker": aftermath,
+                "player_death": player_death, "take_damage_hits": dmg_hits,
                 "round_secs": round_secs, "pid": pid}
 
     def st_aftermath_back(self) -> Dict[str, Any]:
         match = self.stages.get("match_loop", {})
         aftermath_shown = bool(match.get("aftermath_marker")) or \
-            AFTERMATH_MARKER in self.logcat(max_age=0)
-        # Surrender fallback only when still inside the match (no scene
-        # exit at all); diagnostic only -- it marks fallback_used and
-        # this stage can no longer pass (REVIEW §4.4).
+            AFTERMATH_MARKER in self.dcmod_logcat()
+        # Never fake a pass via surrender. Only allow diagnostic surrender if
+        # explicitly enabled via DC_ALLOW_SURRENDER_DIAG=1 (default off).
         if (not aftermath_shown and match.get("left_to_build_index") is None
-                and self.pid() is not None):
-            # Plan fallback after timeout: ensure gun1 held, tap HUD surrender directly
-            # (surrender is on mobile_hud, NOT inside pause menu), wait for 2s AfterMath delay.
+                and self.pid() is not None
+                and os.environ.get("DC_ALLOW_SURRENDER_DIAG") == "1"):
             self.fallback_used = True
-            before_ts = self._last_marker_ts(self.logcat(max_age=0), AFTERMATH_MARKER)
-            self.tap("gun1", wait=1.0)
-            self.tap("surrender", wait=6.0)
-            self.dismiss_anr()
-            deadline_am = time.time() + 15.0
-            while time.time() < deadline_am:
-                if self._last_marker_ts(self.logcat(max_age=0), AFTERMATH_MARKER) > before_ts:
-                    aftermath_shown = True
-                    break
-                time.sleep(1.5)
-        time.sleep(2.0)
+            before_ts = self._last_marker_ts(self.dcmod_logcat(), AFTERMATH_MARKER)
+            self.hold_tap("gun1", hold=4.5)
+            self.hold_tap("surrender", hold=4.5)
+            self.wait_for_marker(AFTERMATH_MARKER, before_ts, timeout=30.0, poll_interval=2.0)
+            aftermath_shown = self._last_marker_ts(self.dcmod_logcat(), AFTERMATH_MARKER) > before_ts
+
+        # Let Canvas/AfterMath render completely (>=2 frames at 0.31 FPS) before shot.
+        time.sleep(6.0)
+        self.dismiss_anr()
         self.shot("aftermath")
-        marker_before = self._last_marker_ts(self.logcat(max_age=0), MAIN_MENU_MARKER)
-        scene0_before = self._last_marker_ts(self.logcat(max_age=0), "Active scene changed -> buildIndex=0")
+        if not aftermath_shown:
+            return {"status": "fail",
+                    "detail": f"aftermath_marker=False pid={self.pid()} fallback_used={self.fallback_used}",
+                    "pid": self.pid(), "fallback_used": self.fallback_used, "aftermath_shown": False}
+
+        cur_log = self.dcmod_logcat()
+        marker_before = self._last_marker_ts(cur_log, MAIN_MENU_MARKER)
+        scene0_before = self._last_marker_ts(cur_log, "Active scene changed -> buildIndex=0")
+        back_call_before = self._last_marker_ts(cur_log, BACK_TO_MENU_MARKER)
+
+        # Tap BackToMenu dead-center (2063, 1106) @ 2688x1216. Try quick tap first
+        # (Unity UI Button.OnPointerClick), then hold_tap fallback if not triggered.
         self.tap("back_to_menu", wait=4.0)
         self.dismiss_anr()
-        deadline = time.time() + 30.0
+        deadline = time.time() + 60.0
         back = False
+        retried_hold = False
         while time.time() < deadline:
-            cur_log = self.logcat(max_age=0)
+            cur_log = self.dcmod_logcat()
             if (self._last_marker_ts(cur_log, MAIN_MENU_MARKER) > marker_before
                     or self._last_marker_ts(cur_log, "Active scene changed -> buildIndex=0") > scene0_before):
                 back = True
                 break
-            time.sleep(2.0)
+            if (not retried_hold and time.time() > deadline - 42.0
+                    and self._last_marker_ts(cur_log, BACK_TO_MENU_MARKER) <= back_call_before):
+                retried_hold = True
+                self.log("back_to_menu not yet triggered; retrying with hold_tap(4.5s)")
+                self.hold_tap("back_to_menu", hold=4.5)
+            time.sleep(3.0)
+        time.sleep(6.0)
         entry = self.shot("back-to-menu")
         pid = self.pid()
         if self.fallback_used:
-            # Diagnostic path only: even a clean AfterMath + back-to-menu
-            # via surrender does not count as clearing item 4.
             status = "fail"
         elif back and aftermath_shown and pid:
             status = "pass"
@@ -1095,10 +1279,10 @@ class E2E:
         else:
             status = "fail"
         return {"status": status,
-                "detail": f"aftermath_marker={aftermath_shown} main_menu_marker_reappeared={back} pid={pid} fallback_used={self.fallback_used}"
-                          + ("; surrender diagnostic only, not counted as clear"
-                             if self.fallback_used else ""),
-                "pid": pid, "fallback_used": self.fallback_used, "aftermath_shown": aftermath_shown}
+                "detail": f"aftermath_marker={aftermath_shown} main_menu_marker_reappeared={back} "
+                          f"pid={pid} fallback_used={self.fallback_used}",
+                "pid": pid, "fallback_used": self.fallback_used,
+                "aftermath_shown": aftermath_shown, "back_to_menu": back}
 
     # ----------------------------------------------------------------- run
     def _skip_stage(self, name: str, reason: str) -> None:
@@ -1206,9 +1390,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--helper", default=None, help="dc_test_helper.py path (default: sibling)")
     p.add_argument("--menu-timeout", type=float, default=360.0,
                    help="Seconds to wait for Chinese main menu marker")
-    p.add_argument("--match-minutes", type=float, default=12.0,
+    p.add_argument("--match-minutes", type=float, default=32.0,
                    help="Max match-loop minutes before timeout fail "
-                        "(surrender fallback afterwards is diagnostic only)")
+                        "(level1 SWAT arrives 120 game-sec after first shot ~= 20min at 0.31 FPS)")
     return p
 
 

@@ -4,7 +4,7 @@ on:
     inputs:
       match_minutes:
         description: match loop minutes
-        default: "12"
+        default: "32"
       api_level:
         default: "35"
       target:
@@ -18,13 +18,13 @@ on:
         default: ""
       apk_url:
         description: apk download url
-        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.3-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk"
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.5-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk"
 permissions:
   contents: read
 jobs:
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
