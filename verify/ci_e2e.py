@@ -16,7 +16,8 @@ exceptions measured on the run10 2688x1216 evidence: IMGUI overlay
 buttons (import_zip / pipe_plus5 / bomb_plus1) use the exact overlay
 formula in E2E._overlay_xy (pipe +5 -> (684,987), bomb +1 -> (582,1116)
 at 2688x1216; both collapse to the 960x540 baseline), and
-convenience_store / map_confirm / map_settings_below use absolute
+utility_confirm / convenience_store / map_blue_block /
+companion_dropdown / map_settings_below use absolute
 2688x1216 reference points scaled by (W/2688, H/1216). Sibling
 dc_test_helper.py subcommands
 (dismiss-anr / screencap / pick-saf / logs). No OCR is available in CI, so
@@ -27,7 +28,12 @@ never as a fabricated pass.
 
 Contract: ALWAYS exits 0 so the CI artifact upload (shots/, logs/,
 result.json) runs even when a stage fails. Every stage failure is recorded
-in result.json and execution continues to the next stage for evidence.
+in result.json. Stage gates (GAMEPLAY-AUTOMATION-REVIEW.md §4.5): a
+utility_qty or map_hud failure stops the round -- later stages are marked
+"skipped" instead of idling on the wrong screen (run10 burned 12 min
+firing on the map selector). A match-loop timeout is a fail; the surrender
+fallback is diagnostic only (fallback_used=true) and never counts as a
+natural full-match clear.
 
 Usage:
     python3 ci_e2e.py --apk path/to/deadcheck.apk [--zip path/to/dc-rpg7.zip]
@@ -85,9 +91,10 @@ XY = {
     "weapon_confirm": (831, 447),
     "pipe_plus5": (489, 423),      # 雷管 +5 : 1 -> 6 (xy: overlay formula)
     "bomb_plus1": (416, 487),      # 炸药包 +1 x2 : 1 -> 3 (xy: overlay formula)
-    "utility_confirm": (845, 451),
+    "utility_confirm": (845, 451),    # 960 ref only; xy: ABS_XY (2156,1016)@2688
     "convenience_store": (147, 125),  # 960 ref only; xy: ABS_XY (605,275)@2688
-    "map_confirm": (770, 436),        # xy: ABS_XY (2156,982)@2688 (same scaled)
+    "map_blue_block": (580, 191),     # 960 ref only; xy: ABS_XY (1623,423)@2688
+    "companion_dropdown": (580, 134), # 960 ref only; xy: ABS_XY (1623,297)@2688
     "map_settings_below": (539, 436), # 960 ref only; xy: ABS_XY (1509,982)@2688
     "bag_hold": (886, 291),        # long-press >=3.2s to unpack
     "gun1": (387, 440),
@@ -107,16 +114,22 @@ XY = {
 
 # Absolute reference points measured on run10 screenshots at 2688x1216
 # (CLS-AL00). xy() scales them by (W/2688, H/1216), so 960x540 stays
-# proportional: convenience_store -> (216,122), map_confirm -> (770,436),
-# map_settings_below -> (539,436). Linear 960-baseline scaling put
-# convenience_store at (412,281)@2688 -- left of the actual tile centre
-# (605,275) -- and there is no visible confirm button at (2156,982)
-# (settings panel sits right-of-centre, ~x1274-1744, bottom ~y900), so
-# st_map_hud probes map_confirm and below-settings only as fallbacks.
+# proportional: utility_confirm -> (770,436), convenience_store ->
+# (216,122), map_settings_below -> (539,436). Linear 960-baseline scaling
+# put convenience_store at (412,281)@2688 -- left of the actual tile
+# centre (605,275) -- and utility_confirm at (2366,1016), ~210px right of
+# the actual confirm-button centre (2156,1016). The map selector has no
+# visible confirm/start button (old probe (2156,982) was blank
+# background); the unlabelled blue-grey block in the settings panel
+# (~x1519-1728, y334-511, centre (1623,423)) is the prime start-button
+# suspect, with the companion dropdown at (1623,297) as the other
+# candidate (REVIEW §2 R2 / §4.2).
 REF_W, REF_H = 2688, 1216
 ABS_XY = {
+    "utility_confirm": (2156, 1016),
     "convenience_store": (605, 275),
-    "map_confirm": (2156, 982),
+    "map_blue_block": (1623, 423),
+    "companion_dropdown": (1623, 297),
     "map_settings_below": (1509, 982),
 }
 
@@ -129,6 +142,15 @@ IMPORT_LOG_MARKERS = [
 MAIN_MENU_MARKER = "Drawing top-right [导入模组 (ZIP)] button"
 UTILITY_PANEL_MARKER = "Drawing custom utility quantity panel"
 UTILITY_QTY_MARKER = "Custom utility quantities updated: 雷管=6, 炸药包=3"
+UTILITY_QTY_RE = re.compile(r"Custom utility quantities updated: 雷管=(\d+), 炸药包=(\d+)")
+# Crash lines only count when attributable to the game pid/package
+# (REVIEW §4.5): run10 counted 2 ANRs of other apps (gms/wallpaper)
+# while the game pid stayed alive the whole run.
+CRASH_SIGNAL_RE = re.compile(
+    r"(FATAL EXCEPTION|SIGSEGV|SIGABRT|SIGBUS|SIGILL|Abort message)")
+TOMBSTONE_CRASH_RE = re.compile(r"received crash request for pid (\d+)")
+LOG_PID_RE = re.compile(r"^\d\d-\d\d \d\d:\d\d:\d\d\.\d+\s+(\d+)\s+\d+\s+[VDIWEF]\s+")
+LOG_REF_PID_RE = re.compile(r"\bpid[: ]+(\d+)")
 AFTERMATH_MARKER = "AfterMath screen shown"
 SCENE_MARKER_RE = re.compile(r"Active scene changed -> buildIndex=(\d+)")
 LOG_TS_RE = re.compile(r"^(\d\d-\d\d \d\d:\d\d:\d\d\.\d+)")
@@ -169,6 +191,7 @@ class E2E:
         self.stages: Dict[str, Dict[str, Any]] = {}
         self.errors: List[str] = []
         self.fallback_used = False
+        self.game_pids: set = set()  # every pid pidof(PKG) ever returned
         self._logcat_cache: Tuple[float, str] = (0.0, "")
         # Configured profile until st_install reads the actual `wm size` /
         # `wm density` back from the device and overwrites these.
@@ -229,8 +252,9 @@ class E2E:
 
         Order: exact IMGUI overlay formula (import_zip/pipe_plus5/
         bomb_plus1, from actual W/H) -> absolute 2688x1216 reference
-        scaled by (W/2688, H/1216) (convenience_store/map_confirm/
-        map_settings_below) -> linear 960x540 baseline scaling.
+        scaled by (W/2688, H/1216) (utility_confirm/convenience_store/
+        map_blue_block/companion_dropdown/map_settings_below) ->
+        linear 960x540 baseline scaling.
         """
         ov = self._overlay_xy(key)
         if ov is not None:
@@ -359,6 +383,7 @@ class E2E:
     def tap(self, key: str, wait: float = 1.0) -> None:
         x, y = self.xy(key)
         src = (f"abs{ABS_XY[key]}@{REF_W}x{REF_H}" if key in ABS_XY
+               else "overlay-formula" if self._overlay_xy(key) is not None
                else f"base {XY[key]}")
         self.log(f"tap {key} ({x},{y}) [{src} @ {self.screen_w}x{self.screen_h}]")
         self.adb("shell", "input", "tap", str(x), str(y), timeout=20.0)
@@ -377,7 +402,10 @@ class E2E:
     def pid(self) -> Optional[int]:
         res = self.shell(f"pidof {PKG}", timeout=15.0)
         m = re.search(r"\d+", res["stdout"])
-        return int(m.group(0)) if (res["rc"] == 0 and m) else None
+        value = int(m.group(0)) if (res["rc"] == 0 and m) else None
+        if value is not None:
+            self.game_pids.add(value)
+        return value
 
     def logcat(self, max_age: float = 2.0, tail_lines: int = 8000) -> str:
         ts, cached = self._logcat_cache
@@ -411,12 +439,61 @@ class E2E:
                 events.append((ts.group(1) if ts else "", m.group(1)))
         return events
 
+    def count_game_crashes(self, text: str) -> Tuple[int, List[str]]:
+        """Crash lines attributable to the game only (REVIEW §4.5).
+
+        A line counts when it is a FATAL EXCEPTION / fatal signal /
+        tombstone crash request (or an ANR of the game package) AND it
+        belongs to the game: the threadtime pid field is a known game
+        pid, or the line references a game pid ("pid: N" tombstone
+        header, "received crash request for pid N"), or it names the
+        game package. Other apps' ANRs/tombstones (run10: gms +
+        wallpaper, counted as 2 while the game pid lived) never count.
+        """
+        lines: List[str] = []
+        for line in text.splitlines():
+            tomb = TOMBSTONE_CRASH_RE.search(line)
+            if tomb:
+                if int(tomb.group(1)) in self.game_pids:
+                    lines.append(line.strip())
+                continue
+            if f"ANR in {PKG}" in line:
+                lines.append(line.strip())
+                continue
+            if not CRASH_SIGNAL_RE.search(line):
+                continue
+            m = LOG_PID_RE.match(line)
+            line_pid = int(m.group(1)) if m else None
+            ref_pids = {int(p) for p in LOG_REF_PID_RE.findall(line)}
+            if (line_pid in self.game_pids or ref_pids & self.game_pids
+                    or PKG in line):
+                lines.append(line.strip())
+        return len(lines), lines
+
     def dump_logs(self, tag: str) -> Dict[str, Any]:
-        """Filtered logs via helper + return crash_count."""
+        """Filtered logs via helper; crash_count recomputed game-pid-only.
+
+        The helper counts every crash-looking line on the device, so its
+        raw count is kept as helper_crash_count_raw for transparency but
+        never used as the verdict crash_count.
+        """
         out = self.logs_dir / f"{tag}-filtered.log"
         res = self.helper_cmd("logs", "--tail", "0", "--out", str(out), "--json", timeout=90.0)
         j = res.get("json") or {}
-        return {"file": f"logs/{out.name}", "crash_count": j.get("crash_count"),
+        # Refresh pid once so a just-died game's pid is in the known set.
+        # Count from the helper's filtered file (it keeps every
+        # FATAL/SIG*/tombstone/ANR/package line) so the verdict is
+        # reproducible from the uploaded evidence alone.
+        self.pid()
+        try:
+            filtered_text = out.read_text(encoding="utf-8", errors="replace")
+        except Exception:
+            filtered_text = self.logcat(max_age=0, tail_lines=20000)
+        crash_count, crash_lines = self.count_game_crashes(filtered_text)
+        return {"file": f"logs/{out.name}", "crash_count": crash_count,
+                "crash_lines": crash_lines,
+                "game_pids": sorted(self.game_pids),
+                "helper_crash_count_raw": j.get("crash_count"),
                 "dcmod_count": j.get("dcmod_count"), "total_filtered": j.get("total_filtered")}
 
     # -------------------------------------------------------------- stages
@@ -592,19 +669,85 @@ class E2E:
                 "detail": f"utility_panel_marker={panel} pid={pid}; RPG-7 row/equip judged from shots",
                 "pid": pid}
 
+    def _utility_qty_latest(self) -> Optional[Tuple[int, int]]:
+        """Latest (雷管, 炸药包) from the quantity-update log, or None."""
+        matches = UTILITY_QTY_RE.findall(self.logcat(max_age=0, tail_lines=20000))
+        if not matches:
+            return None
+        pipe, bomb = matches[-1]
+        return int(pipe), int(bomb)
+
+    def _tap_until_qty(self, key: str, field: int, target: int,
+                       attempts_log: List[str]) -> bool:
+        """Tap one quantity button until the log shows the target value.
+
+        Closed loop (REVIEW §4.1): after each tap poll the log for up
+        to 5s (0.5s interval) parsing the latest quantities; if the
+        target is not reached (tap swallowed at low IMGUI fps, etc.)
+        re-tap the same button, at most 3 taps for this increment.
+        Overshoot fails at once -- there is no known decrement path.
+        """
+        label = "雷管" if field == 0 else "炸药包"
+        for attempt in range(1, 4):
+            current = self._utility_qty_latest()
+            if current is not None and current[field] == target:
+                attempts_log.append(f"{key}:already {label}={target}")
+                return True
+            if current is not None and current[field] > target:
+                attempts_log.append(f"{key}:overshoot {label}={current[field]}>{target}")
+                return False
+            self.tap(key, wait=0.3)
+            deadline = time.time() + 5.0
+            while time.time() < deadline:
+                current = self._utility_qty_latest()
+                if current is not None and current[field] >= target:
+                    attempts_log.append(
+                        f"{key}:tap{attempt}->{label}={current[field]} "
+                        f"(雷管={current[0]},炸药包={current[1]})")
+                    return current[field] == target
+                time.sleep(0.5)
+            attempts_log.append(f"{key}:tap{attempt} no {label}={target} in 5s "
+                                f"(latest={current})")
+        return False
+
     def st_utility_qty(self) -> Dict[str, Any]:
-        self.tap("pipe_plus5", wait=1.0)          # 雷管 1+5=6
-        self.tap("bomb_plus1", wait=1.0)          # 炸药包 1+1=2
-        self.tap("bomb_plus1", wait=1.0)          # 炸药包 2+1=3
+        # Target sequence (REVIEW §4.1): 雷管 1-(+5)->6, 炸药包 1-(+1)->2-(+1)->3.
+        # Any increment that cannot be confirmed in the log within
+        # 3 taps fails the stage and stops the round (gate in run_all):
+        # do not tap confirm, do not enter the map with wrong quantities.
+        attempts: List[str] = []
+        baseline = self._utility_qty_latest()
+        self.log(f"utility_qty baseline={baseline} (panel default 雷管=1,炸药包=1)")
+        steps = (("pipe_plus5", 0, 6), ("bomb_plus1", 1, 2), ("bomb_plus1", 1, 3))
+        for key, field, target in steps:
+            if not self._tap_until_qty(key, field, target, attempts):
+                entry = self.shot("utility-qty-failed")
+                logs_info = self.dump_logs("utility-qty-fail")
+                return {"status": "fail",
+                        "detail": f"qty closed-loop failed at {key} target={target} "
+                                  f"latest={self._utility_qty_latest()} "
+                                  f"attempts={attempts}; round stopped, confirm not tapped",
+                        "pid": self.pid(), "attempts": attempts,
+                        "qty_latest": self._utility_qty_latest(),
+                        "logs": logs_info, "shot_bytes": entry["bytes"]}
         self.shot("utility-qty")
-        qty_ok = UTILITY_QTY_MARKER in self.logcat(max_age=0)
-        self.tap("utility_confirm", wait=3.0)
+        latest = self._utility_qty_latest()
+        qty_ok = latest == (6, 3) and UTILITY_QTY_MARKER in self.logcat(max_age=0)
+        if not qty_ok:
+            self.shot("utility-qty-failed")
+            return {"status": "fail",
+                    "detail": f"qty final latest={latest} != (6,3) attempts={attempts}; "
+                              f"round stopped, confirm not tapped",
+                    "pid": self.pid(), "attempts": attempts, "qty_latest": latest}
+        self.tap("utility_confirm", wait=3.0)  # ABS (2156,1016)@2688
         self.dismiss_anr()
         entry = self.shot("map-selector")
         pid = self.pid()
-        status = "pass" if qty_ok else ("unknown" if pid and entry["ok"] else "fail")
+        status = "pass" if (pid and entry["ok"]) else "fail"
         return {"status": status,
-                "detail": f"qty_log_雷管6_炸药包3={qty_ok} pid={pid}", "pid": pid}
+                "detail": f"qty_log_雷管6_炸药包3={qty_ok} latest={latest} pid={pid} "
+                          f"attempts={attempts}; panel x6/x3 judged from utility-qty shot",
+                "pid": pid, "attempts": attempts, "qty_latest": latest}
 
     def _wait_scene1(self, timeout: float, sizes: List[int], slug: str) -> bool:
         """Poll logcat for latest scene buildIndex==1; shot every ~10s."""
@@ -623,45 +766,63 @@ class E2E:
         return bool(scenes and scenes[-1] == "1")
 
     def st_map_hud(self) -> Dict[str, Any]:
-        # Run10: linear convenience_store (412,281)@2688 missed the tile
-        # (actual centre ~(605,275)) and map_confirm (2156,982) has no
-        # visible button -- settings panel is right-of-centre with no
-        # confirm under it. So: tap the tile (ABS_XY), screenshot, poll
-        # scene; only if still not scene1, re-tap the tile (select-then-
-        # confirm), then probe the old right-bottom point and below the
-        # settings panel, polling scene after each. First hit wins;
-        # later probes are skipped once scene1 is seen.
+        # Probe order (REVIEW §4.2), polling scene buildIndex=1 after
+        # every step, first hit wins:
+        #   1 convenience_store (605,275) poll 8s
+        #   2 map_blue_block (1623,423) poll 15s  <- unlabelled block in
+        #     the settings panel, prime start/confirm suspect
+        #   3 convenience_store again poll 15s (select-then-confirm)
+        #   4 companion_dropdown (1623,297) + screenshot, poll 5s, then
+        #     back to the blue block poll 15s. The dropdown's first item
+        #     is NOT blind-tapped (no OCR in CI; its position must come
+        #     from this round's companion-dropdown shot).
+        #   5 map_settings_below (1509,982) poll 15s (old probe, last)
+        # All probes miss -> fail and stop the round (gate in run_all);
+        # never enter gameplay/match on the map selector (run10 idled
+        # there for 12 min). Entry verdict is the §4.2 trio: scene1 log
+        # + hud-start bytes differ from the map shot + pid alive.
         sizes: List[int] = []
         attempts: List[str] = []
-        self.tap("convenience_store", wait=1.5)
-        attempts.append(f"convenience_store{self.xy('convenience_store')}")
-        self.shot("map-selected")
-        before = self.shots[-1]["bytes"] if self.shots else 0
-        scene1 = self._wait_scene1(6.0, sizes, "loading")
-        # (key, shot slug, poll seconds) fallbacks, in order.
-        for key, slug, poll in (
-            ("convenience_store", "map-selected-2", 20.0),
-            ("map_confirm", "map-confirm-probe", 20.0),
-            ("map_settings_below", "map-settings-below-probe", 25.0),
-        ):
+        before = self.shot("map-probe-start")["bytes"]
+        probes = (
+            ("convenience_store", "map-selected", 8.0),
+            ("map_blue_block", "map-blue-block-probe", 15.0),
+            ("convenience_store", "map-selected-2", 15.0),
+            ("companion_dropdown", "companion-dropdown", 5.0),
+            ("map_blue_block", "map-blue-block-after-companion", 15.0),
+            ("map_settings_below", "map-settings-below-probe", 15.0),
+        )
+        scene1 = False
+        for key, slug, poll in probes:
             if scene1:
                 break
-            self.log(f"map_hud: no scene1 yet; probing {key} {self.xy(key)}")
-            self.tap(key, wait=1.5)
-            attempts.append(f"{key}{self.xy(key)}")
+            self.log(f"map_hud: probing {key} {self.xy(key)}, poll scene1 {poll:.0f}s")
+            self.tap(key, wait=1.0)
+            attempts.append(f"{key}{self.xy(key)}:poll{poll:.0f}s")
             self.shot(slug)
             scene1 = self._wait_scene1(poll, sizes, "loading")
+            attempts[-1] += f"->scene1={scene1}"
+        if not scene1:
+            entry = self.shot("map-probes-failed")
+            logs_info = self.dump_logs("map-fail")
+            return {"status": "fail",
+                    "detail": f"all map probes missed scene1 attempts={attempts}; "
+                              f"round stopped, gameplay/match not entered",
+                    "pid": self.pid(), "loading_shot_sizes": sizes,
+                    "attempts": attempts, "logs": logs_info,
+                    "shot_bytes": entry["bytes"]}
         time.sleep(3.0)  # let HUD settle after scene switch
         self.dismiss_anr()
         entry = self.shot("hud-start")
         pid = self.pid()
         self.dump_logs("hud")
-        status = "pass" if (scene1 and pid and entry["ok"]) else \
-            ("unknown" if pid and entry["ok"] else "fail")
+        size_changed = entry["bytes"] != before and entry["bytes"] > 0
+        status = "pass" if (pid and entry["ok"] and size_changed) else "fail"
         return {"status": status,
                 "detail": f"scene_buildIndex1={scene1} pid={pid} hud_bytes={entry['bytes']} "
-                          f"pre_load_bytes={before} size_changed={entry['bytes'] != before} "
-                          f"attempts={attempts}",
+                          f"map_bytes={before} size_changed={size_changed} "
+                          f"attempts={attempts}; HUD coords/slots x6/x3 judged "
+                          f"visually from hud-start shot (REVIEW §4.3)",
                 "pid": pid, "loading_shot_sizes": sizes, "attempts": attempts}
 
     def st_gameplay_opening(self) -> Dict[str, Any]:
@@ -707,48 +868,71 @@ class E2E:
         return None
 
     def st_match_loop(self) -> Dict[str, Any]:
+        # Draw-fire-and-take-damage (REVIEW §4.4): the natural end we
+        # can force is being shot dead into AfterMath. Each round:
+        # joystick forward 3s -> aim swipe right -> fire once to draw
+        # police -> stand still 5s taking damage -> screenshot.
+        # No 22s sleep; round interval target <=10s. The reload tap
+        # right after firing overlaps the 5s stand (reload ~3.4s), so
+        # the weapon is ready next round at no extra interval cost.
+        # Timeout is a fail -- surrender never masquerades as a clear.
         max_sec = max(1.0, self.args.match_minutes * 60.0)
         events = self._scene_events(self.logcat(max_age=0))
         baseline = events[-1][0] if events else ""
         deadline = time.time() + max_sec
         rounds = 0
         left_to: Optional[str] = None
+        round_secs: List[float] = []
         while time.time() < deadline:
             rounds += 1
-            self.swipe("joystick", "joystick_fwd", 3000)
-            self.swipe("aim_from", "aim_to", 400)
-            self.tap("fire", wait=1.5)
-            if rounds % 3 == 0:
-                self.tap("reload", wait=3.5)
+            round_t0 = time.time()
+            self.swipe("joystick", "joystick_fwd", 3000, wait=0.0)
+            self.swipe("aim_from", "aim_to", 400, wait=0.0)
+            self.tap("fire", wait=0.3)
+            self.tap("reload", wait=0.0)
+            stand = min(5.0, max(0.0, deadline - time.time()))
+            if stand > 0:
+                time.sleep(stand)  # stand still, take damage
             self.dismiss_anr()
             self.shot(f"match-{rounds:02d}")
             left_to = self._scene_left_match(baseline)
+            round_secs.append(round(time.time() - round_t0, 1))
+            self.log(f"match round {rounds}: {round_secs[-1]}s left_to={left_to}")
             if left_to is not None:
-                self.log(f"scene left match -> buildIndex={left_to} (aftermath candidate)")
+                self.log(f"scene left match -> {left_to} (aftermath candidate)")
                 break
             if self.pid() is None:
                 self.log("pid gone during match loop")
                 break
-            # Pace rounds to ~30s between screenshots.
-            remaining = deadline - time.time()
-            if remaining > 0:
-                time.sleep(min(22.0, remaining))
         pid = self.pid()
-        if left_to is not None:
+        aftermath = left_to == "aftermath"
+        if aftermath:
             status = "pass"
-            detail = f"natural end: scene -> buildIndex={left_to} after {rounds} rounds"
+            detail = f"natural end: AfterMath marker after {rounds} rounds"
+        elif left_to is not None:
+            status = "unknown"
+            detail = (f"scene left match -> buildIndex={left_to} after {rounds} rounds "
+                      f"but no AfterMath marker; judged from aftermath shot")
         elif pid is None:
             status, detail = "fail", f"process died during match after {rounds} rounds"
         else:
-            status = "unknown"
-            detail = f"no scene-exit log within {self.args.match_minutes}min ({rounds} rounds); fallback next"
+            status = "fail"
+            detail = (f"timeout: no AfterMath/scene-exit within "
+                      f"{self.args.match_minutes}min ({rounds} rounds); "
+                      f"surrender fallback is diagnostic only, not a clear")
         return {"status": status, "detail": detail, "rounds": rounds,
-                "left_to_build_index": left_to, "pid": pid}
+                "left_to_build_index": left_to, "aftermath_marker": aftermath,
+                "round_secs": round_secs, "pid": pid}
 
     def st_aftermath_back(self) -> Dict[str, Any]:
         match = self.stages.get("match_loop", {})
-        aftermath_shown = (match.get("status") == "pass")
-        if not aftermath_shown and self.pid() is not None:
+        aftermath_shown = bool(match.get("aftermath_marker")) or \
+            AFTERMATH_MARKER in self.logcat(max_age=0)
+        # Surrender fallback only when still inside the match (no scene
+        # exit at all); diagnostic only -- it marks fallback_used and
+        # this stage can no longer pass (REVIEW §4.4).
+        if (not aftermath_shown and match.get("left_to_build_index") is None
+                and self.pid() is not None):
             # Plan fallback after timeout: ensure gun1 held, tap HUD surrender directly
             # (surrender is on mobile_hud, NOT inside pause menu), wait for 2s AfterMath delay.
             self.fallback_used = True
@@ -779,20 +963,50 @@ class E2E:
             time.sleep(2.0)
         entry = self.shot("back-to-menu")
         pid = self.pid()
-        status = "pass" if (back and pid) else ("unknown" if pid and entry["ok"] else "fail")
+        if self.fallback_used:
+            # Diagnostic path only: even a clean AfterMath + back-to-menu
+            # via surrender does not count as clearing item 4.
+            status = "fail"
+        elif back and aftermath_shown and pid:
+            status = "pass"
+        elif pid and entry["ok"]:
+            status = "unknown"
+        else:
+            status = "fail"
         return {"status": status,
-                "detail": f"aftermath_marker={aftermath_shown} main_menu_marker_reappeared={back} pid={pid} fallback_used={self.fallback_used}",
+                "detail": f"aftermath_marker={aftermath_shown} main_menu_marker_reappeared={back} pid={pid} fallback_used={self.fallback_used}"
+                          + ("; surrender diagnostic only, not counted as clear"
+                             if self.fallback_used else ""),
                 "pid": pid, "fallback_used": self.fallback_used, "aftermath_shown": aftermath_shown}
 
     # ----------------------------------------------------------------- run
+    def _skip_stage(self, name: str, reason: str) -> None:
+        """Record a gate-skipped stage (REVIEW §4.5) without running it."""
+        self.stages[name] = {"status": "skipped", "detail": reason,
+                             "duration_sec": 0.0}
+        self.log(f"=== stage {name}: skipped ({reason}) ===")
+
     def run_all(self) -> Dict[str, Any]:
         self.stage("install", self.st_install)
         self.stage("push_zip", self.st_push_zip)
         self.stage("launch_main_menu", self.st_launch_main_menu)
         self.stage("import_dc_rpg7", self.st_import)
         self.stage("weapon_select_rpg7", self.st_weapon)
-        self.stage("utility_qty", self.st_utility_qty)
-        self.stage("map_hud", self.st_map_hud)
+        utility = self.stage("utility_qty", self.st_utility_qty)
+        if utility.get("status") == "fail":
+            # Gate: wrong quantities -> stop the round, no map/match.
+            for name in ("map_hud", "gameplay_opening", "match_loop",
+                         "aftermath_back_to_menu"):
+                self._skip_stage(name, "gate: utility_qty failed, round stopped")
+            return self.finish()
+        map_hud = self.stage("map_hud", self.st_map_hud)
+        if map_hud.get("status") == "fail":
+            # Gate: never entered the match -> no gameplay/match idling
+            # on the map selector (run10 burned 12 min there).
+            for name in ("gameplay_opening", "match_loop",
+                         "aftermath_back_to_menu"):
+                self._skip_stage(name, "gate: map_hud failed, round stopped")
+            return self.finish()
         self.stage("gameplay_opening", self.st_gameplay_opening)
         self.stage("match_loop", self.st_match_loop)
         self.stage("aftermath_back_to_menu", self.st_aftermath_back)
@@ -809,11 +1023,13 @@ class E2E:
         filtered = self.dump_logs("final")
         self.shot("final")
         key = ["install", "push_zip", "launch_main_menu", "import_dc_rpg7",
-               "utility_qty", "map_hud", "aftermath_back_to_menu"]
+               "utility_qty", "map_hud", "match_loop", "aftermath_back_to_menu"]
         key_status = {k: self.stages.get(k, {}).get("status", "missing") for k in key}
-        if all(v == "pass" for v in key_status.values()) and not filtered.get("crash_count"):
+        if (all(v == "pass" for v in key_status.values())
+                and not filtered.get("crash_count") and not self.fallback_used):
             overall = "pass"
-        elif any(v == "fail" for v in key_status.values()):
+        elif any(v in ("fail", "skipped") for v in key_status.values()) \
+                or self.fallback_used:
             overall = "fail"
         else:
             overall = "unknown"
@@ -840,6 +1056,7 @@ class E2E:
             "overall": overall,
             "key_stages": key_status,
             "fallback_used": self.fallback_used,
+            "game_pids": sorted(self.game_pids),
             "crash_count": filtered.get("crash_count"),
             "stages": self.stages,
             "shots": self.shots,
@@ -869,7 +1086,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--menu-timeout", type=float, default=360.0,
                    help="Seconds to wait for Chinese main menu marker")
     p.add_argument("--match-minutes", type=float, default=12.0,
-                   help="Max match-loop minutes before surrender fallback")
+                   help="Max match-loop minutes before timeout fail "
+                        "(surrender fallback afterwards is diagnostic only)")
     return p
 
 
