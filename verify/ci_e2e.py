@@ -106,7 +106,7 @@ def resolve_adb(explicit: Optional[str]) -> str:
 class E2E:
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
-        self.adb = resolve_adb(args.adb)
+        self.adb_bin = resolve_adb(args.adb)
         self.serial = args.serial or os.environ.get("ANDROID_SERIAL") or None
         self.helper = Path(args.helper) if args.helper else Path(__file__).resolve().parent / "dc_test_helper.py"
         self.out_dir = Path(args.out_dir).resolve()
@@ -141,7 +141,7 @@ class E2E:
             return {"rc": -2, "stdout": "", "stderr": str(exc), "cmd": list(cmd)}
 
     def adb_cmd(self, *args: str) -> List[str]:
-        cmd = [self.adb]
+        cmd = [self.adb_bin]
         if self.serial:
             cmd += ["-s", self.serial]
         return cmd + list(args)
@@ -153,7 +153,7 @@ class E2E:
         return self.adb("shell", shell_cmd, timeout=timeout)
 
     def helper_cmd(self, *args: str, timeout: float = 90.0) -> Dict[str, Any]:
-        cmd = [sys.executable, str(self.helper), "--adb", self.adb]
+        cmd = [sys.executable, str(self.helper), "--adb", self.adb_bin]
         if self.serial:
             cmd += ["-s", self.serial]
         cmd += list(args)
