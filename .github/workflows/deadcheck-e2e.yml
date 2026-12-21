@@ -5,6 +5,9 @@ on:
       match_minutes:
         description: match loop minutes
         default: "12"
+      apk_url:
+        description: apk download url
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.2-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk"
 permissions:
   contents: read
 jobs:
@@ -21,7 +24,7 @@ jobs:
           ls -l /dev/kvm
       - name: Download APK and zip
         run: |
-          curl -L --fail -o dc.apk https://github.com/Xbox123z/deadcheck/releases/download/v1.2-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk
+          curl -L --fail -o dc.apk "${{ inputs.apk_url }}"
           ls -l dc.apk DeadCheck-Android-dc-rpg7-1.12.0-android.zip
           sha256sum dc.apk
       - name: Run emulator E2E
