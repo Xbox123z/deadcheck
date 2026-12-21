@@ -61,7 +61,7 @@ jobs:
             adb shell settings put global policy_control immersive.full=*
             adb shell settings put secure immersive_mode_confirmations confirmed
             pip install -q pillow
-            if [ -n "${{ inputs.launch_pkg }}" ]; then adb install -r -g dc.apk; adb shell monkey -p "${{ inputs.launch_pkg }}" -c android.intent.category.LAUNCHER 1; sleep 60; adb shell pidof "${{ inputs.launch_pkg }}" || true; mkdir -p ci-e2e-out/shots ci-e2e-out/logs; adb exec-out screencap -p > ci-e2e-out/shots/00-isolation-launch.png; adb logcat -d > ci-e2e-out/logs/logcat-full.txt; grep -iE "fatal signal|scudo" ci-e2e-out/logs/logcat-full.txt || echo NO_CRASH; fi
+            if [ -n "${{ inputs.launch_pkg }}" ]; then adb install -r -g dc.apk; adb shell cmd package resolve-activity --brief "${{ inputs.launch_pkg }}" || true; adb shell monkey -p "${{ inputs.launch_pkg }}" -c android.intent.category.LAUNCHER 1; mkdir -p ci-e2e-out/shots ci-e2e-out/logs; for i in 1 2 3 4 5 6; do sleep 30; adb exec-out screencap -p > ci-e2e-out/shots/00-isolation-$i.png; adb shell pidof "${{ inputs.launch_pkg }}" || true; done; adb logcat -d > ci-e2e-out/logs/logcat-full.txt; grep -iE "fatal signal|scudo|constant buffer" ci-e2e-out/logs/logcat-full.txt || echo NO_CRASH; echo ISOLATION_DONE; exit 0; fi
             python3 verify/ci_e2e.py --apk dc.apk --zip DeadCheck-Android-dc-rpg7-1.12.0-android.zip --out-dir ci-e2e-out --match-minutes ${{ inputs.match_minutes }}
       - name: Upload evidence
         if: always()
