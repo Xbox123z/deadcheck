@@ -81,6 +81,7 @@ def _env_int(name: str, default: int) -> int:
 SCREEN_W = _env_int("DC_SCREEN_W", 2688)
 SCREEN_H = _env_int("DC_SCREEN_H", 1216)
 SCREEN_DENSITY = _env_int("DC_SCREEN_DENSITY", 440)
+STRATEGY = os.environ.get("DC_STRATEGY", "touch")
 
 # Baseline 960x540 coordinates; NEVER tap these raw -- go through E2E.xy().
 XY = {
@@ -911,6 +912,23 @@ class E2E:
         time.sleep(3.0)
         self.dismiss_anr()
         self.shot("unpack")
+        if STRATEGY == "modmenu":
+            self.adb("shell","input","tap","1344","65",timeout=15.0); time.sleep(3.0)
+            self.shot("modmenu-open")
+            for i,(mx,my) in enumerate([(700,400),(1344,400),(1988,400),(700,700),(1344,700),(1988,700)]):
+                self.adb("shell","input","tap",str(mx),str(my),timeout=15.0); time.sleep(2.0)
+                self.shot(f"modmenu-probe-{i+1}")
+            self.adb("shell","input","tap","1344","65",timeout=15.0); time.sleep(2.0)
+        if STRATEGY == "keys":
+            for i in range(6):
+                for _ in range(10):
+                    self.adb("shell","input","keyevent","51",timeout=10.0)  # W
+                    time.sleep(0.3)
+                self.shot(f"keys-w-{i+1}")
+        if STRATEGY == "endop":
+            self.adb("shell","input","tap","340","105",timeout=15.0); time.sleep(5.0)
+            self.shot("endop-tapped")
+            time.sleep(5.0); self.shot("endop-wait")
         # Turn around (spawn faces skyline; store is behind) and move
         # with held joystick deflection; explore shots prove movement.
         for i in range(4):
@@ -974,7 +992,14 @@ class E2E:
             # Correct ABS joystick now; move longer, fire a burst, and
             # every 4th round throw a pipe bomb at own feet (aim down)
             # for natural self-damage death -> AfterMath (not surrender).
-            self.hold_drag(415, 925, 415, 745, hold=5.0)
+            if STRATEGY == "keys":
+                for _ in range(12):
+                    self.adb("shell","input","keyevent","51",timeout=10.0); time.sleep(0.3)
+            elif STRATEGY == "endop" and rounds == 2:
+                self.adb("shell","input","tap","340","105",timeout=15.0); time.sleep(5.0)
+                self.hold_drag(415, 925, 415, 745, hold=5.0)
+            else:
+                self.hold_drag(415, 925, 415, 745, hold=5.0)
             if rounds % 4 == 0:
                 self.tap("pipe_slot", wait=1.0)
                 self.hold_drag(1500, 400, 1500, 900, hold=0.3)
