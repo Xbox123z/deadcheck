@@ -107,6 +107,8 @@ XY = {
     "joystick_fwd": (112, 324),
     "aim_from": (660, 220),
     "aim_to": (760, 220),
+    "aim_down_from": (540, 200),
+    "aim_down_to": (540, 380),
     "menu": (886, 54),
     "surrender": (203, 70),
     "back_to_menu": (767, 469),
@@ -126,6 +128,30 @@ XY = {
 # candidate (REVIEW §2 R2 / §4.2).
 REF_W, REF_H = 2688, 1216
 ABS_XY = {
+    # run15 measured @2688x1216: linear 960-scaling missed these.
+    # custom_weapons button centre ~(696,1149) (scaled tap (854,1146)
+    # landed right of the button -> RPG-7 never equipped, TAC-V6 on HUD);
+    # HUD joystick centre ~(415,925), slots gun (1110/1480,1035),
+    # utility (1110/1480,1175), fire (2350,900), reload (2015,840),
+    # bag (2395,660), surrender (650,105).
+    "custom_weapons": (696, 1149),
+    "rpg7_item": (285, 574),
+    "weapon_confirm": (2390, 1005),
+    "bag_hold": (2395, 660),
+    "gun1": (1110, 1035),
+    "gun2": (1480, 1035),
+    "fire": (2350, 900),
+    "reload": (2015, 840),
+    "pipe_slot": (1110, 1175),
+    "bomb_slot": (1480, 1175),
+    "joystick": (415, 925),
+    "joystick_fwd": (415, 745),
+    "aim_from": (1500, 500),
+    "aim_to": (1700, 500),
+    "aim_down_from": (1500, 450),
+    "aim_down_to": (1500, 850),
+    "menu": (2355, 70),
+    "surrender": (650, 105),
     "utility_confirm": (2156, 1016),
     "convenience_store": (605, 275),
     "map_blue_block": (1623, 423),
@@ -654,11 +680,35 @@ class E2E:
     def st_weapon(self) -> Dict[str, Any]:
         self.tap("play", wait=3.0)
         self.dismiss_anr()
-        self.shot("weapon-selector")
-        self.tap("custom_weapons", wait=3.0)  # plan 5-10s -> ~1/3
-        self.shot("custom-weapons")
-        self.tap("rpg7_item", wait=2.0)
-        self.shot("rpg7-equipped")
+        base = self.shot("weapon-selector")
+        # run15: custom_weapons tap missed (button right edge), list never
+        # switched and RPG-7 was never equipped. Verify the screen changed
+        # (shot byte size) and retry nearby points on the same button.
+        custom_ok = False
+        for i, (cx, cy) in enumerate([(696, 1149), (696, 1115), (650, 1165)]):
+            x = int(cx * self.screen_w / REF_W); y = int(cy * self.screen_h / REF_H)
+            self.log(f"custom_weapons tap {i+1} ({x},{y})")
+            self.adb("shell", "input", "tap", str(x), str(y), timeout=15.0)
+            time.sleep(3.0)
+            self.dismiss_anr()
+            entry = self.shot("custom-weapons")
+            if entry["bytes"] and abs(entry["bytes"] - base["bytes"]) > 2000:
+                custom_ok = True
+                break
+        self.log(f"custom_weapons switched={custom_ok}")
+        # Single custom item is vertically centred in the left list;
+        # try centre first, then upper/lower candidates, stopping when
+        # the screen changes (equip highlight / preview).
+        prev = entry["bytes"]
+        for i, (cx, cy) in enumerate([(285, 574), (285, 300), (285, 850)]):
+            x = int(cx * self.screen_w / REF_W); y = int(cy * self.screen_h / REF_H)
+            self.log(f"rpg7_item tap {i+1} ({x},{y})")
+            self.adb("shell", "input", "tap", str(x), str(y), timeout=15.0)
+            time.sleep(2.0)
+            entry = self.shot("rpg7-equipped")
+            if entry["bytes"] and abs(entry["bytes"] - prev) > 2000:
+                break
+            prev = entry["bytes"]
         self.tap("weapon_confirm", wait=3.0)
         self.dismiss_anr()
         entry = self.shot("utility-selector")
@@ -889,10 +939,22 @@ class E2E:
         while time.time() < deadline:
             rounds += 1
             round_t0 = time.time()
-            self.swipe("joystick", "joystick_fwd", 3000, wait=0.0)
-            self.swipe("aim_from", "aim_to", 400, wait=0.0)
-            self.tap("fire", wait=0.3)
-            self.tap("reload", wait=0.0)
+            # run15: joystick swipe started outside the stick base and
+            # the player never moved / never drew police fire in 12min.
+            # Correct ABS joystick now; move longer, fire a burst, and
+            # every 4th round throw a pipe bomb at own feet (aim down)
+            # for natural self-damage death -> AfterMath (not surrender).
+            self.swipe("joystick", "joystick_fwd", 4000, wait=0.0)
+            if rounds % 4 == 0:
+                self.tap("pipe_slot", wait=1.0)
+                self.swipe("aim_down_from", "aim_down_to", 500, wait=0.0)
+                self.tap("fire", wait=0.5)
+                self.tap("gun1", wait=0.5)
+            else:
+                self.swipe("aim_from", "aim_to", 400, wait=0.0)
+                for _ in range(3):
+                    self.tap("fire", wait=0.4)
+                self.tap("reload", wait=0.0)
             stand = min(5.0, max(0.0, deadline - time.time()))
             if stand > 0:
                 time.sleep(stand)  # stand still, take damage
