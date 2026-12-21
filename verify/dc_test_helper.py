@@ -381,6 +381,26 @@ def find_nodes(
     return out
 
 
+def _anr_wait_node(nodes: Sequence[UiNode]) -> Optional[UiNode]:
+    """Locate the ANR 'Wait' button in an already-dumped hierarchy, if any."""
+    # 1. Exact Android AOSP/Google ANR Wait button resource-id
+    wait_nodes = find_nodes(nodes, res_id_regex=r"^android:id/aerr_wait$")
+    # 2. Fallback: ANR alert context + "Wait" / "等待" button inside package="android"
+    if not wait_nodes:
+        anr_banner = find_nodes(
+            nodes,
+            any_label_regex=r"(isn't responding|not responding|无响应)",
+            pkg_regex=r"^android$",
+        )
+        if anr_banner:
+            wait_nodes = find_nodes(
+                nodes,
+                text_regex=r"^\s*(Wait|等待)\s*$",
+                pkg_regex=r"^android$",
+            )
+    return wait_nodes[0] if wait_nodes else None
+
+
 # ---------------------------------------------------------------------------
 # Subcommand 1: dismiss-anr
 # ---------------------------------------------------------------------------
@@ -398,22 +418,8 @@ def dismiss_anr(
         return {"dismissed": False, "anr_detected": False, "error": str(exc)}
 
     nodes = parse_ui_nodes(xml_text)
-
-    # 1. Exact Android AOSP/Google ANR Wait button resource-id
-    wait_nodes = find_nodes(nodes, res_id_regex=r"^android:id/aerr_wait$")
-    # 2. Fallback: ANR alert context + "Wait" / "等待" button inside package="android"
-    if not wait_nodes:
-        anr_banner = find_nodes(
-            nodes,
-            any_label_regex=r"(isn't responding|not responding|无响应)",
-            pkg_regex=r"^android$",
-        )
-        if anr_banner:
-            wait_nodes = find_nodes(
-                nodes,
-                text_regex=r"^\s*(Wait|等待)\s*$",
-                pkg_regex=r"^android$",
-            )
+    wait_node = _anr_wait_node(nodes)
+    wait_nodes = [wait_node] if wait_node is not None else []
 
     if not wait_nodes:
         return {"dismissed": False, "anr_detected": False, "tapped_xy": None}
@@ -849,11 +855,24 @@ def tap_text(
 # ---------------------------------------------------------------------------
 # Subcommand 5: pick-saf (Android DocumentsUI navigation via uiautomator XML)
 # ---------------------------------------------------------------------------
+# API 35 / 960x540 landscape evidence (ci-evidence-run7, shots/10-saf_*.png):
+#   * SAF opens on "Recent"; a ZIP pushed to /sdcard/Download/ is NOT indexed
+#     into Recent, so it never appears there.
+#   * The roots drawer ("Open from") covers the left ~82% of the width and
+#     its rows are ~150px tall, so only "Recent" is visible at first;
+#     "Downloads" and the device root (sdk_gphone64_x86_64) are below the
+#     fold and must be revealed by scrolling *inside the drawer*.
+#   * Large blind swipes overshoot "Downloads"; small (~1 row) upward swipes
+#     with a uiautomator check after each one are required.
+#   * Entering the device root shows breadcrumb + media chips first; the
+#     "Download" folder is below the fold and needs main-list scrolling too.
 
 DOWNLOADS_ROOT_RE = r"^\s*(Downloads|下载内容|下载)\s*$"
+DOWNLOAD_SINGULAR_RE = r"^\s*Download\s*$"
 DRAWER_BTN_DESC_RE = r"(Show roots|Open navigation drawer|显示根目录|打开抽屉|导航抽屉)"
+DRAWER_OPEN_RE = r"^\s*(Open from|打开来源|打开自)\s*$"
 INTERNAL_ROOT_RE = r"(sdk_gphone|Android SDK|Internal storage|内部存储|emulator)"
-DOWNLOAD_DIR_RE = r"^\s*Download\s*$"
+DOWNLOAD_DIR_RE = r"^\s*(Download|Downloads|下载)\s*$"
 SAF_CONFIRM_RE = r"^\s*(SELECT|OPEN|OK|选择|打开|确定)\s*$"
 
 
@@ -862,6 +881,93 @@ def _is_documents_ui_active(nodes: Sequence[UiNode]) -> bool:
         if n.package in DOCS_PACKAGES or "documentsui" in n.package.lower():
             return True
     return False
+
+
+def _on_screen(node: UiNode, sw: int, sh: int) -> bool:
+    """True if the node's centre is tappable on screen (not merely in the XML).
+
+    uiautomator lists off-screen / below-the-fold rows too; tapping their
+    nominal centre would hit whatever is actually drawn there.
+    """
+    cx, cy = node.center
+    return (
+        node.width >= 8
+        and node.height >= 8
+        and 0 <= cx < sw
+        and 0 <= cy < sh
+        and node.bounds[1] < sh - 4
+        and node.bounds[3] > 4
+    )
+
+
+def _find_visible_label(
+    nodes: Sequence[UiNode],
+    label_regex: str,
+    sw: int,
+    sh: int,
+    *,
+    max_center_x: Optional[float] = None,
+    min_top_y: Optional[float] = None,
+) -> Optional[UiNode]:
+    """First on-screen DocumentsUI node whose text/content-desc matches.
+
+    `max_center_x` restricts to the roots drawer (the main UI behind the
+    drawer scrim is still present in the XML and must not be tapped);
+    `min_top_y` excludes toolbar titles that merely name the current folder.
+    """
+    cands = find_nodes(nodes, any_label_regex=label_regex, pkg_regex=r"documentsui")
+    if not cands:
+        cands = find_nodes(nodes, any_label_regex=label_regex)
+    cands = [n for n in cands if "EditText" not in n.class_name and _on_screen(n, sw, sh)]
+    if max_center_x is not None:
+        cands = [n for n in cands if n.center[0] < max_center_x]
+    if min_top_y is not None:
+        cands = [n for n in cands if n.bounds[1] >= min_top_y]
+    if not cands:
+        return None
+    # Prefer android:id/title row labels, then topmost, then leftmost.
+    cands.sort(
+        key=lambda n: (
+            0 if n.resource_id.endswith(":id/title") else 1,
+            n.bounds[1],
+            n.bounds[0],
+        )
+    )
+    return cands[0]
+
+
+def _drawer_right_edge(nodes: Sequence[UiNode], sw: int, sh: int) -> int:
+    """Estimate the roots drawer's right edge from wide left-anchored rows."""
+    right = 0
+    for n in nodes:
+        if "documentsui" not in n.package.lower():
+            continue
+        if n.bounds[0] < sw * 0.25 and n.width > sw * 0.30 and n.bounds[2] <= sw:
+            right = max(right, n.bounds[2])
+    if sw * 0.30 < right < sw * 0.92:
+        return right
+    # Evidence at 960x540: drawer ends ~793px (0.83 * width).
+    return int(sw * 0.82)
+
+
+def _is_drawer_open(nodes: Sequence[UiNode], sw: int, sh: int) -> bool:
+    if _find_visible_label(nodes, DRAWER_OPEN_RE, sw, sh) is not None:
+        return True
+    # Fallback: a "Recent" row well below the toolbar with no hamburger
+    # button means the drawer list itself is showing.
+    recent = _find_visible_label(nodes, r"^\s*Recent\s*$", sw, sh, min_top_y=sh * 0.30)
+    return recent is not None and _find_drawer_button(nodes, sw, sh) is None
+
+
+def _visible_signature(nodes: Sequence[UiNode]) -> Tuple[Tuple[str, Tuple[int, int, int, int]], ...]:
+    """Signature of visible DocumentsUI labels; unchanged => scroll hit the end."""
+    return tuple(
+        sorted(
+            (n.text or n.content_desc, n.bounds)
+            for n in nodes
+            if "documentsui" in n.package.lower() and (n.text or n.content_desc)
+        )
+    )
 
 
 def _find_drawer_button(nodes: Sequence[UiNode], sw: int, sh: int) -> Optional[UiNode]:
@@ -888,7 +994,12 @@ def _find_drawer_button(nodes: Sequence[UiNode], sw: int, sh: int) -> Optional[U
     return None
 
 
-def _find_zip_node(nodes: Sequence[UiNode], zip_substr: str) -> Optional[UiNode]:
+def _find_zip_node(
+    nodes: Sequence[UiNode],
+    zip_substr: str,
+    sw: Optional[int] = None,
+    sh: Optional[int] = None,
+) -> Optional[UiNode]:
     escaped = re.escape(zip_substr)
     # Prefer DocumentsUI title / file row nodes over search box text
     cands = find_nodes(nodes, any_label_regex=escaped, pkg_regex=r"documentsui")
@@ -896,6 +1007,8 @@ def _find_zip_node(nodes: Sequence[UiNode], zip_substr: str) -> Optional[UiNode]
         cands = find_nodes(nodes, any_label_regex=escaped)
     # Exclude EditText search input fields
     cands = [n for n in cands if "EditText" not in n.class_name]
+    if sw is not None and sh is not None:
+        cands = [n for n in cands if _on_screen(n, sw, sh)]
     if not cands:
         return None
     # Prefer android:id/title nodes
@@ -913,15 +1026,30 @@ def pick_saf(
     wait_picker_sec: float = 12.0,
     max_scrolls: int = 3,
     settle_sec: float = 1.2,
+    drawer_scrolls: Optional[int] = None,
+    list_scrolls: Optional[int] = None,
 ) -> Dict[str, Any]:
     """Navigate Android DocumentsUI (SAF) to Downloads and tap matching ZIP file.
 
-    Captures screenshots at picker open, file found/highlighted, and after tap
-    whenever `shot_dir` is provided.
+    Route (API 35, 960x540): Recent does not index /sdcard/Download/, so open
+    the roots drawer, swipe up *inside the drawer* in ~1-row steps checking
+    uiautomator after each swipe, and tap the first of Downloads / Download /
+    device root (sdk_gphone...) that appears. From the device root, scroll
+    the main list to the Download folder and tap it. Finally scroll the
+    folder list until the ZIP row is on screen and tap it. A screenshot is
+    captured at every stage and after every scroll round when `shot_dir`
+    is provided.
+
+    `max_scrolls` is kept for CLI compatibility as the per-phase floor;
+    the drawer and root-list phases run at least 6 rounds and the folder
+    phase at least 4 unless `drawer_scrolls` / `list_scrolls` override them.
     """
     steps: List[str] = []
     shots: Dict[str, Any] = {}
     sdir = Path(shot_dir) if shot_dir else None
+    drawer_rounds = drawer_scrolls if drawer_scrolls is not None else max(6, max_scrolls)
+    root_rounds = list_scrolls if list_scrolls is not None else max(6, max_scrolls)
+    folder_rounds = list_scrolls if list_scrolls is not None else max(4, max_scrolls)
 
     def take_shot(tag: str) -> None:
         if sdir is None:
@@ -963,95 +1091,158 @@ def pick_saf(
     sw, sh = get_screen_size(adb_bin=adb_bin, serial=serial)
 
     def refresh_nodes() -> List[UiNode]:
+        # One dump per refresh; ANR "Wait" is checked in the same hierarchy
+        # instead of a second dismiss_anr() dump (halves TCG round-trips).
         time.sleep(settle_sec)
-        anr_res = dismiss_anr(adb_bin=adb_bin, serial=serial)
-        if anr_res.get("dismissed"):
-            steps.append(f"dismissed_anr@{anr_res['tapped_xy']}")
+        fresh = parse_ui_nodes(dump_ui_xml(adb_bin=adb_bin, serial=serial, retries=3))
+        wait_node = _anr_wait_node(fresh)
+        if wait_node is not None:
+            cx, cy = wait_node.center
+            adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
+            steps.append(f"dismissed_anr@({cx},{cy})")
             time.sleep(0.6)
-        return parse_ui_nodes(dump_ui_xml(adb_bin=adb_bin, serial=serial, retries=3))
+            fresh = parse_ui_nodes(dump_ui_xml(adb_bin=adb_bin, serial=serial, retries=3))
+        return fresh
 
-    # Step 1: Check if file is already visible right away (e.g. Recent or Downloads)
-    target = _find_zip_node(nodes, zip_substr)
+    def tap_node(node: UiNode, label: str) -> List[UiNode]:
+        cx, cy = node.center
+        adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
+        steps.append(f"{label} '{node.text or node.content_desc}'@({cx},{cy})")
+        return refresh_nodes()
 
-    # Step 2: Navigate to Downloads root if not yet visible
+    def scroll_up(x: float, label: str, y_from: float = 0.84, y_to: float = 0.52) -> List[UiNode]:
+        # ~1-row upward swipe; long/fast flings overshoot Downloads entirely.
+        adb_swipe(
+            x, sh * y_from, x, sh * y_to, duration_ms=350,
+            adb_bin=adb_bin, serial=serial,
+        )
+        steps.append(
+            f"{label}@x={int(round(x))},y={int(round(sh * y_from))}->{int(round(sh * y_to))}"
+        )
+        return refresh_nodes()
+
+    # Step 1: ZIP already on screen (e.g. picker reopened inside Download)?
+    target = _find_zip_node(nodes, zip_substr, sw, sh)
+    entered: Optional[str] = None  # downloads_root | download_dir | internal_root
+
+    # Step 2: Open the roots drawer and scroll inside it, checking each round
+    # for Downloads / Download / device-root (sdk_gphone...) in that priority.
     if target is None:
-        dl_nodes = find_nodes(nodes, any_label_regex=DOWNLOADS_ROOT_RE, pkg_regex=r"documentsui")
-        if not dl_nodes:
+        if _is_drawer_open(nodes, sw, sh):
+            steps.append("drawer_already_open")
+        else:
             drawer_btn = _find_drawer_button(nodes, sw, sh)
             if drawer_btn is not None:
                 cx, cy = drawer_btn.center
                 adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
                 steps.append(f"tap_drawer@({cx},{cy})")
                 nodes = refresh_nodes()
-                take_shot("02_drawer")
-                dl_nodes = find_nodes(
-                    nodes, any_label_regex=DOWNLOADS_ROOT_RE, pkg_regex=r"documentsui"
+            else:
+                steps.append("drawer_button_not_found")
+        take_shot("02_drawer")
+
+        prev_sig: Optional[Tuple] = None
+        for rnd in range(drawer_rounds + 1):
+            drawer_right = _drawer_right_edge(nodes, sw, sh)
+            # Only nodes inside the drawer count; the dimmed main UI behind
+            # the scrim is still in the XML on the right-hand side.
+            chosen: Optional[Tuple[str, UiNode]] = None
+            for kind, regex in (
+                ("downloads_root", DOWNLOADS_ROOT_RE),
+                ("download_dir", DOWNLOAD_SINGULAR_RE),
+                ("internal_root", INTERNAL_ROOT_RE),
+            ):
+                node = _find_visible_label(
+                    nodes, regex, sw, sh, max_center_x=drawer_right
                 )
-
-        if dl_nodes:
-            # Prefer clickable item or left-drawer item
-            dl_nodes.sort(key=lambda n: n.bounds[0])
-            cx, cy = dl_nodes[0].center
-            adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
-            steps.append(f"tap_downloads_root@({cx},{cy})")
-            nodes = refresh_nodes()
-            target = _find_zip_node(nodes, zip_substr)
-
-    # Step 3: Scroll inside Downloads list if many files exist
-    if target is None:
-        for s_idx in range(max_scrolls):
-            adb_swipe(
-                sw * 0.55, sh * 0.78, sw * 0.55, sh * 0.28, duration_ms=350,
-                adb_bin=adb_bin, serial=serial,
-            )
-            steps.append(f"scroll_down_{s_idx + 1}")
-            nodes = refresh_nodes()
-            target = _find_zip_node(nodes, zip_substr)
+                if node is not None:
+                    chosen = (kind, node)
+                    break
+            if chosen is not None:
+                entered, node = chosen
+                nodes = tap_node(node, f"tap_{entered}")
+                take_shot("03_after_root_tap")
+                break
+            if rnd >= drawer_rounds:
+                steps.append(f"drawer_scroll_exhausted_after_{rnd}")
+                break
+            sig = _visible_signature(nodes)
+            if sig == prev_sig:
+                steps.append(f"drawer_scroll_no_change_round_{rnd + 1}")
+                break
+            prev_sig = sig
+            nodes = scroll_up(drawer_right / 2.0, f"drawer_scroll_up_{rnd + 1}")
+            take_shot(f"02_drawer_scroll{rnd + 1}")
+            target = _find_zip_node(nodes, zip_substr, sw, sh)
             if target is not None:
                 break
 
-    # Step 4: Fallback to Internal Storage -> Download folder
-    if target is None:
-        drawer_btn = _find_drawer_button(nodes, sw, sh)
-        if drawer_btn is not None:
-            cx, cy = drawer_btn.center
-            adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
-            steps.append(f"fallback_open_drawer@({cx},{cy})")
-            nodes = refresh_nodes()
-        int_nodes = find_nodes(nodes, any_label_regex=INTERNAL_ROOT_RE, pkg_regex=r"documentsui")
-        if int_nodes:
-            cx, cy = int_nodes[0].center
-            adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
-            steps.append(f"fallback_tap_internal@({cx},{cy})")
-            nodes = refresh_nodes()
-            dl_dir = find_nodes(nodes, any_label_regex=DOWNLOAD_DIR_RE, pkg_regex=r"documentsui")
-            if dl_dir:
-                cx, cy = dl_dir[0].center
-                adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
-                steps.append(f"fallback_tap_Download_dir@({cx},{cy})")
-                nodes = refresh_nodes()
-                target = _find_zip_node(nodes, zip_substr)
+    # Step 3: From the device root, scroll the main list (breadcrumb + media
+    # chips occupy the first screen) until the Download folder is visible.
+    if target is None and entered == "internal_root":
+        prev_sig = None
+        for rnd in range(root_rounds + 1):
+            target = _find_zip_node(nodes, zip_substr, sw, sh)
+            if target is not None:
+                break
+            dl_dir = _find_visible_label(
+                nodes, DOWNLOAD_DIR_RE, sw, sh, min_top_y=sh * 0.22
+            )
+            if dl_dir is not None:
+                nodes = tap_node(dl_dir, "tap_Download_dir")
+                entered = "download_dir"
+                take_shot("04_download_dir")
+                break
+            if rnd >= root_rounds:
+                steps.append(f"root_scroll_exhausted_after_{rnd}")
+                break
+            sig = _visible_signature(nodes)
+            if sig == prev_sig:
+                steps.append(f"root_scroll_no_change_round_{rnd + 1}")
+                break
+            prev_sig = sig
+            nodes = scroll_up(sw * 0.55, f"root_scroll_up_{rnd + 1}", y_to=0.44)
+            take_shot(f"03_root_scroll{rnd + 1}")
+
+    # Step 4: Scroll inside Downloads root / Download folder to the ZIP row.
+    if target is None and entered in ("downloads_root", "download_dir"):
+        prev_sig = None
+        for rnd in range(folder_rounds + 1):
+            target = _find_zip_node(nodes, zip_substr, sw, sh)
+            if target is not None:
+                break
+            if rnd >= folder_rounds:
+                steps.append(f"folder_scroll_exhausted_after_{rnd}")
+                break
+            sig = _visible_signature(nodes)
+            if sig == prev_sig:
+                steps.append(f"folder_scroll_no_change_round_{rnd + 1}")
+                break
+            prev_sig = sig
+            nodes = scroll_up(sw * 0.55, f"folder_scroll_up_{rnd + 1}", y_to=0.44)
+            take_shot(f"04_folder_scroll{rnd + 1}")
 
     if target is None:
-        take_shot("03_not_found")
+        take_shot("08_not_found")
         visible_texts = sorted(
             {n.text for n in nodes if n.text and "documentsui" in n.package.lower()}
         )
         return {
             "ok": False,
             "error": f"Could not locate '{zip_substr}' in DocumentsUI",
+            "entered": entered,
             "visible_texts": visible_texts[:40],
             "steps": steps,
             "screenshots": shots,
         }
 
     # Step 5: Screenshot with file clearly visible, then tap it!
-    take_shot("03_file_visible")
+    take_shot("05_file_visible")
     tx, ty = target.center
     adb_tap(tx, ty, adb_bin=adb_bin, serial=serial)
     steps.append(f"tap_zip '{target.text or target.content_desc}'@({tx},{ty})")
     time.sleep(settle_sec)
-    take_shot("04_after_tap")
+    take_shot("06_after_tap")
 
     # Step 6: If DocumentsUI stayed open (e.g. selection confirmation button), tap SELECT/OPEN
     still_in_picker = False
@@ -1070,7 +1261,7 @@ def pick_saf(
                 adb_tap(cx, cy, adb_bin=adb_bin, serial=serial)
                 steps.append(f"tap_confirm '{confirm_btns[0].text}'@({cx},{cy})")
                 time.sleep(settle_sec)
-                take_shot("05_after_confirm")
+                take_shot("07_after_confirm")
                 post_nodes2 = parse_ui_nodes(
                     dump_ui_xml(adb_bin=adb_bin, serial=serial, retries=1)
                 )
@@ -1080,15 +1271,17 @@ def pick_saf(
         still_in_picker = False
 
     return {
-        "ok": True,
+        "ok": not still_in_picker,
         "zip_substr": zip_substr,
         "matched_text": target.text or target.content_desc,
         "tapped_xy": [tx, ty],
         "picker_closed": not still_in_picker,
+        "entered": entered,
         "node": target.to_dict(),
         "steps": steps,
         "screenshots": shots,
     }
+
 
 
 # ---------------------------------------------------------------------------
@@ -1189,7 +1382,9 @@ def build_arg_parser() -> argparse.ArgumentParser:
     p_saf.add_argument("--shot-dir", default=None, help="Directory to save picker screenshots")
     p_saf.add_argument("--shot-prefix", default="saf_picker", help="Filename prefix for picker screenshots")
     p_saf.add_argument("--wait-sec", type=float, default=12.0, help="Seconds to wait for DocumentsUI")
-    p_saf.add_argument("--max-scrolls", type=int, default=3, help="Max scroll attempts inside Downloads")
+    p_saf.add_argument("--max-scrolls", type=int, default=3, help="Per-phase scroll floor (drawer/root run >=6, folder >=4)")
+    p_saf.add_argument("--drawer-scrolls", type=int, default=None, help="Max upward scrolls inside the roots drawer (default max(6, --max-scrolls))")
+    p_saf.add_argument("--list-scrolls", type=int, default=None, help="Max scrolls in device-root / Download folder lists (default max(6/4, --max-scrolls))")
     p_saf.add_argument("--settle-sec", type=float, default=1.2, help="Wait between UI taps")
 
     # tap-text
@@ -1246,6 +1441,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             wait_picker_sec=args.wait_sec,
             max_scrolls=args.max_scrolls,
             settle_sec=args.settle_sec,
+            drawer_scrolls=args.drawer_scrolls,
+            list_scrolls=args.list_scrolls,
         )
         print(json.dumps(res, ensure_ascii=False, indent=2))
         return 0 if res.get("ok") else 1
