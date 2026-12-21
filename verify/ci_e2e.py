@@ -59,6 +59,8 @@ XY = {
     "convenience_store": (147, 125),
     "map_confirm": (770, 436),
     "bag_hold": (886, 291),        # long-press >=3.2s to unpack
+    "gun1": (387, 440),
+    "gun2": (537, 440),
     "fire": (866, 386),
     "reload": (751, 362),
     "pipe_slot": (387, 492),
@@ -81,6 +83,7 @@ IMPORT_LOG_MARKERS = [
 MAIN_MENU_MARKER = "Drawing top-right [导入模组 (ZIP)] button"
 UTILITY_PANEL_MARKER = "Drawing custom utility quantity panel"
 UTILITY_QTY_MARKER = "Custom utility quantities updated: 雷管=6, 炸药包=3"
+AFTERMATH_MARKER = "AfterMath screen shown"
 SCENE_MARKER_RE = re.compile(r"Active scene changed -> buildIndex=(\d+)")
 LOG_TS_RE = re.compile(r"^(\d\d-\d\d \d\d:\d\d:\d\d\.\d+)")
 
@@ -287,6 +290,15 @@ class E2E:
         self.adb("wait-for-device", timeout=180.0)
         boot = self.shell("getprop sys.boot_completed", timeout=20.0)
         self.shell(f"wm size {SCREEN_W}x{SCREEN_H}", timeout=20.0)
+        # Match density to 960x540 so Android dialogs (ImmersiveModeConfirmation,
+        # DocumentsUI) are never clipped off-screen at 560 dpi, and pre-confirm
+        # immersive mode so API 35 does not steal focus with "Viewing full screen".
+        self.shell("wm density 160", timeout=20.0)
+        self.shell("settings put secure immersive_mode_confirmations confirmed", timeout=20.0)
+        self.shell("settings put global window_animation_scale 0", timeout=20.0)
+        self.shell("settings put global transition_animation_scale 0", timeout=20.0)
+        self.shell("settings put global animator_duration_scale 0", timeout=20.0)
+        self.shell("settings put secure anr_show_background 0", timeout=20.0)
         size = self.shell("wm size", timeout=20.0)["stdout"].strip()
         self.log(f"boot_completed={boot['stdout'].strip()!r} wm size: {size}")
         res = self.adb("install", "-r", "-g", str(apk), timeout=600.0)
@@ -307,6 +319,7 @@ class E2E:
         local_size = Path(zip_path).stat().st_size
         remote_ok = str(local_size) in ls
         # Make DocumentsUI/MediaStore notice the file before SAF picking.
+        self.shell("content call --uri content://media --method scan_volume --arg external_primary", timeout=60.0)
         self.shell("am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE "
                    f"-d file://{dest}", timeout=30.0)
         ok = res["rc"] == 0 and remote_ok
@@ -340,13 +353,9 @@ class E2E:
                 last_shot = time.time()
             time.sleep(2.0)
         self.dismiss_anr()
-        # Dismiss immersive "Viewing full screen" toast (API35) blocking taps/shots
-        self.shell("settings put global policy_control immersive.full=*", timeout=20.0)
-        for _ in range(6):
-            time.sleep(2.0)
-            e = self.shot("main-menu-dismiss")
-            if e["bytes"] > 30000:
-                break
+        # Fallback if an immersive confirmation cling still appeared: tap Got it/OK via UI tree
+        self.helper_cmd("tap-text", "^(Got it|OK|知道了)$", "--regex", "--wait-sec", "2", timeout=20.0)
+        time.sleep(2.0)
         entry = self.shot("main-menu")
         sizes.append(entry["bytes"])
         shot_ok = shot_ok or entry["ok"]
@@ -499,6 +508,8 @@ class E2E:
         self.tap("bomb_slot", wait=1.5)
         self.tap("fire", wait=2.0)
         entry = self.shot("bomb-bag-thrown")
+        # Switch back to gun1 (RPG-7) so match loop fires weapon & surrender works
+        self.tap("gun1", wait=1.5)
         pid = self.pid()
         # Explosion / count decrement are visual-only without OCR.
         return {"status": "unknown" if (pid and entry["ok"]) else "fail",
@@ -506,7 +517,10 @@ class E2E:
                 "pid": pid}
 
     def _scene_left_match(self, baseline_ts: str) -> Optional[str]:
-        for ts, idx in self._scene_events(self.logcat()):
+        text = self.logcat()
+        if self._last_marker_ts(text, AFTERMATH_MARKER) > baseline_ts:
+            return "aftermath"
+        for ts, idx in self._scene_events(text):
             if ts > baseline_ts and idx != "1":
                 return idx
         return None
@@ -552,23 +566,33 @@ class E2E:
 
     def st_aftermath_back(self) -> Dict[str, Any]:
         match = self.stages.get("match_loop", {})
-        if match.get("status") != "pass" and self.pid() is not None:
-            # Plan fallback after timeout: menu -> surrender. Must be reported
-            # as fallback, never as a naturally finished match.
+        aftermath_shown = (match.get("status") == "pass")
+        if not aftermath_shown and self.pid() is not None:
+            # Plan fallback after timeout: ensure gun1 held, tap HUD surrender directly
+            # (surrender is on mobile_hud, NOT inside pause menu), wait for 2s AfterMath delay.
             self.fallback_used = True
-            self.tap("menu", wait=2.0)
-            self.shot("pause-menu-fallback")
-            self.tap("surrender", wait=4.0)
+            before_ts = self._last_marker_ts(self.logcat(max_age=0), AFTERMATH_MARKER)
+            self.tap("gun1", wait=1.0)
+            self.tap("surrender", wait=6.0)
             self.dismiss_anr()
+            deadline_am = time.time() + 15.0
+            while time.time() < deadline_am:
+                if self._last_marker_ts(self.logcat(max_age=0), AFTERMATH_MARKER) > before_ts:
+                    aftermath_shown = True
+                    break
+                time.sleep(1.5)
         time.sleep(2.0)
         self.shot("aftermath")
         marker_before = self._last_marker_ts(self.logcat(max_age=0), MAIN_MENU_MARKER)
+        scene0_before = self._last_marker_ts(self.logcat(max_age=0), "Active scene changed -> buildIndex=0")
         self.tap("back_to_menu", wait=4.0)
         self.dismiss_anr()
         deadline = time.time() + 30.0
         back = False
         while time.time() < deadline:
-            if self._last_marker_ts(self.logcat(max_age=0), MAIN_MENU_MARKER) > marker_before:
+            cur_log = self.logcat(max_age=0)
+            if (self._last_marker_ts(cur_log, MAIN_MENU_MARKER) > marker_before
+                    or self._last_marker_ts(cur_log, "Active scene changed -> buildIndex=0") > scene0_before):
                 back = True
                 break
             time.sleep(2.0)
@@ -576,8 +600,8 @@ class E2E:
         pid = self.pid()
         status = "pass" if (back and pid) else ("unknown" if pid and entry["ok"] else "fail")
         return {"status": status,
-                "detail": f"main_menu_marker_reappeared={back} pid={pid} fallback_used={self.fallback_used}",
-                "pid": pid, "fallback_used": self.fallback_used}
+                "detail": f"aftermath_marker={aftermath_shown} main_menu_marker_reappeared={back} pid={pid} fallback_used={self.fallback_used}",
+                "pid": pid, "fallback_used": self.fallback_used, "aftermath_shown": aftermath_shown}
 
     # ----------------------------------------------------------------- run
     def run_all(self) -> Dict[str, Any]:

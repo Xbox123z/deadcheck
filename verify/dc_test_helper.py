@@ -1110,10 +1110,10 @@ def pick_saf(
         steps.append(f"{label} '{node.text or node.content_desc}'@({cx},{cy})")
         return refresh_nodes()
 
-    def scroll_up(x: float, label: str, y_from: float = 0.84, y_to: float = 0.52) -> List[UiNode]:
+    def scroll_up(x: float, label: str, y_from: float = 0.70, y_to: float = 0.35) -> List[UiNode]:
         # ~1-row upward swipe; long/fast flings overshoot Downloads entirely.
         adb_swipe(
-            x, sh * y_from, x, sh * y_to, duration_ms=350,
+            x, sh * y_from, x, sh * y_to, duration_ms=700,
             adb_bin=adb_bin, serial=serial,
         )
         steps.append(
