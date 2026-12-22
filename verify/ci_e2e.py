@@ -578,23 +578,37 @@ class E2E:
         if wait > 0:
             time.sleep(wait)
 
-    def hold_drag(self, x1, y1, x2, y2, hold=4.0, steps=8):
-        """Touch down, drag in steps, HOLD deflected, release.
-
-        run15/run16: `input swipe` linear drag never moved the player
-        (same spawn spot for 37 rounds). motionevent with a held MOVE
-        keeps the virtual joystick deflected like a real thumb.
+    def hold_drag(self, x1, y1, x2, y2, hold=4.0, steps=6, down_settle=4.0):
+        """Touch down on joystick center, settle >=1 frame so OnPointerDown
+        captures the pointer even at 0.25 FPS, drag to deflected target, HOLD,
+        then release UP. Prevents single-frame touch coalescing outside the
+        JoystickBackground circle (which caused 0 movement in Office run1).
         Coordinates are absolute 2688x1216 reference, scaled here.
         """
         sx = self.screen_w / REF_W; sy = self.screen_h / REF_H
         pts = [(int((x1 + (x2 - x1) * i / steps) * sx),
                 int((y1 + (y2 - y1) * i / steps) * sy)) for i in range(steps + 1)]
-        cmds = [f"input motionevent DOWN {pts[0][0]} {pts[0][1]}"]
-        cmds += [f"input motionevent MOVE {x} {y}; sleep 0.08" for x, y in pts[1:]]
+        cmds = [f"input motionevent DOWN {pts[0][0]} {pts[0][1]}", f"sleep {down_settle}"]
+        cmds += [f"input motionevent MOVE {x} {y}; sleep 0.2" for x, y in pts[1:]]
         cmds.append(f"sleep {hold}")
         cmds.append(f"input motionevent UP {pts[-1][0]} {pts[-1][1]}")
-        self.log(f"hold_drag {pts[0]}->{pts[-1]} hold={hold}s")
-        self.shell("; ".join(cmds), timeout=hold + 30.0)
+        self.log(f"hold_drag {pts[0]}->{pts[-1]} down_settle={down_settle}s hold={hold}s")
+        self.shell("; ".join(cmds), timeout=down_settle + hold + 45.0)
+
+    def _image_mean_diff(self, rel_a: str, rel_b: str) -> float:
+        """Mean absolute RGB pixel diff between two shots (0..255), -1 on error."""
+        try:
+            from PIL import Image
+            pa = self.out_dir / rel_a
+            pb = self.out_dir / rel_b
+            ia = Image.open(pa).convert("RGB").resize((336, 152))
+            ib = Image.open(pb).convert("RGB").resize((336, 152))
+            ba = ia.tobytes()
+            bb = ib.tobytes()
+            return sum(abs(x - y) for x, y in zip(ba, bb)) / float(len(ba))
+        except Exception as exc:
+            self.log(f"_image_mean_diff error: {exc}")
+            return -1.0
 
     def hold_tap(self, key: str, hold: float = 4.5) -> None:
         """Press DOWN, hold across >=1 Unity frame (0.31 FPS -> ~3.2s/frame), then UP."""
@@ -1225,11 +1239,26 @@ class E2E:
         for mv_slug, (x1, y1, x2, y2), mv_hold in self.map_cfg["opening_moves"]:
             self.log(f"map {self.map_slug} move {mv_slug}: ({x1},{y1})->({x2},{y2}) hold={mv_hold}s")
             self.hold_drag(x1, y1, x2, y2, hold=mv_hold)
-            time.sleep(3.0)
+            time.sleep(4.0)
             move_entry = self.shot(mv_slug)
+        move_mean_diff = self._image_mean_diff(before_move_entry["file"], move_entry["file"])
+        self.log(f"movement pixel mean_diff={move_mean_diff:.3f}")
+        if move_mean_diff >= 0 and move_mean_diff < 3.0:
+            # Retry once with longer settle + direct in-circle touch (radius 95px)
+            mv_slug, (x1, y1, x2, y2), mv_hold = self.map_cfg["opening_moves"][0]
+            dx, dy = x2 - x1, y2 - y1
+            mag = max(1.0, (dx * dx + dy * dy) ** 0.5)
+            ix, iy = int(x1 + dx / mag * 95), int(y1 + dy / mag * 95)
+            self.log(f"movement diff low ({move_mean_diff:.3f}); retrying direct in-circle drag ({ix},{iy})->({x2},{y2})")
+            self.hold_drag(ix, iy, x2, y2, hold=max(22.0, mv_hold), down_settle=5.0)
+            time.sleep(4.0)
+            move_entry = self.shot("moved-retry")
+            move_mean_diff = self._image_mean_diff(before_move_entry["file"], move_entry["file"])
+            self.log(f"movement retry pixel mean_diff={move_mean_diff:.3f}")
         move_changed = (
-            move_entry["bytes"] > 0 and before_move_entry["bytes"] > 0
-            and move_entry["bytes"] != before_move_entry["bytes"]
+            (move_mean_diff >= 3.0) if move_mean_diff >= 0
+            else (move_entry["bytes"] > 0 and before_move_entry["bytes"] > 0
+                  and move_entry["bytes"] != before_move_entry["bytes"])
         )
         pid = self.pid()
         opening_ok = bool(pid and move_entry["ok"] and unpacked and first_shot
@@ -1237,10 +1266,10 @@ class E2E:
         return {"status": "pass" if opening_ok else ("unknown" if (pid and move_entry["ok"]) else "fail"),
                 "detail": f"map={self.map_slug} pid={pid} unpacked={unpacked} first_shot={first_shot} "
                           f"pipe_threw_6to5={pipe_threw} bomb_threw_3to2={bomb_threw} "
-                          f"move_shot_changed={move_changed}",
+                          f"move_shot_changed={move_changed} move_mean_diff={move_mean_diff:.2f}",
                 "pid": pid, "unpacked": unpacked, "first_shot": first_shot,
                 "pipe_threw": pipe_threw, "bomb_threw": bomb_threw,
-                "move_shot_changed": move_changed}
+                "move_shot_changed": move_changed, "move_mean_diff": round(move_mean_diff, 3)}
 
     def _scene_left_match(self, baseline_ts: str) -> Optional[str]:
         target = str(self.target_build_index)
