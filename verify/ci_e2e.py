@@ -83,6 +83,136 @@ SCREEN_H = _env_int("DC_SCREEN_H", 1216)
 SCREEN_DENSITY = _env_int("DC_SCREEN_DENSITY", 440)
 STRATEGY = os.environ.get("DC_STRATEGY", "touch")
 
+# All 6 playable maps verified from Unity BuildSettings (globalgamemanagers),
+# Menu.unity WeaponSelector.availableMaps (count=6), and 14-map-selector.png.
+# Coordinates are @2688x1216 absolute reference points.
+MAP_CONFIGS: Dict[str, Dict[str, Any]] = {
+    "convenience_store": {
+        "zh": "便利店",
+        "en": "Convenience Store",
+        "scene": "AnyThing",
+        "build_index": 1,
+        "tile_abs": (595, 280),
+        "swat_game_sec": 120,
+        "default_match_minutes": 45.0,
+        "hold_sec": 5.5,
+        "reload_wait": 45.0,
+        "load_timeout": 90.0,
+        "stage_timeout": 270.0,
+        # Spawn (27.2,28.1,-1.8), CarCollider ahead at fwd=+6.6: strafe right (+Z)
+        # to clear parked cars, then advance forward (-X) down clear aisle to Police (1).
+        "opening_moves": [
+            ("strafed-clear", (421, 921, 580, 921), 22.0),
+            ("moved-step1", (421, 921, 421, 740), 20.0),
+            ("moved-step2", (421, 921, 421, 740), 20.0),
+            ("moved-forward", (421, 921, 421, 740), 20.0),
+        ],
+        "round1_move": (421, 921, 421, 740, 20.0),
+    },
+    "nightclub": {
+        "zh": "夜店",
+        "en": "Nightclub",
+        "scene": "NightClub",
+        "build_index": 2,
+        "tile_abs": (842, 280),
+        "swat_game_sec": 170,
+        "default_match_minutes": 75.0,
+        "hold_sec": 6.0,
+        "reload_wait": 50.0,
+        "load_timeout": 120.0,
+        "stage_timeout": 300.0,
+        # Spawn (24.2,28.1,17.6), parked cars immediately left (right=-2.3..-18).
+        # Back up 6.5m to clear driving aisle (fwd=-6.5), then strafe left toward Swat(10)/(11).
+        "opening_moves": [
+            ("backed-clear", (421, 921, 421, 1100), 20.0),
+            ("strafed-left-1", (421, 921, 260, 921), 25.0),
+            ("moved-forward", (421, 921, 260, 921), 25.0),
+        ],
+        "round1_move": (421, 921, 260, 921, 20.0),
+    },
+    "community_center": {
+        "zh": "社区中心",
+        "en": "Community Center",
+        "scene": "CommunityCenter",
+        "build_index": 3,
+        "tile_abs": (1089, 280),
+        "swat_game_sec": 200,
+        "default_match_minutes": 105.0,
+        "hold_sec": 7.0,
+        "reload_wait": 60.0,
+        "load_timeout": 180.0,
+        "stage_timeout": 420.0,
+        # Spawn (-24.3,28.1,75.7) between walkway fences; open courtyard right behind,
+        # Swat(2)/(3) spawn only 12.3m behind-right at local(fwd=-11, right=+5).
+        "opening_moves": [
+            ("backed-courtyard", (421, 921, 421, 1100), 22.0),
+            ("moved-forward", (421, 921, 580, 921), 16.0),
+        ],
+        "round1_move": None,
+    },
+    "supermarket": {
+        "zh": "超市",
+        "en": "Supermarket",
+        "scene": "SuperMarket",
+        "build_index": 5,
+        "tile_abs": (595, 594),
+        "swat_game_sec": 180,
+        "default_match_minutes": 90.0,
+        "hold_sec": 6.5,
+        "reload_wait": 55.0,
+        "load_timeout": 150.0,
+        "stage_timeout": 360.0,
+        # Spawn (4.7,17.1,11.9) between Car(7)/Car(6); strafe right to open parking lot,
+        # then back up into open lot facing Swat(8)-(11).
+        "opening_moves": [
+            ("strafed-clear", (421, 921, 580, 921), 18.0),
+            ("backed-lot-1", (421, 921, 421, 1100), 25.0),
+            ("moved-forward", (421, 921, 421, 1100), 25.0),
+        ],
+        "round1_move": (421, 921, 260, 921, 20.0),
+    },
+    "office": {
+        "zh": "办公楼",
+        "en": "Office",
+        "scene": "Office",
+        "build_index": 6,
+        "tile_abs": (842, 594),
+        "swat_game_sec": 160,
+        "default_match_minutes": 75.0,
+        "hold_sec": 6.0,
+        "reload_wait": 50.0,
+        "load_timeout": 120.0,
+        "stage_timeout": 300.0,
+        # Spawn (-33.9,28.6,136.3) inside elevator, open 3.3m doorway straight ahead.
+        # Walk forward ~5.5m into lobby; 5 SWAT spawn at 0.5-1.9m inside elevator!
+        "opening_moves": [
+            ("moved-forward", (421, 921, 421, 740), 18.0),
+        ],
+        "round1_move": None,
+    },
+    "gas_station": {
+        "zh": "加油站",
+        "en": "Gas Station",
+        "scene": "Gas Station",
+        "build_index": 7,
+        "tile_abs": (1089, 594),
+        "swat_game_sec": 160,
+        "default_match_minutes": 75.0,
+        "hold_sec": 6.0,
+        "reload_wait": 50.0,
+        "load_timeout": 120.0,
+        "stage_timeout": 300.0,
+        # Spawn (5.0,0.6,11.5), Car(11) immediately behind (fwd=-2.2).
+        # Step forward into open forecourt, strafe right clear of Car(11), then back to road.
+        "opening_moves": [
+            ("fwd-forecourt", (421, 921, 421, 740), 18.0),
+            ("strafed-clear", (421, 921, 580, 921), 20.0),
+            ("moved-forward", (421, 921, 421, 1100), 35.0),
+        ],
+        "round1_move": (421, 921, 421, 1100, 15.0),
+    },
+}
+
 # Baseline 960x540 coordinates; NEVER tap these raw -- go through E2E.xy().
 XY = {
     "import_zip": (687, 43),
@@ -155,7 +285,13 @@ ABS_XY = {
     "surrender": (649, 106),
     "back_to_menu": (2063, 1106),
     "utility_confirm": (2156, 1016),
-    "convenience_store": (605, 275),
+    "convenience_store": (595, 280),
+    "map_convenience_store": (595, 280),
+    "map_nightclub": (842, 280),
+    "map_community_center": (1089, 280),
+    "map_supermarket": (595, 594),
+    "map_office": (842, 594),
+    "map_gas_station": (1089, 594),
     "map_blue_block": (1623, 423),
     "map_confirm_abs": (1995, 985),
     "companion_dropdown": (1623, 297),
@@ -232,9 +368,18 @@ class E2E:
         self.fallback_used = False
         self.game_pids: set = set()  # every pid pidof(PKG) ever returned
         self._logcat_cache: Tuple[float, str] = (0.0, "")
-        self._scene1_ts: str = ""
+        self._scene_enter_ts: str = ""
         self._unpacked: bool = False
         self._first_shot: bool = False
+        self.map_slug: str = (args.map or "convenience_store").strip().lower()
+        if self.map_slug not in MAP_CONFIGS:
+            raise ValueError(f"Unknown map {self.map_slug!r}; valid: {sorted(MAP_CONFIGS)}")
+        self.map_cfg: Dict[str, Any] = MAP_CONFIGS[self.map_slug]
+        self.target_build_index: int = int(self.map_cfg["build_index"])
+        self.match_minutes: float = (
+            float(args.match_minutes) if (args.match_minutes is not None and args.match_minutes > 0)
+            else float(self.map_cfg["default_match_minutes"])
+        )
         # Configured profile until st_install reads the actual `wm size` /
         # `wm density` back from the device and overwrites these.
         self.screen_w, self.screen_h = SCREEN_W, SCREEN_H
@@ -894,14 +1039,15 @@ class E2E:
                           f"attempts={attempts}; panel x6/x3 judged from utility-qty shot",
                 "pid": pid, "attempts": attempts, "qty_latest": latest}
 
-    def _wait_scene1(self, timeout: float, sizes: List[int], slug: str) -> bool:
-        """Poll DcMod logcat for latest scene buildIndex==1; shot every ~10s."""
+    def _wait_scene(self, timeout: float, sizes: List[int], slug: str) -> bool:
+        """Poll DcMod logcat for latest scene buildIndex==target; shot every ~10s."""
+        target = str(self.target_build_index)
         deadline = time.time() + timeout
         last_shot = time.time()
         while time.time() < deadline:
             events = self._scene_events(self.dcmod_logcat())
-            if events and events[-1][1] == "1":
-                self._scene1_ts = events[-1][0]
+            if events and events[-1][1] == target:
+                self._scene_enter_ts = events[-1][0]
                 return True
             if time.time() - last_shot >= 10.0:
                 self.dismiss_anr()
@@ -909,66 +1055,53 @@ class E2E:
                 last_shot = time.time()
             time.sleep(1.5)
         events = self._scene_events(self.dcmod_logcat())
-        if events and events[-1][1] == "1":
-            self._scene1_ts = events[-1][0]
+        if events and events[-1][1] == target:
+            self._scene_enter_ts = events[-1][0]
             return True
         return False
 
     def st_map_hud(self) -> Dict[str, Any]:
-        # Probe order (REVIEW §4.2), polling scene buildIndex=1 after
-        # every step, first hit wins:
-        #   1 convenience_store (605,275) poll 8s
-        #   2 map_blue_block (1623,423) poll 15s  <- unlabelled block in
-        #     the settings panel, prime start/confirm suspect
-        #   3 convenience_store again poll 15s (select-then-confirm)
-        #   4 companion_dropdown (1623,297) + screenshot, poll 5s, then
-        #     back to the blue block poll 15s. The dropdown's first item
-        #     is NOT blind-tapped (no OCR in CI; its position must come
-        #     from this round's companion-dropdown shot).
-        #   5 map_settings_below (1509,982) poll 15s (old probe, last)
-        # All probes miss -> fail and stop the round (gate in run_all);
-        # never enter gameplay/match on the map selector (run10 idled
-        # there for 12 min). Entry verdict is the §4.2 trio: scene1 log
-        # + hud-start bytes differ from the map shot + pid alive.
+        # Select the target map tile on the 2x3 MapSelector grid, wait 4s so the
+        # right-side Chinese preview panel & 确认 button render at low FPS, then
+        # tap map_confirm_abs (1995,985) and poll for Active scene buildIndex==target.
         sizes: List[int] = []
         attempts: List[str] = []
         before = self.shot("map-probe-start")["bytes"]
-        probes = (
-            ("convenience_store", "map-selected", 8.0),
-            ("map_confirm_abs", "map-confirm-abs-probe", 30.0),
-            ("map_blue_block", "map-blue-block-probe", 15.0),
-            ("convenience_store", "map-selected-2", 15.0),
-            ("companion_dropdown", "companion-dropdown", 5.0),
-            ("map_blue_block", "map-blue-block-after-companion", 15.0),
-            ("map_settings_below", "map-settings-below-probe", 15.0),
-        )
-        scene1 = False
-        for key, slug, poll in probes:
-            if scene1:
+        tile_key = f"map_{self.map_slug}"
+        load_timeout = float(self.map_cfg["load_timeout"])
+        stage_timeout = float(self.map_cfg["stage_timeout"])
+        entered = False
+        for attempt in range(1, 4):
+            self.log(f"map_hud attempt {attempt}: selecting {self.map_slug} "
+                     f"({self.map_cfg['zh']} / buildIndex={self.target_build_index}) "
+                     f"at {self.xy(tile_key)}")
+            self.tap(tile_key, wait=4.0)
+            self.dismiss_anr()
+            self.shot(f"map-selected-{attempt}")
+            self.log(f"map_hud attempt {attempt}: tapping confirm at {self.xy('map_confirm_abs')}, "
+                     f"poll buildIndex={self.target_build_index} up to {load_timeout:.0f}s")
+            self.tap("map_confirm_abs", wait=2.0)
+            self.shot(f"map-confirm-{attempt}")
+            entered = self._wait_scene(load_timeout, sizes, "loading")
+            attempts.append(f"try{attempt}:{tile_key}{self.xy(tile_key)}+confirm->scene{self.target_build_index}={entered}")
+            if entered:
                 break
-            self.log(f"map_hud: probing {key} {self.xy(key)}, poll scene1 {poll:.0f}s")
-            self.tap(key, wait=1.0)
-            attempts.append(f"{key}{self.xy(key)}:poll{poll:.0f}s")
-            self.shot(slug)
-            scene1 = self._wait_scene1(poll, sizes, "loading")
-            attempts[-1] += f"->scene1={scene1}"
-        if not scene1:
+        if not entered:
             entry = self.shot("map-probes-failed")
             logs_info = self.dump_logs("map-fail")
             return {"status": "fail",
-                    "detail": f"all map probes missed scene1 attempts={attempts}; "
-                              f"round stopped, gameplay/match not entered",
+                    "detail": f"failed entering {self.map_slug} (buildIndex={self.target_build_index}) "
+                              f"attempts={attempts}; round stopped, gameplay/match not entered",
                     "pid": self.pid(), "loading_shot_sizes": sizes,
                     "attempts": attempts, "logs": logs_info,
                     "shot_bytes": entry["bytes"]}
-        # Wait for BOTH Canvas/Loading fade-out (3.0 game-sec ~= 30s at 0.32 FPS,
-        # blocksRaycasts=true) AND RPG-7's 39-frame async staging coroutine
-        # (11 materials + 28 geometry, ~57-128s wall-clock) before taking hud-start
-        # or sending any HUD input!
+        # Wait for BOTH Canvas/Loading fade-out (3.0 game-sec) AND RPG-7's 39-frame
+        # async staging coroutine before taking hud-start or sending any HUD input!
         rpg7_ready = False
-        stage_deadline = time.time() + 240.0
+        stage_deadline = time.time() + stage_timeout
         last_stage_shot = time.time()
-        self.log("map_hud: scene1 active; waiting for RPG-7 staging & Loading fade-out...")
+        self.log(f"map_hud: scene buildIndex={self.target_build_index} active; "
+                 f"waiting up to {stage_timeout:.0f}s for RPG-7 staging & Loading fade-out...")
         while time.time() < stage_deadline:
             cur_log = self.unity_dcmod_logcat(tail_lines=4000)
             if any(m in cur_log for m in RPG7_EQUIPPED_MARKERS):
@@ -982,157 +1115,155 @@ class E2E:
             if self.pid() is None:
                 break
             time.sleep(3.0)
-        time.sleep(5.0)  # >=1 rendered frame settle after staging completes
+        time.sleep(6.0)  # >=1 rendered frame settle after staging completes
         self.dismiss_anr()
         entry = self.shot("hud-start")
         pid = self.pid()
         self.dump_logs("hud")
         size_changed = entry["bytes"] != before and entry["bytes"] > 0
-        status = "pass" if (pid and entry["ok"] and size_changed) else "fail"
+        status = "pass" if (pid and entry["ok"] and size_changed and rpg7_ready) else "fail"
         return {"status": status,
-                "detail": f"scene_buildIndex1={scene1} rpg7_ready={rpg7_ready} pid={pid} "
+                "detail": f"map={self.map_slug} buildIndex={self.target_build_index} "
+                          f"entered={entered} rpg7_ready={rpg7_ready} pid={pid} "
                           f"hud_bytes={entry['bytes']} map_bytes={before} "
                           f"size_changed={size_changed} attempts={attempts}; "
                           f"HUD coords/slots x6/x3 judged visually from hud-start shot",
                 "pid": pid, "rpg7_ready": rpg7_ready,
+                "build_index": self.target_build_index,
                 "loading_shot_sizes": sizes, "attempts": attempts}
 
-    def _fire_until_first_shot(self, attempts: int = 4) -> bool:
+    def _fire_until_first_shot(self, attempts: int = 6) -> bool:
         """Fire rising-edge single shots until GameEventManager.TriggerFirstShot logs.
 
         Weapon.HandleShootingInput checks WasPressedThisFrame() (rising edge only)
-        and ignores input during EquipRoutine (1.0s game-time ~= 10-13s wall-clock).
-        Using discrete hold_tap(5.0s) pulses guarantees a fresh rising edge once
-        canShoot flips to 1.
+        and ignores input during EquipRoutine (1.0s game-time ~= 10-25s wall-clock).
+        Using discrete hold_tap pulses guarantees a fresh rising edge once canShoot==1.
         """
+        hold_s = float(self.map_cfg["hold_sec"])
         for i in range(1, attempts + 1):
             if FIRST_SHOT_MARKER in self.dcmod_logcat():
                 return True
             base_ts = self._last_marker_ts(self.dcmod_logcat(), FIRST_SHOT_MARKER)
-            self.log(f"fire_first_shot attempt {i}/{attempts}")
-            self.hold_tap("fire", hold=5.0)
-            if self.wait_for_marker(FIRST_SHOT_MARKER, base_ts, timeout=10.0, poll_interval=2.0):
+            self.log(f"fire_first_shot attempt {i}/{attempts} (hold={hold_s:.1f}s)")
+            self.hold_tap("fire", hold=hold_s)
+            if self.wait_for_marker(FIRST_SHOT_MARKER, base_ts, timeout=12.0, poll_interval=2.0):
                 return True
-            if i == 2:
-                self.hold_tap("gun1", hold=5.0)
-                time.sleep(14.0)  # allow EquipRoutine (1.0 game-sec ~= 10-13s)
+            if i in (2, 4):
+                self.hold_tap("gun1", hold=hold_s)
+                time.sleep(16.0)  # allow EquipRoutine (1.0 game-sec)
         return FIRST_SHOT_MARKER in self.dcmod_logcat()
 
     def st_gameplay_opening(self) -> Dict[str, Any]:
-        # 1. Unpack bag (2.5 game-sec = 8 held frames -> ~26-32s at 0.31 FPS, ~12s at 0.74 FPS).
-        # Hold continuously until WeaponManager.UnpackBag logs completion (up to 65s).
+        hold_s = float(self.map_cfg["hold_sec"])
+        reload_wait = float(self.map_cfg["reload_wait"])
+
+        # 1. Unpack bag (2.5 game-sec = 8 held frames -> ~26-80s depending on scene FPS).
+        # Hold continuously until WeaponManager.UnpackBag logs completion.
         unpacked = self.hold_until_marker(
-            "bag_hold", BAG_UNPACKED_MARKER, max_hold=65.0, min_hold=6.0, poll_interval=2.5)
+            "bag_hold", BAG_UNPACKED_MARKER, max_hold=110.0, min_hold=6.0, poll_interval=2.5)
         if not unpacked:
-            self.log("bag unpack marker not seen on attempt 1; retrying with 75s max hold")
+            self.log("bag unpack marker not seen on attempt 1; retrying with 120s max hold")
             unpacked = self.hold_until_marker(
-                "bag_hold", BAG_UNPACKED_MARKER, max_hold=75.0, min_hold=6.0, poll_interval=2.5)
+                "bag_hold", BAG_UNPACKED_MARKER, max_hold=120.0, min_hold=6.0, poll_interval=2.5)
         self._unpacked = unpacked
-        # Wait for EquipRoutine (equipTime=1.0 game-sec = 3-4 frames ~= 10-13s at 0.31 FPS)
-        # so canShoot flips to 1 before pressing Fire!
-        time.sleep(14.0)
+        # Wait for EquipRoutine (equipTime=1.0 game-sec) before pressing Fire.
+        time.sleep(16.0)
         self.dismiss_anr()
         self.shot("unpack")
 
-        # 2. Fire RPG-7 immediately via rising-edge hold_tap pulses -> starts the
-        # 120 game-sec SWAT countdown (GameEventManager.TriggerFirstShot)!
-        first_shot = self._fire_until_first_shot(attempts=4)
+        # 2. Fire RPG-7 immediately via rising-edge hold_tap pulses -> starts SWAT countdown!
+        first_shot = self._fire_until_first_shot(attempts=6)
         self._first_shot = first_shot
-        time.sleep(5.0)
+        time.sleep(6.0)
         self.shot("fire-rpg7-1")
 
-        # Reload RPG-7 (reloadSeconds=3.4 game-sec = 11 frames ~= 35-42s at 0.31 FPS!)
-        # Wait full 45s so ReloadStandardRoutine finishes before firing 2nd rocket,
-        # then wait 16s (rpm=50 -> fireRate=1.2 game-sec ~= 13s) so canSwitch=1!
-        self.hold_tap("reload", hold=5.0)
-        time.sleep(45.0)
-        self.hold_tap("fire", hold=5.0)
-        time.sleep(5.0)
+        # Reload RPG-7 (reloadSeconds=3.4 game-sec) and fire 2nd rocket, then wait for
+        # ShootingSequence to finish so canSwitch unlocks for utility slots.
+        self.hold_tap("reload", hold=hold_s)
+        time.sleep(reload_wait)
+        self.hold_tap("fire", hold=hold_s)
+        time.sleep(6.0)
         self.shot("fire-rpg7-2")
-        time.sleep(12.0)  # complete ShootingSequence (total 17s > 13s) -> unlocks slot switch
+        time.sleep(18.0)  # allow ShootingSequence to finish -> unlocks slot switch
 
-        # 3. Pipe bomb: select slot 3 (雷管 x6), press fire (>=5s), wait for
-        # GrenadeScript.ThrowGrenadeRoutine (2.15 game-sec = 7 frames ~= 21-25s)
-        # until dcmod logs remaining=5.
+        # 3. Pipe bomb: select slot 3 (雷管 x6), press fire, wait for remaining=5.
         pipe_threw = False
-        for attempt in range(1, 3):
+        for attempt in range(1, 5):
             base_ts = self._last_marker_ts(self.dcmod_logcat(), PIPE_THREW_MARKER)
-            self.hold_tap("pipe_slot", hold=5.0)
-            time.sleep(4.0)
-            self.hold_tap("fire", hold=5.0)
-            if self.wait_for_marker(PIPE_THREW_MARKER, base_ts, timeout=45.0, poll_interval=3.0):
+            self.hold_tap("pipe_slot", hold=hold_s)
+            time.sleep(5.0)
+            self.hold_tap("fire", hold=hold_s)
+            if self.wait_for_marker(PIPE_THREW_MARKER, base_ts, timeout=70.0, poll_interval=3.0):
                 pipe_threw = True
                 self.log(f"pipe bomb throw confirmed (雷管 6->5) on attempt {attempt}")
                 break
             self.log(f"pipe bomb throw marker not yet seen (attempt {attempt})")
-        time.sleep(5.0)  # let MobileUIUpdater render 雷管 x5 on HUD
+        time.sleep(6.0)  # let MobileUIUpdater render 雷管 x5 on HUD
         self.shot("pipe-bomb-thrown")
 
-        # 4. Bomb bag: select slot 4 (炸药包 x3), press fire (>=5s), wait ~21-25s
-        # until dcmod logs remaining=2.
+        # 4. Bomb bag: select slot 4 (炸药包 x3), press fire, wait for remaining=2.
         bomb_threw = False
-        for attempt in range(1, 3):
+        for attempt in range(1, 5):
             base_ts = self._last_marker_ts(self.dcmod_logcat(), BOMB_THREW_MARKER)
-            self.hold_tap("bomb_slot", hold=5.0)
-            time.sleep(4.0)
-            self.hold_tap("fire", hold=5.0)
-            if self.wait_for_marker(BOMB_THREW_MARKER, base_ts, timeout=45.0, poll_interval=3.0):
+            self.hold_tap("bomb_slot", hold=hold_s)
+            time.sleep(5.0)
+            self.hold_tap("fire", hold=hold_s)
+            if self.wait_for_marker(BOMB_THREW_MARKER, base_ts, timeout=70.0, poll_interval=3.0):
                 bomb_threw = True
                 self.log(f"bomb bag throw confirmed (炸药包 3->2) on attempt {attempt}")
                 break
             self.log(f"bomb bag throw marker not yet seen (attempt {attempt})")
-        time.sleep(5.0)  # let MobileUIUpdater render 炸药包 x2 on HUD
-        entry = self.shot("bomb-bag-thrown")
+        time.sleep(6.0)  # let MobileUIUpdater render 炸药包 x2 on HUD
+        before_move_entry = self.shot("bomb-bag-thrown")
 
-        # 5. Switch back to RPG-7 (gun1) and move into open street LOS of Police!
-        # CRITICAL level1 geometry: Player spawns at (27.16, 28.14, -1.82) facing -X,
-        # walkSpeed=3.0 m/s (~0.31 m/wall-sec at 0.31 FPS). Solid CarCollider (2) sits
-        # 5.16m straight ahead at x=[19..22], z=[-5.35..+2.49]. First strafe RIGHT (+Z)
-        # ~6.5m to z=+4.7 (clear driving aisle), then walk straight forward (-X) ~18-24m
-        # to x~=3..9, z~=+4.7 (~11-17m unobstructed LOS to Police (1) at (-7.69, 28.09, 1.71)).
-        self.hold_tap("gun1", hold=5.0)
-        time.sleep(4.0)
-        self.log("strafing right (+Z) to clear parked CarCollider row (z<=2.53)")
-        self.hold_drag(421, 921, 580, 921, hold=22.0)
-        time.sleep(2.0)
-        self.shot("strafed-clear")
-        for step in range(3):
-            self.log(f"advancing forward (-X) down clear street aisle step {step+1}/3")
-            self.hold_drag(421, 921, 421, 740, hold=20.0)
-            time.sleep(2.0)
-        self.shot("moved-forward")
+        # 5. Switch back to RPG-7 (gun1) and execute map-specific movement route
+        # into unobstructed open ground / LOS of SWAT squad!
+        self.hold_tap("gun1", hold=hold_s)
+        time.sleep(5.0)
+        before_move_entry = self.shot("before-move")
+        move_entry = before_move_entry
+        for mv_slug, (x1, y1, x2, y2), mv_hold in self.map_cfg["opening_moves"]:
+            self.log(f"map {self.map_slug} move {mv_slug}: ({x1},{y1})->({x2},{y2}) hold={mv_hold}s")
+            self.hold_drag(x1, y1, x2, y2, hold=mv_hold)
+            time.sleep(3.0)
+            move_entry = self.shot(mv_slug)
+        move_changed = (
+            move_entry["bytes"] > 0 and before_move_entry["bytes"] > 0
+            and move_entry["bytes"] != before_move_entry["bytes"]
+        )
         pid = self.pid()
-        opening_ok = bool(pid and entry["ok"] and unpacked and first_shot and pipe_threw and bomb_threw)
-        return {"status": "pass" if opening_ok else ("unknown" if (pid and entry["ok"]) else "fail"),
-                "detail": f"pid={pid} unpacked={unpacked} first_shot={first_shot} "
-                          f"pipe_threw_6to5={pipe_threw} bomb_threw_3to2={bomb_threw}",
+        opening_ok = bool(pid and move_entry["ok"] and unpacked and first_shot
+                          and pipe_threw and bomb_threw and move_changed)
+        return {"status": "pass" if opening_ok else ("unknown" if (pid and move_entry["ok"]) else "fail"),
+                "detail": f"map={self.map_slug} pid={pid} unpacked={unpacked} first_shot={first_shot} "
+                          f"pipe_threw_6to5={pipe_threw} bomb_threw_3to2={bomb_threw} "
+                          f"move_shot_changed={move_changed}",
                 "pid": pid, "unpacked": unpacked, "first_shot": first_shot,
-                "pipe_threw": pipe_threw, "bomb_threw": bomb_threw}
+                "pipe_threw": pipe_threw, "bomb_threw": bomb_threw,
+                "move_shot_changed": move_changed}
 
     def _scene_left_match(self, baseline_ts: str) -> Optional[str]:
+        target = str(self.target_build_index)
         text = self.dcmod_logcat()
         if self._last_marker_ts(text, AFTERMATH_MARKER) > baseline_ts:
             return "aftermath"
         for ts, idx in self._scene_events(text):
-            if ts > baseline_ts and idx != "1":
+            if ts > baseline_ts and idx != target:
                 return idx
         return None
 
     def st_match_loop(self) -> Dict[str, Any]:
         # Real natural combat playthrough to SWAT kill -> PlayerHealth.Die -> AfterMath.
-        # In level1 (Convenience Store), SwatTeam activates 120.0 game-seconds after
-        # GameEventManager.TriggerFirstShot (~8 min at 0.74 FPS, ~19.3 min at 0.31 FPS).
-        # After strafing clear of CarCollider (2) to z~=+4.7 and advancing ~24m down the
-        # clear driving aisle to x~=3, we stand ~11m in unobstructed LOS of Police (1)
-        # (-7.69, 28.09, 1.71) & Police (-9.84, 28.09, 1.61) (9-19 dmg every 0.6s -> dead in ~45s).
-        max_sec = max(1.0, self.args.match_minutes * 60.0)
+        # SWAT activates (timeUntilPoliceSiren + 40) game-seconds after TriggerFirstShot.
+        max_sec = max(1.0, self.match_minutes * 60.0)
         events = self._scene_events(self.dcmod_logcat())
-        baseline = self._scene1_ts or (events[-1][0] if events else "")
+        baseline = self._scene_enter_ts or (events[-1][0] if events else "")
         deadline = time.time() + max_sec
         rounds = 0
         left_to: Optional[str] = None
         round_secs: List[float] = []
         dmg_hits = 0
+        round1_move = self.map_cfg.get("round1_move")
         while time.time() < deadline:
             rounds += 1
             round_t0 = time.time()
@@ -1146,11 +1277,11 @@ class E2E:
             if not self._unpacked and rounds <= 2:
                 self.log("match_loop: bag still not unpacked; holding bag_hold")
                 self._unpacked = self.hold_until_marker(
-                    "bag_hold", BAG_UNPACKED_MARKER, max_hold=65.0, min_hold=6.0)
-                time.sleep(14.0)
+                    "bag_hold", BAG_UNPACKED_MARKER, max_hold=110.0, min_hold=6.0)
+                time.sleep(16.0)
             if not self._first_shot and rounds <= 3:
                 self.log("match_loop: first shot not logged yet; firing RPG-7")
-                self._first_shot = self._fire_until_first_shot(attempts=3)
+                self._first_shot = self._fire_until_first_shot(attempts=4)
 
             if dmg_hits > 0:
                 # SWAT is actively engaging and damaging the player!
@@ -1165,13 +1296,12 @@ class E2E:
                 self.dismiss_anr()
                 self.shot(f"match-swat-{rounds:02d}")
             else:
-                # Final 20s advance down clear aisle z~=+4.7 in round 1 (bringing total
-                # forward progress to ~24m -> x~=3, ~11m from Police (1)), then hold
-                # position in unobstructed open street and await SWAT arrival.
-                if rounds == 1:
-                    self.hold_drag(421, 921, 421, 740, hold=20.0)
+                if rounds == 1 and round1_move:
+                    x1, y1, x2, y2, mh = round1_move
+                    self.log(f"match round 1: executing final approach move hold={mh}s")
+                    self.hold_drag(x1, y1, x2, y2, hold=mh)
                 # Poll in short slices so AfterMath / TakeDamage is detected promptly.
-                wait_end = min(deadline, time.time() + 18.0)
+                wait_end = min(deadline, time.time() + 20.0)
                 while time.time() < wait_end:
                     left_to = self._scene_left_match(baseline)
                     if left_to is not None:
@@ -1180,7 +1310,7 @@ class E2E:
                         break
                     time.sleep(3.0)
                 self.dismiss_anr()
-                if rounds <= 3 or rounds % 2 == 0 or left_to is not None:
+                if rounds <= 3 or rounds % 5 == 0 or left_to is not None:
                     self.shot(f"match-{rounds:02d}")
 
             if left_to is None:
@@ -1211,7 +1341,7 @@ class E2E:
         else:
             status = "fail"
             detail = (f"timeout: no AfterMath/scene-exit within "
-                      f"{self.args.match_minutes}min ({rounds} rounds, dmg_hits={dmg_hits}); "
+                      f"{self.match_minutes:.0f}min ({rounds} rounds, dmg_hits={dmg_hits}); "
                       f"no surrender fallback used")
         return {"status": status, "detail": detail, "rounds": rounds,
                 "left_to_build_index": left_to, "aftermath_marker": aftermath,
@@ -1252,7 +1382,7 @@ class E2E:
         # (Unity UI Button.OnPointerClick), then hold_tap fallback if not triggered.
         self.tap("back_to_menu", wait=4.0)
         self.dismiss_anr()
-        deadline = time.time() + 60.0
+        deadline = time.time() + 120.0
         back = False
         retried_hold = False
         while time.time() < deadline:
@@ -1261,11 +1391,11 @@ class E2E:
                     or self._last_marker_ts(cur_log, "Active scene changed -> buildIndex=0") > scene0_before):
                 back = True
                 break
-            if (not retried_hold and time.time() > deadline - 42.0
+            if (not retried_hold and time.time() > deadline - 95.0
                     and self._last_marker_ts(cur_log, BACK_TO_MENU_MARKER) <= back_call_before):
                 retried_hold = True
-                self.log("back_to_menu not yet triggered; retrying with hold_tap(4.5s)")
-                self.hold_tap("back_to_menu", hold=4.5)
+                self.log("back_to_menu not yet triggered; retrying with hold_tap(6.0s)")
+                self.hold_tap("back_to_menu", hold=6.0)
             time.sleep(3.0)
         time.sleep(6.0)
         entry = self.shot("back-to-menu")
@@ -1328,7 +1458,8 @@ class E2E:
         filtered = self.dump_logs("final")
         self.shot("final")
         key = ["install", "push_zip", "launch_main_menu", "import_dc_rpg7",
-               "utility_qty", "map_hud", "match_loop", "aftermath_back_to_menu"]
+               "utility_qty", "map_hud", "gameplay_opening", "match_loop",
+               "aftermath_back_to_menu"]
         key_status = {k: self.stages.get(k, {}).get("status", "missing") for k in key}
         if (all(v == "pass" for v in key_status.values())
                 and not filtered.get("crash_count") and not self.fallback_used):
@@ -1339,7 +1470,16 @@ class E2E:
         else:
             overall = "unknown"
         result = {
-            "schema_version": 1,
+            "schema_version": 2,
+            "map": {
+                "slug": self.map_slug,
+                "zh": self.map_cfg["zh"],
+                "en": self.map_cfg["en"],
+                "scene": self.map_cfg["scene"],
+                "build_index": self.target_build_index,
+                "swat_game_sec": self.map_cfg["swat_game_sec"],
+                "match_minutes_limit": self.match_minutes,
+            },
             "started_at": datetime.fromtimestamp(self.t0, timezone.utc).astimezone().isoformat(timespec="seconds"),
             "finished_at": now_iso(),
             "duration_sec": round(time.time() - self.t0, 1),
@@ -1388,11 +1528,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--serial", default=None, help="adb serial (default: ANDROID_SERIAL / only device)")
     p.add_argument("--adb", default=None, help="adb binary path")
     p.add_argument("--helper", default=None, help="dc_test_helper.py path (default: sibling)")
+    p.add_argument("--map", default=os.environ.get("DC_MAP", "convenience_store"),
+                   choices=sorted(MAP_CONFIGS.keys()),
+                   help="Playable map slug to run end-to-end")
     p.add_argument("--menu-timeout", type=float, default=360.0,
                    help="Seconds to wait for Chinese main menu marker")
-    p.add_argument("--match-minutes", type=float, default=32.0,
-                   help="Max match-loop minutes before timeout fail "
-                        "(level1 SWAT arrives 120 game-sec after first shot ~= 20min at 0.31 FPS)")
+    p.add_argument("--match-minutes", type=float, default=0.0,
+                   help="Max match-loop minutes before timeout fail (0 = per-map default)")
     return p
 
 
@@ -1403,7 +1545,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         e2e = E2E(args)
         if unknown:
             e2e.errors.append(f"unknown args ignored: {unknown}")
-        e2e.log(f"apk={args.apk} zip={args.zip} out={e2e.out_dir} serial={e2e.serial}")
+        e2e.log(f"map={e2e.map_slug} ({e2e.map_cfg['zh']} buildIndex={e2e.target_build_index} "
+                f"match_limit={e2e.match_minutes:.0f}m) apk={args.apk} zip={args.zip} "
+                f"out={e2e.out_dir} serial={e2e.serial}")
         e2e.run_all()
     except Exception as exc:  # last-resort evidence, still exit 0
         print(f"[ci_e2e] fatal (recorded, exit 0): {exc!r}", flush=True)

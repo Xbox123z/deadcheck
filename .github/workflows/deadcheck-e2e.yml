@@ -2,9 +2,12 @@ name: deadcheck-e2e
 on:
   workflow_dispatch:
     inputs:
+      maps:
+        description: "Maps to run: 'all' or comma-separated slugs (convenience_store,nightclub,community_center,supermarket,office,gas_station)"
+        default: "all"
       match_minutes:
-        description: match loop minutes
-        default: "32"
+        description: "Override match loop minutes (0 = per-map default)"
+        default: "0"
       api_level:
         default: "35"
       target:
@@ -18,13 +21,43 @@ on:
         default: ""
       apk_url:
         description: apk download url
-        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.5-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.0.apk"
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.5-zh/DeadCheck-1.04.2-ZH-Mod-v1.0.apk"
 permissions:
   contents: read
 jobs:
-  e2e:
+  prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    outputs:
+      matrix: ${{ steps.set-matrix.outputs.matrix }}
+    steps:
+      - id: set-matrix
+        run: |
+          python3 - <<'PY'
+          import json, os
+          ALL = ["convenience_store", "nightclub", "community_center", "supermarket", "office", "gas_station"]
+          raw = os.environ.get("MAPS_IN", "all").strip().lower()
+          if not raw or raw == "all":
+              chosen = ALL
+          else:
+              chosen = [m.strip() for m in raw.split(",") if m.strip()]
+              invalid = [m for m in chosen if m not in ALL]
+              if invalid:
+                  raise SystemExit(f"Invalid maps: {invalid}; valid: {ALL}")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write("matrix=" + json.dumps(chosen) + "\n")
+          print("Selected maps:", chosen)
+          PY
+        env:
+          MAPS_IN: ${{ inputs.maps }}
+
+  e2e:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        map: ${{ fromJson(needs.prepare.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - name: Enable KVM
@@ -38,7 +71,7 @@ jobs:
           curl -L --fail -o dc.apk "${{ inputs.apk_url }}"
           ls -l dc.apk DeadCheck-Android-dc-rpg7-1.12.0-android.zip
           sha256sum dc.apk
-      - name: Run emulator E2E
+      - name: Run emulator E2E (${{ matrix.map }})
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ inputs.api_level }}
@@ -65,11 +98,11 @@ jobs:
             adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
             pip install -q pillow
             if [ -n "${{ inputs.launch_pkg }}" ]; then adb install -r -g dc.apk; adb shell cmd package resolve-activity --brief "${{ inputs.launch_pkg }}" || true; adb shell monkey -p "${{ inputs.launch_pkg }}" -c android.intent.category.LAUNCHER 1; mkdir -p ci-e2e-out/shots ci-e2e-out/logs; for i in 1 2 3 4 5 6; do sleep 30; adb exec-out screencap -p > ci-e2e-out/shots/00-isolation-$i.png; adb shell pidof "${{ inputs.launch_pkg }}" || true; done; adb logcat -d > ci-e2e-out/logs/logcat-full.txt; grep -iE "fatal signal|scudo|constant buffer" ci-e2e-out/logs/logcat-full.txt || echo NO_CRASH; echo ISOLATION_DONE; exit 0; fi
-            DC_STRATEGY="${{ inputs.strategy }}" python3 verify/ci_e2e.py --apk dc.apk --zip DeadCheck-Android-dc-rpg7-1.12.0-android.zip --out-dir ci-e2e-out --match-minutes ${{ inputs.match_minutes }}
-      - name: Upload evidence
+            DC_STRATEGY="${{ inputs.strategy }}" DC_MAP="${{ matrix.map }}" python3 verify/ci_e2e.py --apk dc.apk --zip DeadCheck-Android-dc-rpg7-1.12.0-android.zip --out-dir ci-e2e-out --map "${{ matrix.map }}" --match-minutes "${{ inputs.match_minutes }}"
+      - name: Upload evidence (${{ matrix.map }})
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: deadcheck-e2e-evidence
+          name: deadcheck-e2e-evidence-${{ matrix.map }}
           path: ci-e2e-out
           if-no-files-found: warn
