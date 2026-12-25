@@ -74,25 +74,63 @@ jobs:
               print("dhtml snippet:", dhtml[:2000])
               raise SystemExit("Could not find Dead Check.apk upload_id")
 
-          # Request signed file URL from itch.io download page
+          # Extract exact file download endpoint & params from download page HTML/JS
           parsed = urllib.parse.urlparse(dl_page_url)
-          key = parsed.path.rstrip("/").split("/")[-1]
-          file_endpoint = f"{BASE}/file/{apk_upload_id}?source=game_download&key={key}"
-          req2 = urllib.request.Request(
-              file_endpoint,
-              data=urllib.parse.urlencode({"csrf_token": csrf2}).encode(),
-              headers={
-                  "X-Requested-With": "XMLHttpRequest",
-                  "Referer": dl_page_url,
-                  "Origin": "https://bil2.itch.io",
-                  "User-Agent": UA,
-              },
-          )
-          with opener.open(req2, timeout=30) as r:
-              fj = json.loads(r.read().decode("utf-8", "ignore"))
-          cdn_url = fj.get("url")
+          qs = urllib.parse.parse_qs(parsed.query)
+          print("dl_page_url path parts:", len(parsed.path.strip("/").split("/")), "query keys:", list(qs.keys()))
+          # itch.io download page URL is typically https://bil2.itch.io/dead-check-private-page/download/<key>
+          # and the button triggers POST /dead-check-private-page/file/<upload_id>?source=game_download&key=<key>
+          # OR key is inside init_GameDownload(..., {"key": "...", ...})
+          key = None
+          m_key = re.search(r'"key"\s*:\s*"([^"]+)"', dhtml)
+          if m_key:
+              key = m_key.group(1)
+              print("Extracted key from page JS")
+          elif "key" in qs:
+              key = qs["key"][0]
+              print("Extracted key from query")
+          else:
+              parts = parsed.path.strip("/").split("/")
+              if "download" in parts:
+                  idx = parts.index("download")
+                  if idx + 1 < len(parts):
+                      key = parts[idx + 1]
+                      print("Extracted key from /download/ path")
+          # Check what endpoint JS specifies for download
+          m_ep = re.search(r'file_download_url["\']?\s*[:=]\s*["\']([^"\']+)', dhtml)
+          print("file_download_url match:", m_ep.group(1) if m_ep else None)
+          # Try candidate endpoints (itch.io free download uses source=game_download with key in POST body or query, or no key when session-cookie bound)
+          candidates = [
+              (f"{BASE}/file/{apk_upload_id}?source=game_download" + (f"&key={urllib.parse.quote(key)}" if key else ""), {"csrf_token": csrf2}),
+              (f"{BASE}/file/{apk_upload_id}", {"csrf_token": csrf2, "source": "game_download", **({"key": key} if key else {})}),
+              (f"{BASE}/file/{apk_upload_id}?source=game_download", {"csrf_token": csrf2}),
+          ]
+          cdn_url = None
+          for ep, payload in candidates:
+              req2 = urllib.request.Request(
+                  ep,
+                  data=urllib.parse.urlencode(payload).encode(),
+                  headers={
+                      "X-Requested-With": "XMLHttpRequest",
+                      "Referer": dl_page_url,
+                      "Origin": "https://bil2.itch.io",
+                      "User-Agent": UA,
+                  },
+              )
+              try:
+                  with opener.open(req2, timeout=30) as r:
+                      fj = json.loads(r.read().decode("utf-8", "ignore"))
+                  print("Endpoint result keys:", list(fj.keys()), "errors:", fj.get("errors"))
+                  if fj.get("url"):
+                      cdn_url = fj["url"]
+                      break
+              except Exception as e:
+                  print("Endpoint error:", e)
           if not cdn_url:
-              raise SystemExit(f"No CDN url: {fj}")
+              # Print sanitized snippet around init_ or download_btn to diagnose
+              for m in re.finditer(r'init_[A-Za-z0-9_]+|data-upload_id', dhtml):
+                  print("SNIP:", dhtml[max(0, m.start()-40):m.end()+180].replace("\n", " "))
+              raise SystemExit("Could not obtain CDN url")
           print("Got CDN URL, downloading DeadCheck-Official-4.2-Clean.apk ...")
 
           out_path = "DeadCheck-Official-4.2-Clean.apk"
