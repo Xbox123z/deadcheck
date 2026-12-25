@@ -1,0 +1,137 @@
+name: fetch-official-apk
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch official clean Dead Check.apk from itch.io
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, http.cookiejar, re, json, sys, hashlib, os
+
+          cj = http.cookiejar.CookieJar()
+          opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(cj))
+          UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+          opener.addheaders = [("User-Agent", UA)]
+
+          BASE = "https://bil2.itch.io/dead-check-private-page"
+          with opener.open(BASE + "/purchase", timeout=30) as r:
+              phtml = r.read().decode("utf-8", "ignore")
+          csrf_m = re.search(r'name="csrf_token"\s+value="([^"]+)"', phtml)
+          if not csrf_m:
+              raise SystemExit("No csrf_token on purchase page")
+          csrf = csrf_m.group(1)
+          print("Got purchase page & csrf_token")
+
+          req = urllib.request.Request(
+              BASE + "/download_url",
+              data=urllib.parse.urlencode({"csrf_token": csrf}).encode(),
+              headers={
+                  "X-Requested-With": "XMLHttpRequest",
+                  "Referer": BASE + "/purchase",
+                  "Origin": "https://bil2.itch.io",
+                  "User-Agent": UA,
+              },
+          )
+          with opener.open(req, timeout=30) as r:
+              j = json.loads(r.read().decode("utf-8", "ignore"))
+          dl_page_url = j.get("url")
+          print("download_url response keys:", list(j.keys()))
+          if not dl_page_url:
+              raise SystemExit(f"No url in download_url response: {j}")
+
+          with opener.open(dl_page_url, timeout=30) as r:
+              dhtml = r.read().decode("utf-8", "ignore")
+          csrf2_m = re.search(r'name="csrf_token"\s+value="([^"]+)"', dhtml)
+          csrf2 = csrf2_m.group(1) if csrf2_m else csrf
+
+          # Find upload_id for Dead Check.apk
+          apk_upload_id = None
+          for blk in re.findall(r'<div class="upload">.*?</div>\s*</div>', dhtml, re.S):
+              if "Dead Check.apk" in blk or ".apk" in blk.lower():
+                  uid_m = re.search(r'data-upload_id="(\d+)"', blk)
+                  if uid_m:
+                      apk_upload_id = uid_m.group(1)
+                      print("Found APK upload_id:", apk_upload_id)
+                      break
+          if not apk_upload_id:
+              # Fallback scan
+              m = re.search(r'data-upload_id="(\d+)"[^>]*>.*?Dead Check\.apk', dhtml, re.S)
+              if not m:
+                  m = re.search(r'Dead Check\.apk.*?data-upload_id="(\d+)"', dhtml, re.S)
+              if m:
+                  apk_upload_id = m.group(1)
+          if not apk_upload_id:
+              print("dhtml snippet:", dhtml[:2000])
+              raise SystemExit("Could not find Dead Check.apk upload_id")
+
+          # Request signed file URL from itch.io download page
+          parsed = urllib.parse.urlparse(dl_page_url)
+          key = parsed.path.rstrip("/").split("/")[-1]
+          file_endpoint = f"{BASE}/file/{apk_upload_id}?source=game_download&key={key}"
+          req2 = urllib.request.Request(
+              file_endpoint,
+              data=urllib.parse.urlencode({"csrf_token": csrf2}).encode(),
+              headers={
+                  "X-Requested-With": "XMLHttpRequest",
+                  "Referer": dl_page_url,
+                  "Origin": "https://bil2.itch.io",
+                  "User-Agent": UA,
+              },
+          )
+          with opener.open(req2, timeout=30) as r:
+              fj = json.loads(r.read().decode("utf-8", "ignore"))
+          cdn_url = fj.get("url")
+          if not cdn_url:
+              raise SystemExit(f"No CDN url: {fj}")
+          print("Got CDN URL, downloading DeadCheck-Official-4.2-Clean.apk ...")
+
+          out_path = "DeadCheck-Official-4.2-Clean.apk"
+          h = hashlib.sha256()
+          total = 0
+          with urllib.request.urlopen(urllib.request.Request(cdn_url, headers={"User-Agent": UA}), timeout=300) as resp, open(out_path, "wb") as out:
+              while True:
+                  chunk = resp.read(1024 * 1024)
+                  if not chunk:
+                      break
+                  out.write(chunk)
+                  h.update(chunk)
+                  total += len(chunk)
+          sha = h.hexdigest()
+          print(f"Downloaded {out_path}: {total:,} bytes, SHA256={sha}")
+          with open("official_apk_meta.json", "w") as mf:
+              json.dump({
+                  "source_page": BASE,
+                  "devlog": BASE + "/devlog/1668908/update-42",
+                  "upload_id": apk_upload_id,
+                  "filename": "Dead Check.apk",
+                  "saved_as": out_path,
+                  "bytes": total,
+                  "sha256": sha,
+              }, mf, indent=2)
+          PY
+
+          ls -lh DeadCheck-Official-4.2-Clean.apk official_apk_meta.json
+          # Publish to non-latest prerelease so local + CI benchmark can download cleanly
+          if gh release view official-4.2-clean >/dev/null 2>&1; then
+            gh release upload official-4.2-clean DeadCheck-Official-4.2-Clean.apk official_apk_meta.json --clobber
+          else
+            gh release create official-4.2-clean DeadCheck-Official-4.2-Clean.apk official_apk_meta.json \
+              --title "Official Clean Dead Check 4.2 Baseline (itch.io)" \
+              --notes "Unmodified official Android APK (Dead Check.apk, Update 4.2 by Bil2 from https://bil2.itch.io/dead-check-private-page) cached for A/B performance and rendering comparison." \
+              --prerelease --latest=false
+          fi
+      - name: Upload metadata artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-apk-meta
+          path: official_apk_meta.json
