@@ -289,29 +289,32 @@ class PerfRunner:
         if len(txt) < 100:
             res = self.shell("dumpsys SurfaceFlinger", timeout=25.0)
             txt = res["stdout"]
-        # Scan for lines near self.pkg SurfaceView containing frameNumber / currFrame / activeBuffer
+        # Android 15 BLAST layer format:
+        #   Layer [251] SurfaceView[pkg/act](BLAST)#251
+        #     visible reason= buffer=34888019345412 frame=275 color{...}
         lines = txt.splitlines()
         snippet_lines: List[str] = []
         best_frame: Optional[int] = None
-        in_block = False
+        in_blast = False
         block_remain = 0
         for ln in lines:
-            if self.pkg in ln and ("SurfaceView" in ln or layer_hint in ln):
-                in_block = True
-                block_remain = 35
+            if self.pkg in ln and "SurfaceView" in ln:
                 snippet_lines.append(ln)
+                if "BLAST" in ln:
+                    in_blast = True
+                    block_remain = 8
                 continue
-            if in_block:
+            if in_blast:
                 snippet_lines.append(ln)
                 block_remain -= 1
-                for pat in (r"frameNumber[=:]\s*(\d+)", r"currFrame[=:]\s*(\d+)", r"queued-frames[=:]\s*(\d+)"):
+                for pat in (r"\bframe[=:]\s*(\d+)", r"frameNumber[=:]\s*(\d+)", r"currFrame[=:]\s*(\d+)"):
                     m = re.search(pat, ln)
-                    if m and "queued" not in pat:
+                    if m:
                         v = int(m.group(1))
                         if best_frame is None or v > best_frame:
                             best_frame = v
                 if block_remain <= 0:
-                    in_block = False
+                    in_blast = False
         return best_frame, "\n".join(snippet_lines[:80])
 
     def parse_gfxinfo(self, raw: str) -> Dict[str, Any]:
@@ -666,20 +669,20 @@ class PerfRunner:
         _, menu_shot, _ = self.wait_for_rendered_menu(max_wait=120.0)
         shots.append(menu_shot["file"])
 
-        # 1. About (700, 504) -> Return (1330, 1092)
-        self.tap_xy(700, 504, wait=2.5, tag="tour-about", hold=0.4)
+        # 1. About (700, 600) -> Return (1330, 1110) (measured from v1.7 main-menu shot!)
+        self.tap_xy(700, 600, wait=2.5, tag="tour-about", hold=0.4)
         shots.append(self.shot("tour-about")["file"])
-        self.tap_xy(1330, 1092, wait=2.0, tag="tour-about-return", hold=0.4)
+        self.tap_xy(1330, 1110, wait=2.0, tag="tour-about-return", hold=0.4)
 
-        # 2. Settings (700, 576) -> Return (1330, 1145)
-        self.tap_xy(700, 576, wait=2.5, tag="tour-settings", hold=0.4)
+        # 2. Settings (700, 765) -> Return (1330, 1110)
+        self.tap_xy(700, 765, wait=2.5, tag="tour-settings", hold=0.4)
         shots.append(self.shot("tour-settings")["file"])
-        self.tap_xy(1330, 1145, wait=2.0, tag="tour-settings-return", hold=0.4)
+        self.tap_xy(1330, 1110, wait=2.0, tag="tour-settings-return", hold=0.4)
 
-        # 3. Stats (2170, 140) -> Return (1330, 1092)  (measured from v1.7 main-menu shot!)
+        # 3. Stats (2170, 140) -> Return (1330, 1110)
         self.tap_xy(2170, 140, wait=2.5, tag="tour-stats", hold=0.4)
         shots.append(self.shot("tour-stats")["file"])
-        self.tap_xy(1330, 1092, wait=2.0, tag="tour-stats-return", hold=0.4)
+        self.tap_xy(1330, 1110, wait=2.0, tag="tour-stats-return", hold=0.4)
 
         # 4. Open Mod Menu pill (1270, 62) -> capture Home, Performance, Player, Weapon, Custom Mods, Community Mods!
         self.tap_xy(1270, 62, wait=2.5, tag="tour-modmenu-open", hold=0.4)

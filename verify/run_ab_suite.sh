@@ -51,13 +51,19 @@ for name in ("official_clean", "v1_6", "v1_7"):
         out[name] = json.loads(p.read_text(encoding="utf-8"))
 pathlib.Path("ab-out/ab_summary.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
 print("\n================= A/B COMPARISON TABLE =================")
-print(f"{'Build':16s} | {'Entered':7s} | {'SF Frames':9s} | {'SF AvgFPS':9s} | {'SF AvgMs':8s} | {'SF p50':7s} | {'SF p95':7s} | {'SF >500ms':9s} | {'SetCB':6s} | {'Swappy':6s} | {'Crash':5s}")
-print("-" * 125)
+print(f"{'Build':16s} | {'Boot(s)':7s} | {'Load(s)':7s} | {'Entered':7s} | {'SF Frames':9s} | {'SF FPS':7s} | {'AvgMs':7s} | {'DcFPS':7s} | {'SetCB':5s} | {'Swappy':6s} | {'Crash':5s}")
+print("-" * 120)
 for name in ("official_clean", "v1_6", "v1_7"):
     d = out.get(name, {})
     b = d.get("benchmark", {})
     sf = b.get("surfaceflinger", {})
+    dc = b.get("dcmod_perf", {})
     w = b.get("warnings", {})
     ent = str(d.get("enter", {}).get("entered"))
-    print(f"{name:16s} | {ent:7s} | {str(sf.get('unique_frames')):9s} | {str(sf.get('avg_fps')):9s} | {str(sf.get('avg_ms')):8s} | {str(sf.get('p50_ms')):7s} | {str(sf.get('p95_ms')):7s} | {str(sf.get('gt_500ms_count')):9s} | {str(w.get('SetConstantBuffer_count')):6s} | {str(w.get('SwappyDisplayManager_count')):6s} | {str(w.get('crash_count')):5s}")
+    boot = d.get("setup", {}).get("boot_to_menu_sec")
+    load = d.get("enter", {}).get("map_load_sec")
+    frames = sf.get("frame_counter_delta")
+    fps = sf.get("frame_counter_fps")
+    avg_ms = round(1000.0 / fps, 1) if (fps and fps > 0) else None
+    print(f"{name:16s} | {str(boot):7s} | {str(load):7s} | {ent:7s} | {str(frames):9s} | {str(fps):7s} | {str(avg_ms):7s} | {str(dc.get('weighted_avg_fps')):7s} | {str(w.get('SetConstantBuffer_count')):5s} | {str(w.get('SwappyDisplayManager_count')):6s} | {str(w.get('crash_count')):5s}")
 PY
