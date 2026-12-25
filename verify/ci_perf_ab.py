@@ -2,22 +2,22 @@
 """Same-environment Mate 70 KVM A/B Performance Benchmark & Localization Audit.
 
 Benchmarks Official Clean 4.2 vs ZH Mod v1.6 vs ZH Mod v1.7 on the EXACT same
-Android emulator instance (2688x1216@440dpi, swiftshader_indirect):
-  1. Installs APK cleanly, launches main menu, captures main-menu shot.
-  2. Navigates Play -> Weapon Selector -> Utility Selector -> Map Selector
-     -> Convenience Store (level1) using identical stock loadout across all builds.
-  3. Waits for gameplay load & Loading fade-out to complete.
-  4. Runs 6 identical camera-turn swipe + joystick-walk cycles (~80s total),
-     directly simulating real-device Mate 70 camera-pan + movement workload.
-  5. Collects ALL 3 ground-truth frame timing sources:
-     - SurfaceFlinger --latency on the game's SurfaceView layer (exact 3D Unity frame intervals!)
+Android 15 KVM emulator instance (2688x1216@440dpi, swiftshader_indirect):
+  1. Clean uninstall + install + launch, measures exact boot_to_menu_sec until
+     Main Menu actually renders (non-black PNG > 200 KB, not splash).
+  2. Closed-loop navigation (with hold_tap fallback so even 0.25 FPS v1.6 never
+     drops taps): Play -> Stock Weapon -> Utility -> Convenience Store (level1).
+  3. Waits for gameplay load & Loading fade-out to complete; measures map_load_sec.
+  4. Runs N identical camera-turn swipe + joystick-walk cycles simulating real-device
+     Mate 70 camera-pan + movement workload.
+  5. Collects ALL 4 ground-truth frame timing sources across all builds:
+     - SurfaceFlinger --latency "<clean_layer_name>" (exact 3D Unity present timestamps!)
+     - SurfaceFlinger layer frameNumber / currFrame counter delta (exact GPU frames!)
      - dumpsys gfxinfo <pkg> framestats
-     - DcMod: Perf monotonic frame telemetry (when present, e.g. v1.7)
-     Plus meminfo, logcat warning/error counts (SetConstantBuffer, Swappy, Shader errors, crashes),
-     and mid-benchmark screenshots to inspect distant buildings & HUD rendering.
-  6. For v1.7 (when --ui-tour is passed), performs a post-benchmark clean relaunch
-     UI tour capturing Main Menu, Mod Menu (multiple tabs), Settings, About, Stats,
-     Weapon Selector, Utility Selector, and Map Selector to audit Chinese localization.
+     - DcMod: Perf monotonic frame telemetry (v1.7)
+     Plus meminfo, SetConstantBuffer / Swappy / Shader error / crash counts, and screenshots.
+  6. For v1.7 (--ui-tour), cleanly relaunches and screenshots Main Menu, About, Settings,
+     Stats, and Mod Menu (Home, Performance, Player, Weapon, Custom Mods, Community Mods).
 """
 
 from __future__ import annotations
@@ -40,7 +40,6 @@ try:
     from PIL import Image
 except ImportError:
     Image = None
-
 
 REF_W, REF_H = 2688, 1216
 
@@ -91,6 +90,7 @@ class PerfRunner:
         self.label = args.label
         self.has_dcmod = (args.label != "official_clean")
         self.game_pids: set[int] = set()
+        self._menu_shot_path: str = ""
 
     def log(self, msg: str) -> None:
         print(f"[perf:{self.label} +{time.time() - self.t0:6.1f}s] {msg}", flush=True)
@@ -102,7 +102,7 @@ class PerfRunner:
                 timeout=timeout, text=True, errors="replace",
             )
             return {"rc": cp.returncode, "stdout": cp.stdout or "", "stderr": cp.stderr or ""}
-        except subprocess.TimeoutExpired as exc:
+        except subprocess.TimeoutExpired:
             return {"rc": -1, "stdout": "", "stderr": f"timeout {timeout}s"}
         except Exception as exc:
             return {"rc": -2, "stdout": "", "stderr": str(exc)}
@@ -148,10 +148,15 @@ class PerfRunner:
             min(max(int(round(y * self.screen_h / REF_H)), 0), self.screen_h - 1),
         )
 
-    def tap_xy(self, x: float, y: float, wait: float = 1.5, tag: str = "") -> None:
+    def tap_xy(self, x: float, y: float, wait: float = 1.5, tag: str = "", hold: float = 0.0) -> None:
         px, py = self.pt(x, y)
-        self.log(f"tap {tag or 'xy'} ({px},{py})")
-        self.adb("shell", "input", "tap", str(px), str(py), timeout=15.0)
+        if hold > 0.0:
+            self.log(f"hold_tap {tag or 'xy'} ({px},{py}) {hold:.1f}s")
+            self.shell(f"input motionevent DOWN {px} {py}; sleep {hold:.2f}; input motionevent UP {px} {py}",
+                       timeout=hold + 25.0)
+        else:
+            self.log(f"tap {tag or 'xy'} ({px},{py})")
+            self.adb("shell", "input", "tap", str(px), str(py), timeout=15.0)
         if wait > 0:
             time.sleep(wait)
 
@@ -198,7 +203,7 @@ class PerfRunner:
             "path": str(path),
             "bytes": sz,
             "ok": bool(j.get("ok")),
-            "non_black_ratio": j.get("non_black_ratio", 0.0),
+            "non_black_ratio": j.get("non_black_ratio", 0.0) or 0.0,
         }
 
     def img_diff(self, pa: str, pb: str) -> float:
@@ -212,6 +217,22 @@ class PerfRunner:
         except Exception:
             return -1.0
 
+    def tap_until_change(self, x: float, y: float, prev_path: str, slug: str,
+                         min_diff: float = 5.0, max_attempts: int = 4) -> Tuple[bool, Dict[str, Any]]:
+        """Closed-loop tap with increasing hold duration so even 0.25 FPS builds never drop clicks."""
+        holds = [0.0, 0.8, 2.5, 4.0]
+        cur = None
+        for i in range(max_attempts):
+            h = holds[min(i, len(holds) - 1)]
+            self.tap_xy(x, y, wait=3.5 if i == 0 else 5.0, tag=f"{slug}-try{i+1}", hold=h)
+            self.dismiss_anr()
+            cur = self.shot(f"{slug}" if i == 0 else f"{slug}-retry{i}")
+            d = self.img_diff(prev_path, cur["path"])
+            self.log(f"{slug} try{i+1} diff={d:.2f} bytes={cur['bytes']}")
+            if d >= min_diff:
+                return True, cur
+        return False, cur or self.shot(f"{slug}-final")
+
     def pid(self) -> Optional[int]:
         res = self.shell(f"pidof {self.pkg}", timeout=10.0)
         m = re.search(r"\d+", res["stdout"])
@@ -221,28 +242,29 @@ class PerfRunner:
             return p
         return None
 
-    def find_sf_layer(self) -> Optional[str]:
+    def find_sf_layers(self) -> List[str]:
+        """Return candidate SurfaceFlinger layer names (stripped of Android 15 RequestedLayerState wrapper)."""
         res = self.shell("dumpsys SurfaceFlinger --list", timeout=15.0)
-        lines = [ln.strip() for ln in res["stdout"].splitlines() if ln.strip()]
-        # Prefer SurfaceView BLAST or SurfaceView containing pkg
-        cands = [ln for ln in lines if self.pkg in ln and "SurfaceView" in ln]
-        for pref in ("BLAST", "#0", "SurfaceView"):
-            for c in cands:
-                if pref in c:
-                    return c
-        if cands:
-            return cands[0]
-        # Fallback: any layer containing pkg
-        pkg_lines = [ln for ln in lines if self.pkg in ln]
-        return pkg_lines[-1] if pkg_lines else None
+        out: List[str] = []
+        for raw in res["stdout"].splitlines():
+            ln = raw.strip()
+            if not ln or self.pkg not in ln:
+                continue
+            # Android 15 format: "RequestedLayerState{SurfaceView[pkg/act](BLAST)#141 parentId=140}"
+            m = re.match(r"RequestedLayerState\{(.+?)\s+parentId=\d+\}", ln)
+            clean = m.group(1).strip() if m else ln
+            if clean not in out:
+                out.append(clean)
+        # Prioritize SurfaceView(BLAST), then SurfaceView, then others
+        out.sort(key=lambda s: (0 if ("SurfaceView" in s and "BLAST" in s) else (1 if "SurfaceView" in s else 2)))
+        return out
 
-    def sample_sf_latency(self, layer: Optional[str]) -> Tuple[Optional[int], List[Tuple[int, int, int]]]:
-        if not layer:
-            return None, []
+    def sample_sf_latency(self, layer: str) -> Tuple[Optional[int], List[Tuple[int, int, int]], str]:
         res = self.adb("shell", "dumpsys", "SurfaceFlinger", "--latency", layer, timeout=15.0)
-        lines = [ln.strip() for ln in res["stdout"].splitlines() if ln.strip()]
+        raw = res["stdout"]
+        lines = [ln.strip() for ln in raw.splitlines() if ln.strip()]
         if not lines:
-            return None, []
+            return None, [], raw
         refresh_ns = None
         try:
             refresh_ns = int(lines[0])
@@ -254,12 +276,43 @@ class PerfRunner:
             if len(parts) == 3:
                 try:
                     a, b, c = int(parts[0]), int(parts[1]), int(parts[2])
-                    # Valid completed frame: actualPresentTime > 0 and < INT64_MAX
                     if b > 0 and b < 9223372036854775807:
                         rows.append((a, b, c))
                 except ValueError:
                     pass
-        return refresh_ns, rows
+        return refresh_ns, rows, raw
+
+    def get_sf_layer_frame_counter(self, layer_hint: str) -> Tuple[Optional[int], str]:
+        """Extract exact frameNumber / currFrame counter for our SurfaceView from dumpsys SurfaceFlinger."""
+        res = self.shell("dumpsys SurfaceFlinger --layers", timeout=20.0)
+        txt = res["stdout"]
+        if len(txt) < 100:
+            res = self.shell("dumpsys SurfaceFlinger", timeout=25.0)
+            txt = res["stdout"]
+        # Scan for lines near self.pkg SurfaceView containing frameNumber / currFrame / activeBuffer
+        lines = txt.splitlines()
+        snippet_lines: List[str] = []
+        best_frame: Optional[int] = None
+        in_block = False
+        block_remain = 0
+        for ln in lines:
+            if self.pkg in ln and ("SurfaceView" in ln or layer_hint in ln):
+                in_block = True
+                block_remain = 35
+                snippet_lines.append(ln)
+                continue
+            if in_block:
+                snippet_lines.append(ln)
+                block_remain -= 1
+                for pat in (r"frameNumber[=:]\s*(\d+)", r"currFrame[=:]\s*(\d+)", r"queued-frames[=:]\s*(\d+)"):
+                    m = re.search(pat, ln)
+                    if m and "queued" not in pat:
+                        v = int(m.group(1))
+                        if best_frame is None or v > best_frame:
+                            best_frame = v
+                if block_remain <= 0:
+                    in_block = False
+        return best_frame, "\n".join(snippet_lines[:80])
 
     def parse_gfxinfo(self, raw: str) -> Dict[str, Any]:
         out: Dict[str, Any] = {}
@@ -279,32 +332,39 @@ class PerfRunner:
                     out["janky_pct"] = float(m.group(2))
                 else:
                     out[k] = int(m.group(1))
-        # Also parse PROFILEDATA csv rows if present
-        prof_ms: List[float] = []
-        in_prof = False
-        for ln in raw.splitlines():
-            if ln.startswith("PROFILEDATA"):
-                in_prof = True
-                continue
-            if in_prof:
-                if ln.startswith("---PROFILEDATA---"):
-                    if prof_ms:
-                        break
-                    continue
-                cols = ln.strip().split(",")
-                if len(cols) >= 14 and cols[0].isdigit():
-                    try:
-                        intended = int(cols[1])
-                        completed = int(cols[13])
-                        if completed > intended and (completed - intended) < 60_000_000_000:
-                            prof_ms.append((completed - intended) / 1e6)
-                    except ValueError:
-                        pass
-        out["profiledata_count"] = len(prof_ms)
-        if prof_ms:
-            out["profiledata_avg_ms"] = round(sum(prof_ms) / len(prof_ms), 2)
-            out["profiledata_p95_ms"] = pct(prof_ms, 95)
         return out
+
+    def wait_for_rendered_menu(self, max_wait: float = 210.0) -> Tuple[bool, Dict[str, Any], float]:
+        """Wait until Main Menu is actually rendered (PNG > 200 KB & non-black > 0.15)."""
+        t_start = time.time()
+        deadline = t_start + max_wait
+        prev_shot = None
+        ready = False
+        while time.time() < deadline:
+            time.sleep(5.0)
+            self.dismiss_anr()
+            cur = self.shot("menu-poll")
+            marker_ok = True
+            if self.has_dcmod:
+                lc = self.adb("logcat", "-d", "-s", "DcMod:I", "*:S", timeout=15.0)["stdout"]
+                marker_ok = ("Drawing top-right [导入模组 (ZIP)] button" in lc)
+            visual_ok = (cur["bytes"] > 200_000 and cur["non_black_ratio"] > 0.15)
+            self.log(f"menu wait: marker_ok={marker_ok} visual_ok={visual_ok} bytes={cur['bytes']}")
+            if marker_ok and visual_ok:
+                if prev_shot is not None:
+                    diff = self.img_diff(prev_shot["path"], cur["path"])
+                    self.log(f"menu settle diff={diff:.2f}")
+                    if diff >= 0 and diff < 15.0:
+                        ready = True
+                        break
+                prev_shot = cur
+        elapsed = round(time.time() - t_start, 2)
+        self.dismiss_anr()
+        self.helper_cmd("tap-text", "^(Got it|OK|知道了)$", "--regex", "--wait-sec", "1", timeout=15.0)
+        time.sleep(2.5)
+        menu_shot = self.shot("main-menu")
+        self._menu_shot_path = menu_shot["path"]
+        return ready, menu_shot, elapsed
 
     def setup_and_launch(self) -> Dict[str, Any]:
         self.shell(f"wm size {REF_W}x{REF_H}")
@@ -316,7 +376,6 @@ class PerfRunner:
         self.shell("settings put global anr_show_background 0")
         self.adb("logcat", "-G", "32M")
 
-        # Clean uninstall previous install so every build starts with identical state
         self.adb("uninstall", self.pkg, timeout=60.0)
         time.sleep(2.0)
         self.log(f"Installing {self.args.apk} ...")
@@ -328,143 +387,130 @@ class PerfRunner:
         self.adb("logcat", "-c")
         self.shell(f"am start -n {self.pkg}/{self.activity}")
 
-        # Wait for Main Menu
-        deadline = time.time() + 120.0
-        prev_shot = None
-        menu_ready = False
-        while time.time() < deadline:
-            if self.has_dcmod:
-                lc = self.adb("logcat", "-d", "-s", "DcMod:I", "*:S", timeout=20.0)["stdout"]
-                if "Drawing top-right [导入模组 (ZIP)] button" in lc:
-                    menu_ready = True
-                    break
-            else:
-                time.sleep(6.0)
-                self.dismiss_anr()
-                cur = self.shot("menu-poll")
-                if cur["ok"] and (cur["non_black_ratio"] or 0.0) > 0.10:
-                    if prev_shot is not None:
-                        diff = self.img_diff(prev_shot["path"], cur["path"])
-                        self.log(f"official menu poll diff={diff:.2f}")
-                        if diff >= 0 and diff < 12.0:
-                            menu_ready = True
-                            break
-                    prev_shot = cur
-                continue
-            time.sleep(2.5)
-        self.dismiss_anr()
-        self.helper_cmd("tap-text", "^(Got it|OK|知道了)$", "--regex", "--wait-sec", "1", timeout=15.0)
-        time.sleep(3.0)
-        menu_shot = self.shot("main-menu")
-        return {"menu_ready": menu_ready, "pid": self.pid(), "menu_shot": menu_shot["file"]}
+        ready, menu_shot, boot_sec = self.wait_for_rendered_menu(max_wait=210.0)
+        return {
+            "menu_ready": ready,
+            "boot_to_menu_sec": boot_sec,
+            "pid": self.pid(),
+            "menu_shot": menu_shot["file"],
+            "menu_bytes": menu_shot["bytes"],
+        }
 
     def enter_convenience_store(self) -> Dict[str, Any]:
-        # 1. Tap Play (666, 432)
-        self.tap_xy(666, 432, wait=4.0, tag="play")
-        self.dismiss_anr()
-        ws_shot = self.shot("weapon-selector")
+        # 1. Tap Play (700, 432) -> verify Weapon Selector opened!
+        play_ok, ws_shot = self.tap_until_change(700, 432, self._menu_shot_path, "weapon-selector", min_diff=6.0)
+        self.log(f"Play -> Weapon Selector ok={play_ok}")
 
-        # 2. Select 2 stock weapons from left scroll list (works identically on Official/v1.6/v1.7)
-        self.tap_xy(285, 360, wait=1.5, tag="stock-weapon-1")
-        self.tap_xy(285, 560, wait=1.5, tag="stock-weapon-2")
-        self.shot("weapon-selected")
-        self.tap_xy(2390, 1005, wait=4.0, tag="weapon-confirm")
-        self.dismiss_anr()
-        us_shot = self.shot("utility-selector")
+        # 2. Select 2 stock weapons from left list (hold 0.8s so even slow v1.6 sees it)
+        self.tap_xy(285, 360, wait=2.0, tag="stock-weapon-1", hold=0.8)
+        self.tap_xy(285, 560, wait=2.0, tag="stock-weapon-2", hold=0.8)
+        ws_sel = self.shot("weapon-selected")
 
-        # 3. Utility selector: select 2 utilities so ConfirmButton unlocks on Official Clean too!
-        # Canvas/Utility Selector/Scroll is centered at x~613, content x~613..730; tap 2 utility rows.
+        # 3. Tap Weapon Confirm (2390, 1005) -> verify Utility Selector opened!
+        wc_ok, us_shot = self.tap_until_change(2390, 1005, ws_sel["path"], "utility-selector", min_diff=6.0)
+        self.log(f"Weapon Confirm -> Utility Selector ok={wc_ok}")
+
+        # 4. On Official Clean, select 2 utilities to unlock ConfirmButton
         if self.label == "official_clean":
-            # Tap Pipe Bomb & Bomb Bag (try both center-left and center-right of scroll items)
-            self.tap_xy(620, 320, wait=1.2, tag="util-item-1a")
-            self.tap_xy(620, 520, wait=1.2, tag="util-item-2a")
-            self.tap_xy(720, 320, wait=1.2, tag="util-item-1b")
-            self.tap_xy(720, 520, wait=1.2, tag="util-item-2b")
-            self.shot("utility-selected-official")
+            self.tap_xy(620, 320, wait=1.0, tag="util-1a", hold=0.5)
+            self.tap_xy(620, 520, wait=1.0, tag="util-2a", hold=0.5)
+            self.tap_xy(720, 320, wait=1.0, tag="util-1b", hold=0.5)
+            self.tap_xy(720, 520, wait=1.0, tag="util-2b", hold=0.5)
+            us_shot = self.shot("utility-selected-official")
 
-        # Tap Utility Confirm (2156, 1016)
-        self.tap_xy(2156, 1016, wait=4.0, tag="utility-confirm")
-        self.dismiss_anr()
-        ms_shot = self.shot("map-selector")
+        # 5. Tap Utility Confirm (2156, 1016) -> verify Map Selector opened!
+        uc_ok, ms_shot = self.tap_until_change(2156, 1016, us_shot["path"], "map-selector", min_diff=6.0)
+        self.log(f"Utility Confirm -> Map Selector ok={uc_ok}")
 
-        # Check if Utility Selector didn't advance on Official Clean (fallback tap coordinates)
-        if self.label == "official_clean":
-            diff_um = self.img_diff(us_shot["path"], ms_shot["path"])
-            self.log(f"official util->map diff={diff_um:.2f}")
-            if diff_um >= 0 and diff_um < 5.0:
-                self.log("Official Utility Selector still open; trying alternate scroll positions")
-                for ux, uy in [(320, 340), (320, 520), (500, 360), (500, 540), (620, 420), (620, 620)]:
-                    self.tap_xy(ux, uy, wait=0.8, tag="util-retry")
-                self.tap_xy(2156, 1016, wait=4.0, tag="utility-confirm-retry")
-                ms_shot = self.shot("map-selector-retry")
-
-        # 4. Select Convenience Store (595, 280) -> wait 3s -> Confirm (1995, 985)
+        # 6. Select Convenience Store (595, 280) -> Confirm (1995, 985) -> wait up to 150s for gameplay!
         entered = False
+        t_load_start = time.time()
         for attempt in range(1, 4):
-            self.tap_xy(595, 280, wait=3.5, tag=f"map-convenience-{attempt}")
+            self.tap_xy(595, 280, wait=4.0, tag=f"map-convenience-{attempt}", hold=1.2 if attempt > 1 else 0.6)
             self.dismiss_anr()
             sel_shot = self.shot(f"map-selected-{attempt}")
-            self.tap_xy(1995, 985, wait=3.0, tag=f"map-confirm-{attempt}")
+            self.tap_xy(1995, 985, wait=4.0, tag=f"map-confirm-{attempt}", hold=1.2 if attempt > 1 else 0.6)
 
-            # Wait up to 90s for scene 1 to enter & finish Loading fade-out
-            deadline = time.time() + 90.0
+            deadline = time.time() + 150.0
             while time.time() < deadline:
                 if self.has_dcmod:
                     lc = self.adb("logcat", "-d", "-s", "DcMod:I", "*:S", timeout=15.0)["stdout"]
                     if "Active scene changed -> buildIndex=1" in lc:
                         entered = True
                         break
-                else:
-                    time.sleep(6.0)
-                    self.dismiss_anr()
-                    probe = self.shot(f"load-probe-{attempt}")
-                    d = self.img_diff(sel_shot["path"], probe["path"])
-                    self.log(f"official load probe diff={d:.2f} non_black={probe['non_black_ratio']}")
-                    if d > 22.0 and (probe["non_black_ratio"] or 0.0) > 0.25:
-                        entered = True
-                        break
-                    continue
-                time.sleep(2.5)
+                time.sleep(6.0)
+                self.dismiss_anr()
+                probe = self.shot(f"load-probe-{attempt}")
+                d = self.img_diff(sel_shot["path"], probe["path"])
+                self.log(f"load probe diff={d:.2f} bytes={probe['bytes']} non_black={probe['non_black_ratio']}")
+                if not self.has_dcmod and d > 22.0 and probe["non_black_ratio"] > 0.25 and probe["bytes"] > 200_000:
+                    entered = True
+                    break
             if entered:
                 break
 
-        # Settle time after entering scene 1 so Loading overlay (3.0 game-sec) completely fades out
-        self.log(f"Map entered={entered}; settling 25s for Loading fade-out...")
-        time.sleep(25.0)
+        # Wait until Loading screen (black/small PNG) fades out into actual 3D gameplay!
+        if entered:
+            fade_deadline = time.time() + 90.0
+            while time.time() < fade_deadline:
+                p = self.shot("fade-wait")
+                if p["bytes"] > 150_000 and p["non_black_ratio"] > 0.25:
+                    break
+                time.sleep(5.0)
+                self.dismiss_anr()
+            time.sleep(10.0)  # Extra settle so 3.0 game-sec fade completes
+
+        map_load_sec = round(time.time() - t_load_start, 2)
         self.dismiss_anr()
         start_shot = self.shot("gameplay-start")
         return {
+            "play_ok": play_ok,
+            "wc_ok": wc_ok,
+            "uc_ok": uc_ok,
             "entered": entered,
+            "map_load_sec": map_load_sec,
             "pid": self.pid(),
             "shots": [ws_shot["file"], us_shot["file"], ms_shot["file"], start_shot["file"]],
         }
 
     def run_benchmark_workload(self) -> Dict[str, Any]:
-        sf_layer = self.find_sf_layer()
-        self.log(f"SurfaceFlinger layer: {sf_layer!r}")
+        layers = self.find_sf_layers()
+        sf_layer = layers[0] if layers else None
+        self.log(f"SurfaceFlinger candidate layers: {layers}")
 
-        # Reset gfxinfo & clear SF latency ring buffer
+        # Pick active layer that actually responds to --latency
+        active_layer = sf_layer
+        sf_debug_lines = [f"Candidate layers: {layers}"]
+        for cand in layers:
+            rns, rows, raw = self.sample_sf_latency(cand)
+            sf_debug_lines.append(f"PROBE {cand!r}: refresh_ns={rns} rows={len(rows)} raw_head={raw[:160]!r}")
+            if rns is not None or rows:
+                active_layer = cand
+                break
+
+        # Clear SF latency buffer & gfxinfo, record initial frameNumber counter
         self.shell(f"dumpsys gfxinfo {self.pkg} reset")
-        if sf_layer:
-            self.adb("shell", "dumpsys", "SurfaceFlinger", "--latency-clear", sf_layer, timeout=15.0)
+        if active_layer:
+            self.adb("shell", "dumpsys", "SurfaceFlinger", "--latency-clear", active_layer, timeout=15.0)
+        fc_start, fc_snip_start = self.get_sf_layer_frame_counter(active_layer or "")
+        sf_debug_lines.append(f"frameCounter_start={fc_start}\n{fc_snip_start[:1200]}")
+
+        lc_before = self.adb("logcat", "-d", "-s", "DcMod:I", "*:S", timeout=15.0)["stdout"]
+        dc_perf_before = len([ln for ln in lc_before.splitlines() if "Perf scene=" in ln])
 
         bench_t0 = time.time()
         all_sf_rows: Dict[int, Tuple[int, int, int]] = {}
         refresh_ns: Optional[int] = None
 
-        # Mark logcat before workload
-        lc_before = self.adb("logcat", "-d", "-s", "DcMod:I", "*:S", timeout=15.0)["stdout"]
-        dc_perf_before = len([ln for ln in lc_before.splitlines() if "Perf scene=" in ln])
-
         cycles = self.args.cycles
         for c in range(1, cycles + 1):
             self.log(f"--- Benchmark cycle {c}/{cycles} (camera turns + joystick walk) ---")
-            # 1. Camera look right & left (tests Martin's exact "转视角卡成PPT" workload!)
+            # 1. Camera look right & left (Martin's exact "转视角卡成PPT" workload!)
             self.swipe_xy(1500, 560, 2100, 560, dur_ms=650, wait=0.3)
             self.swipe_xy(2100, 560, 1450, 560, dur_ms=650, wait=0.3)
             self.swipe_xy(1550, 520, 2000, 480, dur_ms=550, wait=0.3)
 
-            # 2. Walk forward + strafe right/left on joystick (tests "走路卡顿 + 远方建筑闪烁")
+            # 2. Walk forward + strafe right/left on joystick ("走路卡顿 + 远方建筑闪烁")
             if c % 2 == 1:
                 self.hold_drag_xy(421, 921, 580, 921, hold=2.0, x3=421, y3=740, hold2=2.5)
             else:
@@ -475,25 +521,31 @@ class PerfRunner:
             self.swipe_xy(2050, 520, 1500, 560, dur_ms=600, wait=0.4)
 
             # 4. Sample SurfaceFlinger --latency every cycle so 127-frame ring buffer never wraps!
-            rns, rows = self.sample_sf_latency(sf_layer)
-            if rns:
-                refresh_ns = rns
-            for r in rows:
-                all_sf_rows[r[1]] = r
+            if active_layer:
+                rns, rows, raw = self.sample_sf_latency(active_layer)
+                if rns:
+                    refresh_ns = rns
+                for r in rows:
+                    all_sf_rows[r[1]] = r
+                if c == 1:
+                    sf_debug_lines.append(f"CYCLE1 {active_layer!r}: refresh_ns={rns} rows={len(rows)} sample={rows[:3]}")
 
             if c in (2, 4, cycles):
                 self.dismiss_anr()
                 self.shot(f"bench-cycle-{c}")
 
         bench_elapsed = time.time() - bench_t0
-        # Final SF sample
-        rns, rows = self.sample_sf_latency(sf_layer)
-        if rns:
-            refresh_ns = rns
-        for r in rows:
-            all_sf_rows[r[1]] = r
+        if active_layer:
+            rns, rows, _ = self.sample_sf_latency(active_layer)
+            if rns:
+                refresh_ns = rns
+            for r in rows:
+                all_sf_rows[r[1]] = r
+        fc_end, fc_snip_end = self.get_sf_layer_frame_counter(active_layer or "")
+        sf_debug_lines.append(f"frameCounter_end={fc_end}\n{fc_snip_end[:1200]}")
+        (self.logs_dir / "sf-debug.txt").write_text("\n\n".join(sf_debug_lines), encoding="utf-8")
 
-        # Compute SurfaceFlinger 3D Unity frame intervals!
+        # Compute SurfaceFlinger 3D Unity frame intervals
         sorted_ts = sorted(all_sf_rows.keys())
         sf_intervals_ms: List[float] = []
         for i in range(1, len(sorted_ts)):
@@ -501,12 +553,17 @@ class PerfRunner:
             if 1.0 <= dt_ms <= 30000.0:
                 sf_intervals_ms.append(dt_ms)
 
+        fc_delta = (fc_end - fc_start) if (fc_start is not None and fc_end is not None and fc_end >= fc_start) else None
         sf_stats: Dict[str, Any] = {
-            "layer": sf_layer,
+            "layer": active_layer,
             "refresh_ns": refresh_ns,
             "unique_frames": len(sorted_ts),
             "interval_count": len(sf_intervals_ms),
             "bench_wall_sec": round(bench_elapsed, 2),
+            "frame_counter_start": fc_start,
+            "frame_counter_end": fc_end,
+            "frame_counter_delta": fc_delta,
+            "frame_counter_fps": round(fc_delta / bench_elapsed, 2) if (fc_delta is not None and bench_elapsed > 0) else None,
         }
         if sf_intervals_ms:
             avg_ms = sum(sf_intervals_ms) / len(sf_intervals_ms)
@@ -527,12 +584,10 @@ class PerfRunner:
                 "gt_1000ms_count": sum(1 for v in sf_intervals_ms if v > 1000.0),
             })
 
-        # Capture gfxinfo framestats
         gfx_raw = self.shell(f"dumpsys gfxinfo {self.pkg} framestats", timeout=25.0)["stdout"]
         (self.logs_dir / "gfxinfo-framestats.txt").write_text(gfx_raw, encoding="utf-8")
         gfx_stats = self.parse_gfxinfo(gfx_raw)
 
-        # Capture meminfo & top
         mem_raw = self.shell(f"dumpsys meminfo {self.pkg}", timeout=25.0)["stdout"]
         (self.logs_dir / "meminfo.txt").write_text(mem_raw, encoding="utf-8")
         pss_kb = None
@@ -540,7 +595,6 @@ class PerfRunner:
         if m_pss:
             pss_kb = int(m_pss.group(1))
 
-        # Capture full logcat & audit warnings/errors/DcMod Perf
         lc_full = self.adb("logcat", "-d", "-v", "threadtime", timeout=45.0)["stdout"]
         (self.logs_dir / "logcat-full.txt").write_text(lc_full, encoding="utf-8")
 
@@ -551,7 +605,6 @@ class PerfRunner:
             if re.search(r"Shader error|InternalErrorShader|Unsupported shader|failed to compile", ln, re.I)
         ]
 
-        # Parse DcMod: Perf lines (v1.7)
         dc_perf_lines = [ln.strip() for ln in lc_full.splitlines() if "DcMod" in ln and "Perf scene=" in ln]
         dc_perf_samples = []
         for ln in dc_perf_lines[dc_perf_before:]:
@@ -565,7 +618,6 @@ class PerfRunner:
                     "frames": int(m.group(5)),
                 })
 
-        # Count game crashes attributable to our pid / pkg
         self.pid()
         crash_lines = []
         for ln in lc_full.splitlines():
@@ -604,38 +656,47 @@ class PerfRunner:
         }
 
     def run_ui_localization_tour(self) -> Dict[str, Any]:
-        """Post-benchmark clean relaunch to screenshot all UI panels for Chinese localization audit."""
+        """Clean relaunch UI tour to audit Chinese localization across every panel."""
         self.log("=== Starting post-benchmark UI localization tour ===")
         shots: List[str] = []
         self.shell(f"am force-stop {self.pkg}")
         time.sleep(2.0)
+        self.adb("logcat", "-c")
         self.shell(f"am start -n {self.pkg}/{self.activity}")
-        time.sleep(16.0)
-        self.dismiss_anr()
-        shots.append(self.shot("tour-main-menu")["file"])
+        _, menu_shot, _ = self.wait_for_rendered_menu(max_wait=120.0)
+        shots.append(menu_shot["file"])
 
-        # 1. Open About (666, 504) -> capture -> Return (1330, 1092)
-        self.tap_xy(666, 504, wait=2.5, tag="tour-about")
+        # 1. About (700, 504) -> Return (1330, 1092)
+        self.tap_xy(700, 504, wait=2.5, tag="tour-about", hold=0.4)
         shots.append(self.shot("tour-about")["file"])
-        self.tap_xy(1330, 1092, wait=2.0, tag="tour-about-return")
+        self.tap_xy(1330, 1092, wait=2.0, tag="tour-about-return", hold=0.4)
 
-        # 2. Open Settings (666, 576) -> capture -> Return (1330, 1145)
-        self.tap_xy(666, 576, wait=2.5, tag="tour-settings")
+        # 2. Settings (700, 576) -> Return (1330, 1145)
+        self.tap_xy(700, 576, wait=2.5, tag="tour-settings", hold=0.4)
         shots.append(self.shot("tour-settings")["file"])
-        self.tap_xy(1330, 1145, wait=2.0, tag="tour-settings-return")
+        self.tap_xy(1330, 1145, wait=2.0, tag="tour-settings-return", hold=0.4)
 
-        # 3. Open Stats (2400, 70) -> capture -> Return (1330, 1092)
-        self.tap_xy(2400, 70, wait=2.5, tag="tour-stats")
+        # 3. Stats (2170, 140) -> Return (1330, 1092)  (measured from v1.7 main-menu shot!)
+        self.tap_xy(2170, 140, wait=2.5, tag="tour-stats", hold=0.4)
         shots.append(self.shot("tour-stats")["file"])
-        self.tap_xy(1330, 1092, wait=2.0, tag="tour-stats-return")
+        self.tap_xy(1330, 1092, wait=2.0, tag="tour-stats-return", hold=0.4)
 
-        # 4. Open Mod Menu pill (top center ~1344, 52) -> capture main tab + scroll/tabs
-        self.tap_xy(1344, 52, wait=2.5, tag="tour-modmenu-open")
-        shots.append(self.shot("tour-modmenu-tab1")["file"])
-        # Try clicking second/third tabs along top of Mod Menu window
-        for idx, tx in enumerate([920, 1180, 1440, 1700], start=2):
-            self.tap_xy(tx, 190, wait=1.8, tag=f"tour-modmenu-tab{idx}")
-            shots.append(self.shot(f"tour-modmenu-tab{idx}")["file"])
+        # 4. Open Mod Menu pill (1270, 62) -> capture Home, Performance, Player, Weapon, Custom Mods, Community Mods!
+        self.tap_xy(1270, 62, wait=2.5, tag="tour-modmenu-open", hold=0.4)
+        shots.append(self.shot("tour-modmenu-home")["file"])
+
+        # Sidebar buttons measured from 18-tour-modmenu-tab2.png @2688x1216:
+        for slug, (sx, sy) in [
+            ("tour-modmenu-perf", (590, 325)),
+            ("tour-modmenu-player", (590, 445)),
+            ("tour-modmenu-weapon", (590, 525)),
+            ("tour-modmenu-visual", (590, 720)),
+            ("tour-modmenu-settings", (590, 965)),
+            ("tour-modmenu-custom", (1230, 82)),
+            ("tour-modmenu-community", (1550, 82)),
+        ]:
+            self.tap_xy(sx, sy, wait=2.0, tag=slug, hold=0.3)
+            shots.append(self.shot(slug)["file"])
 
         return {"shots": shots}
 
@@ -658,9 +719,10 @@ class PerfRunner:
         self.log("=== BENCHMARK SUMMARY ===")
         self.log(json.dumps({
             "label": self.label,
+            "boot_to_menu_sec": setup.get("boot_to_menu_sec"),
             "entered": enter["entered"],
+            "map_load_sec": enter.get("map_load_sec"),
             "sf": bench["surfaceflinger"],
-            "gfxinfo": bench["gfxinfo"],
             "dcmod_perf": {k: v for k, v in bench["dcmod_perf"].items() if k != "samples"},
             "warnings": bench["warnings"],
         }, indent=2, ensure_ascii=False))
