@@ -406,10 +406,9 @@ class E2E:
         sw, sh = float(self.screen_w), float(self.screen_h)
         margin = max(16.0, sh * 0.025)
         if key == "import_zip":
-            imp_w = max(210.0, sw * 0.21)
+            imp_w = min(430.0, max(200.0, sw * 0.165))
             imp_h = max(54.0, sh * 0.085)
-            stats_left = sw - 152.0 * (sh / 540.0)
-            imp_x = stats_left - imp_w - margin
+            imp_x = sw * 0.575
             return int(round(imp_x + imp_w * 0.5)), int(round(margin + imp_h * 0.5))
         confirm_left = sw - 226.0 * (sh / 540.0)
         panel_w = min(sw * 0.62, 820.0, confirm_left - margin * 2.0)

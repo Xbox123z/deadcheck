@@ -1,0 +1,120 @@
+name: perf-ab-bench
+on:
+  workflow_dispatch:
+    inputs:
+      official_url:
+        description: "Official Clean 4.2 APK URL"
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/official-4.2-clean/DeadCheck-Official-4.2-Clean.apk"
+      v16_url:
+        description: "Chinese Mod v1.6 APK URL"
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.6-zh/DeadCheck-1.04.2-ZH-Mod-v1.6.apk"
+      v17_url:
+        description: "Chinese Mod v1.7 APK URL"
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.7-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.7.apk"
+      cycles:
+        description: "Number of camera-turn + walk benchmark cycles per APK"
+        default: "6"
+      gpu:
+        default: "swiftshader_indirect"
+permissions:
+  contents: read
+jobs:
+  ab-same-vm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+          lscpu | grep -E "Model name|CPU\(s\):" || true
+      - name: Download all 3 APKs (Official Clean, v1.6, v1.7)
+        run: |
+          curl -L --fail -o official.apk "${{ inputs.official_url }}"
+          curl -L --fail -o v16.apk "${{ inputs.v16_url }}"
+          curl -L --fail -o v17.apk "${{ inputs.v17_url }}"
+          ls -lh official.apk v16.apk v17.apk
+          sha256sum official.apk v16.apk v17.apk | tee sha256-inputs.txt
+      - name: Run 3-way A/B Benchmark on Identical Mate 70 KVM Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          cores: 4
+          ram-size: 8192M
+          heap-size: 1024M
+          disk-size: 8192M
+          emulator-options: -no-window -gpu ${{ inputs.gpu }} -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: |
+            set -e
+            adb shell wm size 2688x1216
+            adb shell wm density 440
+            adb root || true
+            adb shell setprop ro.product.model CLS-AL00 || true
+            adb shell setprop ro.product.brand HUAWEI || true
+            adb shell setprop ro.product.manufacturer HUAWEI || true
+            adb shell settings put global anr_show_background 0
+            adb shell settings put global policy_control immersive.full=*
+            adb shell settings put secure immersive_mode_confirmations confirmed
+            adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
+            pip install -q pillow
+            mkdir -p ab-out
+            cp sha256-inputs.txt ab-out/
+
+            echo "================ 1/3: Official Clean 4.2 ================"
+            python3 verify/ci_perf_ab.py \
+              --apk official.apk --label official_clean \
+              --pkg com.Studio.Rampage \
+              --activity com.unity3d.player.UnityPlayerGameActivity \
+              --cycles "${{ inputs.cycles }}" \
+              --out-dir ab-out/official_clean
+
+            echo "================ 2/3: Chinese Mod v1.6 ================"
+            python3 verify/ci_perf_ab.py \
+              --apk v16.apk --label v1_6 \
+              --pkg com.deadcheck.redux.modmenu.zh \
+              --activity com.deadcheck.mod.DcMainActivity \
+              --cycles "${{ inputs.cycles }}" \
+              --out-dir ab-out/v1_6
+
+            echo "================ 3/3: Chinese Mod v1.7 ================"
+            python3 verify/ci_perf_ab.py \
+              --apk v17.apk --label v1_7 \
+              --pkg com.deadcheck.redux.modmenu.zh \
+              --activity com.deadcheck.mod.DcMainActivity \
+              --cycles "${{ inputs.cycles }}" \
+              --ui-tour \
+              --out-dir ab-out/v1_7
+
+            python3 - <<'PY'
+            import json, pathlib
+            out = {}
+            for name in ("official_clean", "v1_6", "v1_7"):
+                p = pathlib.Path("ab-out") / name / "result.json"
+                if p.is_file():
+                    out[name] = json.loads(p.read_text(encoding="utf-8"))
+            pathlib.Path("ab-out/ab_summary.json").write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
+            print("\n================= A/B COMPARISON TABLE =================")
+            print(f"{'Build':16s} | {'Entered':7s} | {'SF Frames':9s} | {'SF AvgFPS':9s} | {'SF AvgMs':8s} | {'SF p50':7s} | {'SF p95':7s} | {'SF >500ms':9s} | {'SetCB':6s} | {'Swappy':6s} | {'Crash':5s}")
+            print("-" * 125)
+            for name in ("official_clean", "v1_6", "v1_7"):
+                d = out.get(name, {})
+                b = d.get("benchmark", {})
+                sf = b.get("surfaceflinger", {})
+                w = b.get("warnings", {})
+                ent = str(d.get("enter", {}).get("entered"))
+                print(f"{name:16s} | {ent:7s} | {str(sf.get('unique_frames')):9s} | {str(sf.get('avg_fps')):9s} | {str(sf.get('avg_ms')):8s} | {str(sf.get('p50_ms')):7s} | {str(sf.get('p95_ms')):7s} | {str(sf.get('gt_500ms_count')):9s} | {str(w.get('SetConstantBuffer_count')):6s} | {str(w.get('SwappyDisplayManager_count')):6s} | {str(w.get('crash_count')):5s}")
+            PY
+      - name: Upload A/B benchmark artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: perf-ab-bench-evidence
+          path: ab-out
+          if-no-files-found: warn
