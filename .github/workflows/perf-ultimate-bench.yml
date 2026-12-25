@@ -1,0 +1,145 @@
+name: perf-ultimate-bench
+on:
+  workflow_dispatch:
+    inputs:
+      official_url:
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/official-4.2-clean/DeadCheck-Official-4.2-Clean.apk"
+      modbase_url:
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.0/DeadCheck-Android-Mod-Menu-1.04.2-Beta.apk"
+      v16_url:
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.6-zh/DeadCheck-1.04.2-ZH-Mod-v1.6.apk"
+      v17_url:
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.7-zh/DeadCheck-1.04.2-ZH-Mod-v1.7.apk"
+      v18_url:
+        default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.8-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.8.apk"
+      suite_mode:
+        description: "all | 5way_replicates | multimap | soak"
+        default: "all"
+
+permissions:
+  contents: read
+
+jobs:
+  ultimate-matrix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - job_name: ab-5way-r1-forward
+            group: "5way_replicates"
+            order: "official_clean,mod_base,v1_6,v1_7,v1_8"
+            map: "convenience_store"
+            cycles: "6"
+            soak_sec: "0"
+            flicker: "1"
+            tour: "v1_8"
+          - job_name: ab-5way-r2-reversed
+            group: "5way_replicates"
+            order: "v1_8,v1_7,v1_6,mod_base,official_clean"
+            map: "convenience_store"
+            cycles: "6"
+            soak_sec: "0"
+            flicker: "1"
+            tour: "none"
+          - job_name: map-nightclub-4way
+            group: "multimap"
+            order: "official_clean,v1_6,v1_7,v1_8"
+            map: "nightclub"
+            cycles: "4"
+            soak_sec: "0"
+            flicker: "0"
+            tour: "none"
+          - job_name: map-community-4way
+            group: "multimap"
+            order: "official_clean,v1_6,v1_7,v1_8"
+            map: "community_center"
+            cycles: "4"
+            soak_sec: "0"
+            flicker: "0"
+            tour: "none"
+          - job_name: map-supermarket-4way
+            group: "multimap"
+            order: "official_clean,v1_6,v1_7,v1_8"
+            map: "supermarket"
+            cycles: "4"
+            soak_sec: "0"
+            flicker: "0"
+            tour: "none"
+          - job_name: map-office-4way
+            group: "multimap"
+            order: "official_clean,v1_6,v1_7,v1_8"
+            map: "office"
+            cycles: "4"
+            soak_sec: "0"
+            flicker: "0"
+            tour: "none"
+          - job_name: map-gasstation-4way
+            group: "multimap"
+            order: "official_clean,v1_6,v1_7,v1_8"
+            map: "gas_station"
+            cycles: "4"
+            soak_sec: "0"
+            flicker: "0"
+            tour: "none"
+          - job_name: soak-5min-4way
+            group: "soak"
+            order: "official_clean,v1_6,v1_7,v1_8"
+            map: "convenience_store"
+            cycles: "0"
+            soak_sec: "300"
+            flicker: "0"
+            tour: "none"
+    steps:
+      - name: Check suite_mode filter
+        id: filter
+        run: |
+          if [[ "${{ inputs.suite_mode }}" == "all" || "${{ inputs.suite_mode }}" == "${{ matrix.group }}" ]]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping ${{ matrix.job_name }} (group=${{ matrix.group }}, suite_mode=${{ inputs.suite_mode }})"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.filter.outputs.run == 'true'
+      - name: Enable KVM & Log Runner Hardware
+        if: steps.filter.outputs.run == 'true'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+          lscpu | grep -E "Model name|CPU\(s\):|BogoMIPS" || true
+      - name: Download APKs Needed for This Job
+        if: steps.filter.outputs.run == 'true'
+        run: |
+          ORDER="${{ matrix.order }}"
+          [[ "$ORDER" == *official_clean* ]] && curl -L --fail -o official.apk "${{ inputs.official_url }}"
+          [[ "$ORDER" == *mod_base* ]] && curl -L --fail -o modbase.apk "${{ inputs.modbase_url }}"
+          [[ "$ORDER" == *v1_6* ]] && curl -L --fail -o v16.apk "${{ inputs.v16_url }}"
+          [[ "$ORDER" == *v1_7* ]] && curl -L --fail -o v17.apk "${{ inputs.v17_url }}"
+          [[ "$ORDER" == *v1_8* ]] && curl -L --fail -o v18.apk "${{ inputs.v18_url }}"
+          sha256sum *.apk | tee sha256-inputs.txt
+      - name: Run Mate 70 KVM Ultimate Benchmark (${{ matrix.job_name }})
+        if: steps.filter.outputs.run == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: Nexus 6
+          cores: 4
+          ram-size: 8192M
+          heap-size: 1024M
+          disk-size: 8192M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash verify/run_ultimate_suite.sh "${{ matrix.order }}" "${{ matrix.map }}" "${{ matrix.cycles }}" "${{ matrix.soak_sec }}" "${{ matrix.flicker }}" "${{ matrix.tour }}"
+      - name: Upload Ultimate Evidence (${{ matrix.job_name }})
+        if: always() && steps.filter.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ult-evidence-${{ matrix.job_name }}
+          path: ult-out
+          if-no-files-found: warn
