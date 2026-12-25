@@ -15,6 +15,9 @@ on:
       suite_mode:
         description: "all | 5way_replicates | multimap | soak"
         default: "all"
+      job_filter:
+        description: "Optional exact job_name filter (overrides suite_mode when non-empty)"
+        default: ""
 
 permissions:
   contents: read
@@ -95,7 +98,14 @@ jobs:
       - name: Check suite_mode filter
         id: filter
         run: |
-          if [[ "${{ inputs.suite_mode }}" == "all" || "${{ inputs.suite_mode }}" == "${{ matrix.group }}" ]]; then
+          JF="${{ inputs.job_filter }}"
+          if [[ -n "$JF" ]]; then
+            if [[ "${{ matrix.job_name }}" == "$JF" ]]; then
+              echo "run=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "run=false" >> "$GITHUB_OUTPUT"
+            fi
+          elif [[ "${{ inputs.suite_mode }}" == "all" || "${{ inputs.suite_mode }}" == "${{ matrix.group }}" ]]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "run=false" >> "$GITHUB_OUTPUT"

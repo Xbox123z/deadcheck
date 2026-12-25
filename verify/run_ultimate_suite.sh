@@ -9,9 +9,12 @@ SOAK_SEC="${4:-0}"
 FLICKER="${5:-1}"
 TOUR_BUILD="${6:-v1_8}"
 
+adb wait-for-device
 adb shell wm size 2688x1216
 adb shell wm density 440
 adb root || true
+adb wait-for-device
+sleep 2
 adb shell setprop ro.product.model CLS-AL00 || true
 adb shell setprop ro.product.brand HUAWEI || true
 adb shell setprop ro.product.manufacturer HUAWEI || true
