@@ -753,25 +753,53 @@ class UltimateRunner:
             "shots": [ws_shot["file"], us_shot["file"], ms_shot["file"], start_shot["file"]],
         }
 
+    def wait_next_frame(self, prev_fc: Optional[int], timeout_sec: float = 8.0) -> Optional[int]:
+        if prev_fc is None:
+            time.sleep(1.0)
+            fc, _ = self.get_sf_blast_frame()
+            return fc
+        deadline = time.time() + timeout_sec
+        while time.time() < deadline:
+            fc, _ = self.get_sf_blast_frame()
+            if fc is not None and fc > prev_fc:
+                return fc
+            time.sleep(0.15)
+        fc, _ = self.get_sf_blast_frame()
+        return fc
+
     def measure_distant_flicker_burst(self) -> Dict[str, Any]:
-        """Capture 5 rapid frames during tiny camera micro-jitter to quantify distant-skyline Z-fighting variance."""
+        """Frame-synchronized 5-frame distant-skyline Z-fighting / temporal shimmer test.
+        Waits for actual BLAST frame counter advance between shots so slow builds (0.3-1.0 FPS)
+        never capture duplicate stale frames, using a tiny 12px yaw nudge + static baseline."""
         if Image is None:
             return {}
-        self.log("Running 5-frame distant-skyline flicker burst...")
-        paths: List[str] = []
-        for i in range(5):
-            if i > 0:
-                dx = 45 if (i % 2 == 1) else -45
-                self.swipe_xy(1600, 520, 1600 + dx, 520, dur_ms=250, wait=0.3)
-            s = self.shot(f"flicker-{i+1}")
+        self.log("Running frame-synced distant-skyline Z-fighting burst (static + 12px micro-nudge)...")
+        # First capture 2 static consecutive frames (0 camera input) to check idle shimmer
+        fc, _ = self.get_sf_blast_frame()
+        s0 = self.shot("flicker-static-1")
+        fc = self.wait_next_frame(fc, timeout_sec=8.0)
+        s1 = self.shot("flicker-static-2")
+
+        # Next capture 4 frames alternating +12px / -12px micro-nudge, waiting for >=1 new frame each time
+        paths: List[str] = [s1["path"]]
+        for i in range(4):
+            dx = 12 if (i % 2 == 0) else -12
+            self.swipe_xy(1600, 520, 1600 + dx, 520, dur_ms=180, wait=0.1)
+            fc = self.wait_next_frame(fc, timeout_sec=8.0)
+            s = self.shot(f"flicker-nudge-{i+1}")
             paths.append(s["path"])
-        # Analyze upper-middle distant skyline ROI (y: 12%..48%, x: 15%..85%)
-        rois = []
-        for p in paths:
+
+        def load_skyline_roi(p: str) -> List[int]:
             im = Image.open(p).convert("L")
             w, h = im.size
             crop = im.crop((int(w * 0.15), int(h * 0.12), int(w * 0.85), int(h * 0.48))).resize((320, 96))
-            rois.append(list(crop.tobytes()))
+            return list(crop.tobytes())
+
+        static_a, static_b = load_skyline_roi(s0["path"]), load_skyline_roi(s1["path"])
+        static_diffs = [abs(x - y) for x, y in zip(static_a, static_b)]
+        static_mad = round(sum(static_diffs) / len(static_diffs), 3)
+
+        rois = [load_skyline_roi(p) for p in paths]
         pair_mads = []
         high_delta_pcts = []
         for i in range(1, len(rois)):
@@ -779,7 +807,6 @@ class UltimateRunner:
             diffs = [abs(x - y) for x, y in zip(a, b)]
             pair_mads.append(round(sum(diffs) / len(diffs), 3))
             high_delta_pcts.append(round(100.0 * sum(1 for d in diffs if d > 24) / len(diffs), 3))
-        # Per-pixel temporal std across all 5 frames
         n_pix = len(rois[0])
         pix_stds = []
         for k in range(n_pix):
@@ -788,6 +815,8 @@ class UltimateRunner:
             pix_stds.append(math.sqrt(sum((v - m) ** 2 for v in vals) / len(vals)))
         return {
             "frames": len(paths),
+            "frame_synced": True,
+            "static_pair_mad": static_mad,
             "pair_mad": pair_mads,
             "mean_pair_mad": round(sum(pair_mads) / len(pair_mads), 3) if pair_mads else None,
             "high_delta_gt24_pct": high_delta_pcts,

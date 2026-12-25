@@ -13,7 +13,7 @@ on:
       v18_url:
         default: "https://github.com/Xbox123z/deadcheck/releases/download/v1.8-zh-test/DeadCheck-1.04.2-ZH-Mod-v1.8.apk"
       suite_mode:
-        description: "all | 5way_replicates | multimap | soak"
+        description: "all | 5way_replicates | multimap | soak | round4"
         default: "all"
       job_filter:
         description: "Optional exact job_name filter (overrides suite_mode when non-empty)"
@@ -88,7 +88,39 @@ jobs:
             tour: "none"
           - job_name: soak-5min-4way
             group: "soak"
-            order: "official_clean,v1_6,v1_7,v1_8"
+            order: "v1_8,v1_7,v1_6,official_clean"
+            map: "convenience_store"
+            cycles: "0"
+            soak_sec: "300"
+            flicker: "0"
+            tour: "none"
+          - job_name: ab-5way-r3-verify
+            group: "round4"
+            order: "v1_8,v1_7,v1_6,mod_base,official_clean"
+            map: "convenience_store"
+            cycles: "6"
+            soak_sec: "0"
+            flicker: "1"
+            tour: "v1_8"
+          - job_name: map-office-4way-r4
+            group: "round4"
+            order: "v1_8,v1_7,v1_6,official_clean"
+            map: "office"
+            cycles: "4"
+            soak_sec: "0"
+            flicker: "0"
+            tour: "none"
+          - job_name: map-gasstation-4way-r4
+            group: "round4"
+            order: "v1_8,v1_7,v1_6,official_clean"
+            map: "gas_station"
+            cycles: "4"
+            soak_sec: "0"
+            flicker: "0"
+            tour: "none"
+          - job_name: soak-5min-4way-r4
+            group: "round4"
+            order: "v1_8,v1_7,v1_6,official_clean"
             map: "convenience_store"
             cycles: "0"
             soak_sec: "300"
