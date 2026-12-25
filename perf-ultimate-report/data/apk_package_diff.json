@@ -1,0 +1,367 @@
+{
+  "official_clean": {
+    "apk_bytes": 751804390,
+    "unpacked_bytes": 913160985,
+    "entries": 429,
+    "stored_bytes": 677556967,
+    "deflated_raw_bytes": 235604018,
+    "deflated_comp_bytes": 74189586,
+    "categories": {
+      "android_res": {
+        "count": 346,
+        "raw": 871645,
+        "comp": 787044
+      },
+      "apv_lighting": {
+        "count": 6,
+        "raw": 144145856,
+        "comp": 144145856
+      },
+      "assets_other": {
+        "count": 3,
+        "raw": 3031,
+        "comp": 3031
+      },
+      "dex": {
+        "count": 1,
+        "raw": 6462384,
+        "comp": 2360156
+      },
+      "il2cpp_metadata": {
+        "count": 5,
+        "raw": 13539102,
+        "comp": 4047268
+      },
+      "meta_inf": {
+        "count": 35,
+        "raw": 471,
+        "comp": 462
+      },
+      "native_arm64": {
+        "count": 6,
+        "raw": 117169000,
+        "comp": 34407466
+      },
+      "native_armv7": {
+        "count": 6,
+        "raw": 94470948,
+        "comp": 32490584
+      },
+      "other": {
+        "count": 9,
+        "raw": 34028,
+        "comp": 12360
+      },
+      "unity_data_bundle": {
+        "count": 1,
+        "raw": 510914858,
+        "comp": 510914858
+      },
+      "unity_other": {
+        "count": 5,
+        "raw": 3793630,
+        "comp": 821436
+      },
+      "unity_sharedassets": {
+        "count": 6,
+        "raw": 21756032,
+        "comp": 21756032
+      }
+    }
+  },
+  "mod_base": {
+    "apk_bytes": 311585229,
+    "unpacked_bytes": 825859570,
+    "entries": 1536,
+    "stored_bytes": 154326196,
+    "deflated_raw_bytes": 671533374,
+    "deflated_comp_bytes": 157019486,
+    "categories": {
+      "android_res": {
+        "count": 336,
+        "raw": 470751,
+        "comp": 386150
+      },
+      "apv_lighting": {
+        "count": 6,
+        "raw": 144145856,
+        "comp": 144145856
+      },
+      "assets_other": {
+        "count": 3,
+        "raw": 2838,
+        "comp": 2838
+      },
+      "dex": {
+        "count": 1,
+        "raw": 6470800,
+        "comp": 2364089
+      },
+      "il2cpp_metadata": {
+        "count": 4,
+        "raw": 13121202,
+        "comp": 4057674
+      },
+      "meta_inf": {
+        "count": 35,
+        "raw": 471,
+        "comp": 462
+      },
+      "native_arm64": {
+        "count": 8,
+        "raw": 113902784,
+        "comp": 34155658
+      },
+      "other": {
+        "count": 9,
+        "raw": 35328,
+        "comp": 12655
+      },
+      "unity_ggm": {
+        "count": 8,
+        "raw": 8398612,
+        "comp": 2212897
+      },
+      "unity_levels": {
+        "count": 219,
+        "raw": 225718628,
+        "comp": 29426137
+      },
+      "unity_other": {
+        "count": 645,
+        "raw": 41437268,
+        "comp": 10612004
+      },
+      "unity_sharedassets": {
+        "count": 262,
+        "raw": 272155032,
+        "comp": 83969262
+      }
+    }
+  },
+  "v1_6": {
+    "apk_bytes": 336258228,
+    "unpacked_bytes": 829962956,
+    "entries": 1542,
+    "stored_bytes": 154326196,
+    "deflated_raw_bytes": 675636760,
+    "deflated_comp_bytes": 181690803,
+    "categories": {
+      "android_res": {
+        "count": 336,
+        "raw": 470751,
+        "comp": 390182
+      },
+      "apv_lighting": {
+        "count": 6,
+        "raw": 144145856,
+        "comp": 144145856
+      },
+      "assets_other": {
+        "count": 3,
+        "raw": 2838,
+        "comp": 2838
+      },
+      "dex": {
+        "count": 2,
+        "raw": 6485036,
+        "comp": 2625455
+      },
+      "fonts_cjk": {
+        "count": 1,
+        "raw": 3402988,
+        "comp": 2839170
+      },
+      "il2cpp_metadata": {
+        "count": 4,
+        "raw": 13121202,
+        "comp": 4458357
+      },
+      "meta_inf": {
+        "count": 38,
+        "raw": 338065,
+        "comp": 145834
+      },
+      "native_arm64": {
+        "count": 9,
+        "raw": 114251344,
+        "comp": 37668736
+      },
+      "other": {
+        "count": 9,
+        "raw": 35336,
+        "comp": 13341
+      },
+      "unity_ggm": {
+        "count": 8,
+        "raw": 8398612,
+        "comp": 2464223
+      },
+      "unity_levels": {
+        "count": 219,
+        "raw": 225718628,
+        "comp": 36607871
+      },
+      "unity_other": {
+        "count": 645,
+        "raw": 41437268,
+        "comp": 11693408
+      },
+      "unity_sharedassets": {
+        "count": 262,
+        "raw": 272155032,
+        "comp": 92961728
+      }
+    }
+  },
+  "v1_7": {
+    "apk_bytes": 336286900,
+    "unpacked_bytes": 830079936,
+    "entries": 1542,
+    "stored_bytes": 154326196,
+    "deflated_raw_bytes": 675753740,
+    "deflated_comp_bytes": 181720249,
+    "categories": {
+      "android_res": {
+        "count": 336,
+        "raw": 470751,
+        "comp": 390182
+      },
+      "apv_lighting": {
+        "count": 6,
+        "raw": 144145856,
+        "comp": 144145856
+      },
+      "assets_other": {
+        "count": 3,
+        "raw": 2838,
+        "comp": 2838
+      },
+      "dex": {
+        "count": 2,
+        "raw": 6485036,
+        "comp": 2625455
+      },
+      "fonts_cjk": {
+        "count": 1,
+        "raw": 3402988,
+        "comp": 2839170
+      },
+      "il2cpp_metadata": {
+        "count": 4,
+        "raw": 13121202,
+        "comp": 4458357
+      },
+      "meta_inf": {
+        "count": 38,
+        "raw": 338065,
+        "comp": 145837
+      },
+      "native_arm64": {
+        "count": 9,
+        "raw": 114368312,
+        "comp": 37698168
+      },
+      "other": {
+        "count": 9,
+        "raw": 35348,
+        "comp": 13344
+      },
+      "unity_ggm": {
+        "count": 8,
+        "raw": 8398612,
+        "comp": 2464221
+      },
+      "unity_levels": {
+        "count": 219,
+        "raw": 225718628,
+        "comp": 36607881
+      },
+      "unity_other": {
+        "count": 645,
+        "raw": 41437268,
+        "comp": 11693408
+      },
+      "unity_sharedassets": {
+        "count": 262,
+        "raw": 272155032,
+        "comp": 92961728
+      }
+    }
+  },
+  "v1_8": {
+    "apk_bytes": 314709172,
+    "unpacked_bytes": 830112632,
+    "entries": 1542,
+    "stored_bytes": 154326196,
+    "deflated_raw_bytes": 675786436,
+    "deflated_comp_bytes": 160144585,
+    "categories": {
+      "android_res": {
+        "count": 336,
+        "raw": 470751,
+        "comp": 386213
+      },
+      "apv_lighting": {
+        "count": 6,
+        "raw": 144145856,
+        "comp": 144145856
+      },
+      "assets_other": {
+        "count": 3,
+        "raw": 2838,
+        "comp": 2838
+      },
+      "dex": {
+        "count": 2,
+        "raw": 6485036,
+        "comp": 2371852
+      },
+      "fonts_cjk": {
+        "count": 1,
+        "raw": 3402988,
+        "comp": 2839170
+      },
+      "il2cpp_metadata": {
+        "count": 1,
+        "raw": 12664468,
+        "comp": 3913925
+      },
+      "meta_inf": {
+        "count": 38,
+        "raw": 338065,
+        "comp": 145843
+      },
+      "native_arm64": {
+        "count": 9,
+        "raw": 114401008,
+        "comp": 34288380
+      },
+      "other": {
+        "count": 9,
+        "raw": 35348,
+        "comp": 12669
+      },
+      "unity_ggm": {
+        "count": 8,
+        "raw": 8398612,
+        "comp": 2212879
+      },
+      "unity_levels": {
+        "count": 219,
+        "raw": 225718628,
+        "comp": 29426141
+      },
+      "unity_other": {
+        "count": 648,
+        "raw": 41894002,
+        "comp": 10755753
+      },
+      "unity_sharedassets": {
+        "count": 262,
+        "raw": 272155032,
+        "comp": 83969262
+      }
+    }
+  }
+}

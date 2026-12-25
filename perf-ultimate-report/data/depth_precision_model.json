@@ -1,0 +1,170 @@
+{
+  "description": "Analytical depth buffer quantization step (mm per 1 ULP): Official Vulkan D32F Reversed-Z vs v1.6 GLES3 (0.01/1000) vs v1.7/v1.8 GLES3 (0.08/700)",
+  "clip_ratios": {
+    "official_vulkan_revz": {
+      "near": 0.01,
+      "far": 1000.0,
+      "ratio": 100000.0
+    },
+    "v16_gles3": {
+      "near": 0.01,
+      "far": 1000.0,
+      "ratio": 100000.0,
+      "pct_depth_bits_under_1m": 99.001,
+      "pct_depth_bits_under_10m": 99.901
+    },
+    "v17_v18_gles3": {
+      "near": 0.08,
+      "far": 700.0,
+      "ratio": 8750.0,
+      "pct_depth_bits_under_1m": 92.0105,
+      "pct_depth_bits_under_10m": 99.2113
+    }
+  },
+  "note": "Exact formula: dz = ((f-n)*z^2)/(f*n*(2^b-1)). Raising near 0.01->0.08 & lowering far 1000->700 gives exact 8.00x (near) * ~1.00x = 8.00x step reduction across all distances, reducing ratio 100,000:1 -> 8,750:1 (11.43x ratio reduction). In D24 at 100m: v1.6=59.6mm, v1.7=7.45mm, Vulkan RevZ=0.008mm. In D16 fallback at 100m: v1.6=15.26m (catastrophic!), v1.7=1.91m.",
+  "rows": [
+    {
+      "distance_m": 0.2,
+      "vulkan_revz_001_1000_mm": 1.5e-05,
+      "gles3_d24_v16_001_1000_mm": 0.0002,
+      "gles3_d16_v16_001_1000_mm": 0.06,
+      "gles3_d24_v17_008_700_mm": 0.0,
+      "gles3_d16_v17_008_700_mm": 0.01,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 16.0,
+      "vulkan_vs_v17_precision_gain_x": 2.0
+    },
+    {
+      "distance_m": 0.5,
+      "vulkan_revz_001_1000_mm": 4.7e-05,
+      "gles3_d24_v16_001_1000_mm": 0.0015,
+      "gles3_d16_v16_001_1000_mm": 0.38,
+      "gles3_d24_v17_008_700_mm": 0.0002,
+      "gles3_d16_v17_008_700_mm": 0.05,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 32.0,
+      "vulkan_vs_v17_precision_gain_x": 4.0
+    },
+    {
+      "distance_m": 1.0,
+      "vulkan_revz_001_1000_mm": 9.3e-05,
+      "gles3_d24_v16_001_1000_mm": 0.006,
+      "gles3_d16_v16_001_1000_mm": 1.53,
+      "gles3_d24_v17_008_700_mm": 0.0007,
+      "gles3_d16_v17_008_700_mm": 0.19,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 64.0,
+      "vulkan_vs_v17_precision_gain_x": 8.0
+    },
+    {
+      "distance_m": 2.0,
+      "vulkan_revz_001_1000_mm": 0.000186,
+      "gles3_d24_v16_001_1000_mm": 0.0238,
+      "gles3_d16_v16_001_1000_mm": 6.1,
+      "gles3_d24_v17_008_700_mm": 0.003,
+      "gles3_d16_v17_008_700_mm": 0.76,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 128.0,
+      "vulkan_vs_v17_precision_gain_x": 16.0
+    },
+    {
+      "distance_m": 5.0,
+      "vulkan_revz_001_1000_mm": 0.000582,
+      "gles3_d24_v16_001_1000_mm": 0.149,
+      "gles3_d16_v16_001_1000_mm": 38.15,
+      "gles3_d24_v17_008_700_mm": 0.0186,
+      "gles3_d16_v17_008_700_mm": 4.77,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 256.0,
+      "vulkan_vs_v17_precision_gain_x": 32.0
+    },
+    {
+      "distance_m": 10.0,
+      "vulkan_revz_001_1000_mm": 0.001164,
+      "gles3_d24_v16_001_1000_mm": 0.596,
+      "gles3_d16_v16_001_1000_mm": 152.59,
+      "gles3_d24_v17_008_700_mm": 0.0745,
+      "gles3_d16_v17_008_700_mm": 19.07,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 512.0,
+      "vulkan_vs_v17_precision_gain_x": 64.0
+    },
+    {
+      "distance_m": 25.0,
+      "vulkan_revz_001_1000_mm": 0.001819,
+      "gles3_d24_v16_001_1000_mm": 3.7253,
+      "gles3_d16_v16_001_1000_mm": 953.68,
+      "gles3_d24_v17_008_700_mm": 0.4656,
+      "gles3_d16_v17_008_700_mm": 119.2,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 2048.0,
+      "vulkan_vs_v17_precision_gain_x": 256.0
+    },
+    {
+      "distance_m": 50.0,
+      "vulkan_revz_001_1000_mm": 0.003638,
+      "gles3_d24_v16_001_1000_mm": 14.901,
+      "gles3_d16_v16_001_1000_mm": 3814.72,
+      "gles3_d24_v17_008_700_mm": 1.8624,
+      "gles3_d16_v17_008_700_mm": 476.79,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 4096.0,
+      "vulkan_vs_v17_precision_gain_x": 511.9
+    },
+    {
+      "distance_m": 100.0,
+      "vulkan_revz_001_1000_mm": 0.007276,
+      "gles3_d24_v16_001_1000_mm": 59.6041,
+      "gles3_d16_v16_001_1000_mm": 15258.87,
+      "gles3_d24_v17_008_700_mm": 7.4497,
+      "gles3_d16_v17_008_700_mm": 1907.16,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 8192.0,
+      "vulkan_vs_v17_precision_gain_x": 1023.9
+    },
+    {
+      "distance_m": 150.0,
+      "vulkan_revz_001_1000_mm": 0.008185,
+      "gles3_d24_v16_001_1000_mm": 134.1091,
+      "gles3_d16_v16_001_1000_mm": 34332.46,
+      "gles3_d24_v17_008_700_mm": 16.7619,
+      "gles3_d16_v17_008_700_mm": 4291.11,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 16384.0,
+      "vulkan_vs_v17_precision_gain_x": 2047.8
+    },
+    {
+      "distance_m": 200.0,
+      "vulkan_revz_001_1000_mm": 0.014552,
+      "gles3_d24_v16_001_1000_mm": 238.4162,
+      "gles3_d16_v16_001_1000_mm": 61035.48,
+      "gles3_d24_v17_008_700_mm": 29.7989,
+      "gles3_d16_v17_008_700_mm": 7628.64,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 16384.0,
+      "vulkan_vs_v17_precision_gain_x": 2047.8
+    },
+    {
+      "distance_m": 300.0,
+      "vulkan_revz_001_1000_mm": 0.016371,
+      "gles3_d24_v16_001_1000_mm": 536.4365,
+      "gles3_d16_v16_001_1000_mm": 137329.82,
+      "gles3_d24_v17_008_700_mm": 67.0476,
+      "gles3_d16_v17_008_700_mm": 17164.44,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 32768.0,
+      "vulkan_vs_v17_precision_gain_x": 4095.6
+    },
+    {
+      "distance_m": 500.0,
+      "vulkan_revz_001_1000_mm": 0.022737,
+      "gles3_d24_v16_001_1000_mm": 1490.1013,
+      "gles3_d16_v16_001_1000_mm": 381471.73,
+      "gles3_d24_v17_008_700_mm": 186.2432,
+      "gles3_d16_v17_008_700_mm": 47678.99,
+      "v17_vs_v16_precision_gain_x": 8.0,
+      "vulkan_vs_v16_precision_gain_x": 65536.0,
+      "vulkan_vs_v17_precision_gain_x": 8191.1
+    }
+  ]
+}

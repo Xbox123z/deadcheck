@@ -1,0 +1,261 @@
+{
+  "dictionary_evolution": {
+    "v1_6_entries": 767,
+    "v1_7_entries": 1161,
+    "v1_8_entries": 1183,
+    "v1_7_vs_v1_6_added": 394,
+    "v1_8_vs_v1_7_added": 22,
+    "v1_8_added_samples": [
+      "Accepted native weapon missing",
+      "Android menu runtime graphics",
+      "Android weapon textures currently require PNG.",
+      "Android weapons support 1–128 materials.",
+      "CANCEL",
+      "Combat player missing from accepted roster",
+      "Custom material",
+      "Geometry metadata exceeds 1 MB.",
+      "Invalid melee interaction profile",
+      "Map is not in build scenes.",
+      "More Mods at Dead Check Mods",
+      "NPCs need a compatible navigable floor.",
+      "Native arm meshes required for both arm styles are missing.",
+      "Skip",
+      "Texture dimensions must be 1–4096 pixels.",
+      "The Android URP Lit shader is unavailable.",
+      "The native loadout manager is unavailable.",
+      "There is not enough room for this NPC.",
+      "This map is not included in the installed multiplayer map catalog.",
+      "This position overlaps a player. Move the preview farther away.",
+      "This position overlaps another solid object.",
+      "World sync failed: "
+    ],
+    "v1_8_unique_non_ascii_chars": 925
+  },
+  "assembly_csharp_ui_scan": {
+    "total_scanned": 1093,
+    "covered_in_v18": 590,
+    "internal_technical_excluded": 66,
+    "weapon_proper_nouns_kept": 7,
+    "remaining_candidate_ui": 430,
+    "remaining_candidate_samples": [
+      {
+        "class": "<>c__DisplayClass254_0 (6)",
+        "text": "Preset loaded:"
+      },
+      {
+        "class": "<>c__DisplayClass254_0 (6)",
+        "text": "Preset saved:"
+      },
+      {
+        "class": "<Apply>d__10 (2)",
+        "text": "Custom weapon slot"
+      },
+      {
+        "class": "<Check>d__30 (8)",
+        "text": "is available. Download it when you are ready."
+      },
+      {
+        "class": "<Check>d__30 (8)",
+        "text": "Version"
+      },
+      {
+        "class": "<Download>d__31 (5)",
+        "text": "is ready. Android will ask you to confirm installation."
+      },
+      {
+        "class": "<Download>d__31 (5)",
+        "text": "Version"
+      },
+      {
+        "class": "<DownloadCommunityFile>d__46 (12)",
+        "text": "Open Custom Content to equip supported weapons."
+      },
+      {
+        "class": "<DownloadCommunityFile>d__46 (12)",
+        "text": "Cannot install:"
+      },
+      {
+        "class": "<Equip>d__9 (15)",
+        "text": "equipped in slot"
+      },
+      {
+        "class": "<Equip>d__9 (15)",
+        "text": "in slot"
+      },
+      {
+        "class": "<Equip>d__9 (15)",
+        "text": "; unpack your bag to use it."
+      },
+      {
+        "class": "<Equip>d__9 (15)",
+        "text": "Left Arm"
+      },
+      {
+        "class": "<Equip>d__9 (15)",
+        "text": "Right Arm"
+      },
+      {
+        "class": "<Equip>d__9 (15)",
+        "text": "Unknown firing mode:"
+      },
+      {
+        "class": "<Equip>d__9 (15)",
+        "text": "position offset"
+      },
+      {
+        "class": "<GuardContentWeapon>d__191 (1)",
+        "text": "Equip failed:"
+      },
+      {
+        "class": "<Load>d__42 (5)",
+        "text": "Map load failed:"
+      },
+      {
+        "class": "<Load>d__42 (5)",
+        "text": "SCENE"
+      },
+      {
+        "class": "<Load>d__5 (18)",
+        "text": "DCM1"
+      },
+      {
+        "class": "<Load>d__5 (18)",
+        "text": "Expected DCM1 geometry."
+      },
+      {
+        "class": "<Load>d__5 (18)",
+        "text": "Unexpected trailing geometry data."
+      },
+      {
+        "class": "<ReadCommunity>d__42 (4)",
+        "text": "). Check your connection and retry."
+      },
+      {
+        "class": "<ReadCommunity>d__42 (4)",
+        "text": "Could not reach the community (HTTP"
+      },
+      {
+        "class": "<SpasmRoutine>d__113 (1)",
+        "text": "cabeça"
+      },
+      {
+        "class": "<ThrowGrenadeRoutine>d__9 (1)",
+        "text": "Throw"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "B received; average"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "DLLs found"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "Hz; host simulation 20 Hz."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "accepted messages."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "active objects"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "hi]"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "in window"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "ms ago"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "ms � packet loss unavailable"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "not found"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "player(s) in session."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "players � RTT"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "public servers found."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "regions could not be reached; refresh to retry."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "seconds…"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "servers across"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "was banned from this server."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "was kicked from this server."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "was muted in server chat."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "was unmuted in server chat."
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "· latest snapshot"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "· owner #"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "· players"
+      },
+      {
+        "class": "DeadCheckAndroidMenu.AccessTools (964)",
+        "text": "� region"
+      }
+    ],
+    "weapon_samples": [
+      "Array slice to large for the buffer {0} {1}",
+      "Signed out on this device.",
+      "Signed out, but saved sign-in could not be removed. Check device storage before closing.",
+      "RPG requires an authored rocket part.",
+      "Arm",
+      "applied to your next map.",
+      "P90 compatibility:"
+    ]
+  },
+  "scene_assets_string_scan": {
+    "total_scanned": 209,
+    "covered_in_v18": 50,
+    "internal_technical_excluded": 159,
+    "weapon_proper_nouns_kept": 0,
+    "remaining_candidate_ui": 0,
+    "remaining_candidate_samples": [],
+    "weapon_samples": []
+  }
+}

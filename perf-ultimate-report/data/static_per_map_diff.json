@@ -1,0 +1,421 @@
+{
+  "maps": [
+    {
+      "level": "level0",
+      "scene_en": "Menu",
+      "scene_zh": "主菜单",
+      "mesh_renderers": 173,
+      "skinned_mesh_renderers": 32,
+      "particle_systems": 14,
+      "lod_groups": 0,
+      "lights_realtime": 4,
+      "lights_mixed": 1,
+      "lights_baked": 1,
+      "fog_enabled": true,
+      "fog_density": 0.0,
+      "official": {
+        "level_meshes": 1,
+        "level_verts": 120,
+        "level_tris": 60,
+        "shared_meshes": 418,
+        "shared_verts": 425053,
+        "shared_tris": 219861,
+        "total_meshes": 419,
+        "total_verts": 425173,
+        "total_tris": 219921,
+        "shared_mats": 245,
+        "lightmaps": 1,
+        "camera_near_far": [
+          0.3,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 0,
+        "level_combined_verts": 0,
+        "level_combined_tris": 0,
+        "shared_meshes": 419,
+        "shared_verts": 425173,
+        "shared_tris": 219921,
+        "total_meshes": 419,
+        "total_verts": 425173,
+        "total_tris": 219921,
+        "shared_mats": 246,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.3,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.3,
+        1000.0
+      ]
+    },
+    {
+      "level": "level1",
+      "scene_en": "AnyThing",
+      "scene_zh": "便利店 (Convenience Store)",
+      "mesh_renderers": 7088,
+      "skinned_mesh_renderers": 44,
+      "particle_systems": 448,
+      "lod_groups": 0,
+      "lights_realtime": 1,
+      "lights_mixed": 0,
+      "lights_baked": 67,
+      "fog_enabled": true,
+      "fog_density": 0.02,
+      "official": {
+        "level_meshes": 34,
+        "level_verts": 170914,
+        "level_tris": 137182,
+        "shared_meshes": 72,
+        "shared_verts": 38938,
+        "shared_tris": 26438,
+        "total_meshes": 106,
+        "total_verts": 209852,
+        "total_tris": 163620,
+        "shared_mats": 50,
+        "lightmaps": 49,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 1,
+        "level_combined_verts": 26136,
+        "level_combined_tris": 13068,
+        "shared_meshes": 44,
+        "shared_verts": 206468,
+        "shared_tris": 161682,
+        "total_meshes": 45,
+        "total_verts": 232604,
+        "total_tris": 174750,
+        "shared_mats": 41,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.08,
+        700.0
+      ]
+    },
+    {
+      "level": "level2",
+      "scene_en": "NightClub",
+      "scene_zh": "夜店 (Nightclub)",
+      "mesh_renderers": 18697,
+      "skinned_mesh_renderers": 20,
+      "particle_systems": 1364,
+      "lod_groups": 0,
+      "lights_realtime": 0,
+      "lights_mixed": 16,
+      "lights_baked": 42,
+      "fog_enabled": true,
+      "fog_density": 0.049,
+      "official": {
+        "level_meshes": 31,
+        "level_verts": 200768,
+        "level_tris": 160891,
+        "shared_meshes": 7,
+        "shared_verts": 2968,
+        "shared_tris": 2980,
+        "total_meshes": 38,
+        "total_verts": 203736,
+        "total_tris": 163871,
+        "shared_mats": 10,
+        "lightmaps": 39,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 2,
+        "level_combined_verts": 98304,
+        "level_combined_tris": 49152,
+        "shared_meshes": 35,
+        "shared_verts": 197835,
+        "shared_tris": 156548,
+        "total_meshes": 37,
+        "total_verts": 296139,
+        "total_tris": 205700,
+        "shared_mats": 9,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.08,
+        700.0
+      ]
+    },
+    {
+      "level": "level3",
+      "scene_en": "CommunityCenter",
+      "scene_zh": "社区中心 (Community Center)",
+      "mesh_renderers": 21049,
+      "skinned_mesh_renderers": 22,
+      "particle_systems": 1206,
+      "lod_groups": 0,
+      "lights_realtime": 0,
+      "lights_mixed": 1,
+      "lights_baked": 261,
+      "fog_enabled": false,
+      "fog_density": 0.02,
+      "official": {
+        "level_meshes": 1540,
+        "level_verts": 486063,
+        "level_tris": 375042,
+        "shared_meshes": 10,
+        "shared_verts": 16122,
+        "shared_tris": 18340,
+        "total_meshes": 1550,
+        "total_verts": 502185,
+        "total_tris": 393382,
+        "shared_mats": 75,
+        "lightmaps": 128,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 31,
+        "level_combined_verts": 1879656,
+        "level_combined_tris": 998364,
+        "shared_meshes": 1550,
+        "shared_verts": 502185,
+        "shared_tris": 393382,
+        "total_meshes": 1581,
+        "total_verts": 2381841,
+        "total_tris": 1391746,
+        "shared_mats": 75,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.08,
+        700.0
+      ]
+    },
+    {
+      "level": "level4",
+      "scene_en": "MobileUI",
+      "scene_zh": "触控UI (MobileUI)",
+      "mesh_renderers": 0,
+      "skinned_mesh_renderers": 0,
+      "particle_systems": 0,
+      "lod_groups": 0,
+      "lights_realtime": 1,
+      "lights_mixed": 0,
+      "lights_baked": 0,
+      "fog_enabled": false,
+      "fog_density": 0.01,
+      "official": {
+        "level_meshes": 0,
+        "level_verts": 0,
+        "level_tris": 0,
+        "shared_meshes": 0,
+        "shared_verts": 0,
+        "shared_tris": 0,
+        "total_meshes": 0,
+        "total_verts": 0,
+        "total_tris": 0,
+        "shared_mats": 1,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.13,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 0,
+        "level_combined_verts": 0,
+        "level_combined_tris": 0,
+        "shared_meshes": 0,
+        "shared_verts": 0,
+        "shared_tris": 0,
+        "total_meshes": 0,
+        "total_verts": 0,
+        "total_tris": 0,
+        "shared_mats": 1,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.13,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.13,
+        1000.0
+      ]
+    },
+    {
+      "level": "level5",
+      "scene_en": "SuperMarket",
+      "scene_zh": "超市 (Supermarket)",
+      "mesh_renderers": 28267,
+      "skinned_mesh_renderers": 18,
+      "particle_systems": 1154,
+      "lod_groups": 0,
+      "lights_realtime": 0,
+      "lights_mixed": 0,
+      "lights_baked": 62,
+      "fog_enabled": false,
+      "fog_density": 0.011,
+      "official": {
+        "level_meshes": 274,
+        "level_verts": 407775,
+        "level_tris": 255736,
+        "shared_meshes": 8,
+        "shared_verts": 3136,
+        "shared_tris": 2402,
+        "total_meshes": 282,
+        "total_verts": 410911,
+        "total_tris": 258138,
+        "shared_mats": 9,
+        "lightmaps": 35,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 8,
+        "level_combined_verts": 415952,
+        "level_combined_tris": 212584,
+        "shared_meshes": 282,
+        "shared_verts": 410911,
+        "shared_tris": 258138,
+        "total_meshes": 290,
+        "total_verts": 826863,
+        "total_tris": 470722,
+        "shared_mats": 9,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.08,
+        700.0
+      ]
+    },
+    {
+      "level": "level6",
+      "scene_en": "Office",
+      "scene_zh": "办公楼 (Office)",
+      "mesh_renderers": 17053,
+      "skinned_mesh_renderers": 29,
+      "particle_systems": 751,
+      "lod_groups": 0,
+      "lights_realtime": 0,
+      "lights_mixed": 0,
+      "lights_baked": 110,
+      "fog_enabled": false,
+      "fog_density": 0.02,
+      "official": {
+        "level_meshes": 59,
+        "level_verts": 228054,
+        "level_tris": 136174,
+        "shared_meshes": 7,
+        "shared_verts": 168,
+        "shared_tris": 84,
+        "total_meshes": 66,
+        "total_verts": 228222,
+        "total_tris": 136258,
+        "shared_mats": 67,
+        "lightmaps": 17,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 1,
+        "level_combined_verts": 61200,
+        "level_combined_tris": 30600,
+        "shared_meshes": 66,
+        "shared_verts": 228222,
+        "shared_tris": 136258,
+        "total_meshes": 67,
+        "total_verts": 289422,
+        "total_tris": 166858,
+        "shared_mats": 67,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.08,
+        700.0
+      ]
+    },
+    {
+      "level": "level7",
+      "scene_en": "Gas Station",
+      "scene_zh": "加油站 (Gas Station)",
+      "mesh_renderers": 10637,
+      "skinned_mesh_renderers": 48,
+      "particle_systems": 596,
+      "lod_groups": 0,
+      "lights_realtime": 0,
+      "lights_mixed": 1,
+      "lights_baked": 100,
+      "fog_enabled": false,
+      "fog_density": 0.02,
+      "official": {
+        "level_meshes": 44,
+        "level_verts": 102010,
+        "level_tris": 97296,
+        "shared_meshes": 22,
+        "shared_verts": 6435,
+        "shared_tris": 4321,
+        "total_meshes": 66,
+        "total_verts": 108445,
+        "total_tris": 101617,
+        "shared_mats": 8,
+        "lightmaps": 21,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "mod_v16": {
+        "level_combined_meshes": 2,
+        "level_combined_verts": 77976,
+        "level_combined_tris": 38988,
+        "shared_meshes": 65,
+        "shared_verts": 107077,
+        "shared_tris": 100933,
+        "total_meshes": 67,
+        "total_verts": 185053,
+        "total_tris": 139921,
+        "shared_mats": 6,
+        "lightmaps": 0,
+        "camera_near_far": [
+          0.01,
+          1000.0
+        ]
+      },
+      "v17_v18_camera_near_far": [
+        0.08,
+        700.0
+      ]
+    }
+  ],
+  "key_finding_static_batching": "Mod base pre-baked Combined Meshes into level1/2/3/5/6/7 (e.g., level3 has 31 Combined Meshes holding 1.88M verts / 998k tris, while keeping all 1,550 individual source meshes in sharedassets3). Official Clean level3 has 1,540 individual ProBuilder meshes in level3 (486k verts / 375k tris) and 128 baked lightmaps. All 6 playable maps have 0 LODGroups across all versions."
+}

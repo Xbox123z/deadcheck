@@ -1,0 +1,667 @@
+{
+  "five_way_settings": {
+    "official_clean": {
+      "quality": {
+        "current_idx": 0,
+        "tier_count": 1,
+        "active_name": "Mobile",
+        "pixelLightCount": 2,
+        "shadows": 2,
+        "shadowResolution": 1,
+        "shadowCascades": 2,
+        "shadowDistance": 40.0,
+        "skinWeights": 2,
+        "antiAliasing": 0,
+        "vSyncCount": 0,
+        "lodBias": 0.4,
+        "globalTextureMipmapLimit": 1,
+        "anisotropicTextures": 0,
+        "softParticles": false,
+        "realtimeReflectionProbes": false,
+        "customRenderPipeline_pathID": 2900
+      },
+      "player": {
+        "productName": "Dead Check",
+        "m_ActiveColorSpace": 1,
+        "m_MTRendering": true,
+        "mobileMTRenderingBaked": true,
+        "androidUseSwappy": false,
+        "use32BitDisplayBuffer": true,
+        "gpuSkinning": true,
+        "m_StackTraceTypes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "graphics": {
+        "m_CustomRenderPipeline_pathID": 2902,
+        "m_LightsUseLinearIntensity": true,
+        "m_LightsUseColorTemperature": true
+      },
+      "build": {
+        "version": "6000.3.10f1",
+        "graphics_apis": [
+          21,
+          11
+        ],
+        "hasShadows": true,
+        "hasSoftShadows": true,
+        "enableDynamicBatching": false
+      },
+      "renderers": {
+        "Mobile_Renderer": {
+          "path_id": 2901,
+          "raw_len": 284
+        },
+        "PC_Renderer": {
+          "path_id": 2903,
+          "raw_len": 300
+        }
+      },
+      "decal_features": [
+        {
+          "path_id": 2894,
+          "raw_len": 76,
+          "ints": [
+            1,
+            1,
+            1148846080,
+            0,
+            2,
+            0
+          ]
+        },
+        {
+          "path_id": 2915,
+          "raw_len": 76,
+          "ints": [
+            1,
+            1,
+            1120403456,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ssao_features": [
+        {
+          "path_id": 2920,
+          "raw_len": 112,
+          "active_byte": 1,
+          "ints": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1053609165,
+            1048576000
+          ]
+        }
+      ]
+    },
+    "mod_base": {
+      "quality": {
+        "current_idx": 0,
+        "tier_count": 1,
+        "active_name": "PC",
+        "pixelLightCount": 2,
+        "shadows": 2,
+        "shadowResolution": 1,
+        "shadowCascades": 2,
+        "shadowDistance": 40.0,
+        "skinWeights": 4,
+        "antiAliasing": 0,
+        "vSyncCount": 0,
+        "lodBias": 2.0,
+        "globalTextureMipmapLimit": 0,
+        "anisotropicTextures": 2,
+        "softParticles": false,
+        "realtimeReflectionProbes": false,
+        "customRenderPipeline_pathID": 1906
+      },
+      "player": {
+        "productName": "Dead Check Mod Menu",
+        "m_ActiveColorSpace": 0,
+        "m_MTRendering": true,
+        "mobileMTRenderingBaked": true,
+        "androidUseSwappy": true,
+        "use32BitDisplayBuffer": true,
+        "gpuSkinning": false,
+        "m_StackTraceTypes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "graphics": {
+        "m_CustomRenderPipeline_pathID": 1906,
+        "m_LightsUseLinearIntensity": false,
+        "m_LightsUseColorTemperature": true
+      },
+      "build": {
+        "version": "6000.3.10f1",
+        "graphics_apis": [
+          11
+        ],
+        "hasShadows": true,
+        "hasSoftShadows": true,
+        "enableDynamicBatching": false
+      },
+      "renderers": {
+        "PC_Renderer": {
+          "path_id": 1907,
+          "raw_len": 300
+        }
+      },
+      "decal_features": [
+        {
+          "path_id": 1901,
+          "raw_len": 76,
+          "ints": [
+            1,
+            0,
+            1148846080,
+            0,
+            2,
+            0
+          ]
+        }
+      ],
+      "ssao_features": [
+        {
+          "path_id": 1911,
+          "raw_len": 112,
+          "active_byte": 1,
+          "ints": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1053609165,
+            1048576000
+          ]
+        }
+      ]
+    },
+    "v1_6": {
+      "quality": {
+        "current_idx": 0,
+        "tier_count": 1,
+        "active_name": "PC",
+        "pixelLightCount": 2,
+        "shadows": 2,
+        "shadowResolution": 1,
+        "shadowCascades": 2,
+        "shadowDistance": 40.0,
+        "skinWeights": 4,
+        "antiAliasing": 0,
+        "vSyncCount": 0,
+        "lodBias": 2.0,
+        "globalTextureMipmapLimit": 0,
+        "anisotropicTextures": 2,
+        "softParticles": false,
+        "realtimeReflectionProbes": false,
+        "customRenderPipeline_pathID": 1906
+      },
+      "player": {
+        "productName": "Dead Check Mod Menu",
+        "m_ActiveColorSpace": 0,
+        "m_MTRendering": true,
+        "mobileMTRenderingBaked": true,
+        "androidUseSwappy": true,
+        "use32BitDisplayBuffer": true,
+        "gpuSkinning": false,
+        "m_StackTraceTypes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "graphics": {
+        "m_CustomRenderPipeline_pathID": 1906,
+        "m_LightsUseLinearIntensity": false,
+        "m_LightsUseColorTemperature": true
+      },
+      "build": {
+        "version": "6000.3.10f1",
+        "graphics_apis": [
+          11
+        ],
+        "hasShadows": true,
+        "hasSoftShadows": true,
+        "enableDynamicBatching": false
+      },
+      "renderers": {
+        "PC_Renderer": {
+          "path_id": 1907,
+          "raw_len": 300
+        }
+      },
+      "decal_features": [
+        {
+          "path_id": 1901,
+          "raw_len": 76,
+          "ints": [
+            1,
+            0,
+            1148846080,
+            0,
+            2,
+            0
+          ]
+        }
+      ],
+      "ssao_features": [
+        {
+          "path_id": 1911,
+          "raw_len": 112,
+          "active_byte": 1,
+          "ints": [
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1053609165,
+            1048576000
+          ]
+        }
+      ]
+    },
+    "v1_7": {
+      "quality": {
+        "current_idx": 0,
+        "tier_count": 1,
+        "active_name": "PC",
+        "pixelLightCount": 2,
+        "shadows": 2,
+        "shadowResolution": 1,
+        "shadowCascades": 2,
+        "shadowDistance": 40.0,
+        "skinWeights": 4,
+        "antiAliasing": 0,
+        "vSyncCount": 0,
+        "lodBias": 0.4,
+        "globalTextureMipmapLimit": 1,
+        "anisotropicTextures": 0,
+        "softParticles": false,
+        "realtimeReflectionProbes": false,
+        "customRenderPipeline_pathID": 1906
+      },
+      "player": {
+        "productName": "Dead Check Mod Menu",
+        "m_ActiveColorSpace": 0,
+        "m_MTRendering": true,
+        "mobileMTRenderingBaked": true,
+        "androidUseSwappy": false,
+        "use32BitDisplayBuffer": true,
+        "gpuSkinning": true,
+        "m_StackTraceTypes": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "graphics": {
+        "m_CustomRenderPipeline_pathID": 1906,
+        "m_LightsUseLinearIntensity": false,
+        "m_LightsUseColorTemperature": true
+      },
+      "build": {
+        "version": "6000.3.10f1",
+        "graphics_apis": [
+          11
+        ],
+        "hasShadows": true,
+        "hasSoftShadows": true,
+        "enableDynamicBatching": false
+      },
+      "renderers": {
+        "PC_Renderer": {
+          "path_id": 1907,
+          "raw_len": 300
+        }
+      },
+      "decal_features": [
+        {
+          "path_id": 1901,
+          "raw_len": 76,
+          "ints": [
+            1,
+            0,
+            1120403456,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ssao_features": [
+        {
+          "path_id": 1911,
+          "raw_len": 112,
+          "active_byte": 0,
+          "ints": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1053609165,
+            1048576000
+          ]
+        }
+      ]
+    },
+    "v1_8": {
+      "quality": {
+        "current_idx": 0,
+        "tier_count": 1,
+        "active_name": "PC",
+        "pixelLightCount": 2,
+        "shadows": 2,
+        "shadowResolution": 1,
+        "shadowCascades": 2,
+        "shadowDistance": 40.0,
+        "skinWeights": 2,
+        "antiAliasing": 0,
+        "vSyncCount": 0,
+        "lodBias": 0.4,
+        "globalTextureMipmapLimit": 1,
+        "anisotropicTextures": 0,
+        "softParticles": false,
+        "realtimeReflectionProbes": false,
+        "customRenderPipeline_pathID": 1906
+      },
+      "player": {
+        "productName": "Dead Check Mod Menu",
+        "m_ActiveColorSpace": 0,
+        "m_MTRendering": true,
+        "mobileMTRenderingBaked": true,
+        "androidUseSwappy": false,
+        "use32BitDisplayBuffer": true,
+        "gpuSkinning": true,
+        "m_StackTraceTypes": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          1
+        ]
+      },
+      "graphics": {
+        "m_CustomRenderPipeline_pathID": 1906,
+        "m_LightsUseLinearIntensity": false,
+        "m_LightsUseColorTemperature": true
+      },
+      "build": {
+        "version": "6000.3.10f1",
+        "graphics_apis": [
+          11
+        ],
+        "hasShadows": true,
+        "hasSoftShadows": true,
+        "enableDynamicBatching": false
+      },
+      "renderers": {
+        "PC_Renderer": {
+          "path_id": 1907,
+          "raw_len": 300
+        }
+      },
+      "decal_features": [
+        {
+          "path_id": 1901,
+          "raw_len": 76,
+          "ints": [
+            1,
+            0,
+            1120403456,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "ssao_features": [
+        {
+          "path_id": 1911,
+          "raw_len": 112,
+          "active_byte": 0,
+          "ints": [
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1053609165,
+            1048576000
+          ]
+        }
+      ]
+    }
+  },
+  "rp_asset_byte_diffs_from_payload_start": {
+    "mod_base_vs_v16_PC_RPAsset": [],
+    "v16_vs_v17_PC_RPAsset": [
+      {
+        "rel_off": 48,
+        "pc_abs_off": 92,
+        "a_i32": 1,
+        "b_i32": 0,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 52,
+        "pc_abs_off": 96,
+        "a_i32": 1,
+        "b_i32": 0,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 72,
+        "pc_abs_off": 116,
+        "a_i32": 1065353216,
+        "b_i32": 1061997773,
+        "a_f32": 1.0,
+        "b_f32": 0.8
+      },
+      {
+        "rel_off": 76,
+        "pc_abs_off": 120,
+        "a_i32": 0,
+        "b_i32": 1,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 140,
+        "pc_abs_off": 184,
+        "a_i32": 1024,
+        "b_i32": 512,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 148,
+        "pc_abs_off": 192,
+        "a_i32": 8,
+        "b_i32": 4,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 152,
+        "pc_abs_off": 196,
+        "a_i32": 1,
+        "b_i32": 0,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 184,
+        "pc_abs_off": 228,
+        "a_i32": 1114636288,
+        "b_i32": 1112014848,
+        "a_f32": 60.0,
+        "b_f32": 50.0
+      },
+      {
+        "rel_off": 220,
+        "pc_abs_off": 264,
+        "a_i32": 1036831949,
+        "b_i32": 1065353216,
+        "a_f32": 0.1,
+        "b_f32": 1.0
+      },
+      {
+        "rel_off": 224,
+        "pc_abs_off": 268,
+        "a_i32": 1056964608,
+        "b_i32": 1065353216,
+        "a_f32": 0.5,
+        "b_f32": 1.0
+      },
+      {
+        "rel_off": 248,
+        "pc_abs_off": 292,
+        "a_i32": 3,
+        "b_i32": 1,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      }
+    ],
+    "v17_vs_v18_PC_RPAsset": [
+      {
+        "rel_off": 216,
+        "pc_abs_off": 260,
+        "a_i32": 0,
+        "b_i32": 1045220557,
+        "a_f32": 0.0,
+        "b_f32": 0.2
+      },
+      {
+        "rel_off": 244,
+        "pc_abs_off": 288,
+        "a_i32": 2048,
+        "b_i32": 1024,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 296,
+        "pc_abs_off": 340,
+        "a_i32": 0,
+        "b_i32": 1,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      }
+    ],
+    "v18_PC_vs_official_Mobile_RPAsset": [
+      {
+        "rel_off": 32,
+        "pc_abs_off": 76,
+        "a_i32": 1907,
+        "b_i32": 2901,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 100,
+        "pc_abs_off": 144,
+        "a_i32": 0,
+        "b_i32": 1,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 112,
+        "pc_abs_off": 156,
+        "a_i32": 1,
+        "b_i32": 0,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 156,
+        "pc_abs_off": 200,
+        "a_i32": 1024,
+        "b_i32": 2048,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 204,
+        "pc_abs_off": 248,
+        "a_i32": 1039918955,
+        "b_i32": 1032402764,
+        "a_f32": 0.123,
+        "b_f32": 0.067
+      },
+      {
+        "rel_off": 208,
+        "pc_abs_off": 252,
+        "a_i32": 1050005419,
+        "b_i32": 1045220557,
+        "a_f32": 0.2926,
+        "b_f32": 0.2
+      },
+      {
+        "rel_off": 212,
+        "pc_abs_off": 256,
+        "a_i32": 1057568587,
+        "b_i32": 1055857312,
+        "a_f32": 0.536,
+        "b_f32": 0.467
+      },
+      {
+        "rel_off": 348,
+        "pc_abs_off": 392,
+        "a_i32": 1910,
+        "b_i32": 2904,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 384,
+        "pc_abs_off": 428,
+        "a_i32": 17,
+        "b_i32": 41,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      },
+      {
+        "rel_off": 396,
+        "pc_abs_off": 440,
+        "a_i32": 15,
+        "b_i32": 46,
+        "a_f32": 0.0,
+        "b_f32": 0.0
+      }
+    ]
+  }
+}

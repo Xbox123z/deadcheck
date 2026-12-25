@@ -1,0 +1,223 @@
+{
+  "round": 1,
+  "timestamp_utc": "2026-12-25T12:09:00Z",
+  "timestamp_cst": "2026-12-25 20:09 CST",
+  "status": "completed",
+  "targets": {
+    "official_clean": {
+      "file": "/home/hatch/workspace/downloads/deadcheck/DeadCheck-Official-4.2-Clean.apk",
+      "pkg": "com.Studio.Rampage",
+      "apk_bytes": 751804390,
+      "unpacked_bytes": 913160985,
+      "sha256": "e2926bbe6b24c18377837c059cb11c37dc6ac2e2d843e654e3ad204b5c353d78"
+    },
+    "mod_base": {
+      "file": "/home/hatch/workspace/downloads/deadcheck/DeadCheck-Android-Mod-Menu-1.04.2-Beta.apk",
+      "pkg": "com.deadcheck.redux.modmenu",
+      "apk_bytes": 311585229,
+      "unpacked_bytes": 825859570
+    },
+    "v1_6": {
+      "file": "/home/hatch/workspace/deadcheck-mod/dist/DeadCheck-1.04.2-ZH-Mod-v1.6.apk",
+      "pkg": "com.deadcheck.redux.modmenu.zh",
+      "apk_bytes": 336258228,
+      "unpacked_bytes": 829962956,
+      "sha256": "3910cde42a73328d557e3f307ddcd56940ff0705bb269098bf50ec870a71f1ec"
+    },
+    "v1_7": {
+      "file": "/home/hatch/workspace/deadcheck-mod/dist/DeadCheck-1.04.2-ZH-Mod-v1.7.apk",
+      "pkg": "com.deadcheck.redux.modmenu.zh",
+      "apk_bytes": 336286900,
+      "unpacked_bytes": 830079936,
+      "sha256": "514262bb24fcfd900854525e48b806e290fc7273a6fc4150b7585a26dce1c2a5"
+    }
+  },
+  "critical_anomalies_discovered_in_existing_evidence": [
+    {
+      "id": "A1_CROSS_APK_PROCESS_CONTAMINATION",
+      "severity": "HIGH",
+      "summary": "In ab_run_final_51765052408 (and earlier AB runs), official_clean (com.Studio.Rampage, PID 3673) was NEVER force-stopped or uninstalled before running v1_6 (PID 5748) and v1_7 (PID 7536).",
+      "evidence": {
+        "v1_6_logcat_pid3673_unity_lines": 102,
+        "v1_6_logcat_pid3673_error_lines": 96,
+        "v1_7_logcat_pid3673_unity_lines": 134,
+        "v1_7_logcat_pid3673_error_lines": 128,
+        "v1_7_own_pid7536_error_lines": 0,
+        "official_clean_pss_mb_held_in_ram": 963.0
+      },
+      "impact": "v1_6 and v1_7 ran with ~963 MB RAM occupied by zombie official_clean, and PID 3673 even briefly woke up and rendered frames during v1_7 launch (10:01:22-23). Also caused 12x Decal DBuffer errors from PID 3673 to pollute v1_7's logcat.",
+      "remediation": "Force-stop and uninstall ALL deadcheck packages + drop caches / verify zero lingering game PIDs before every single APK test."
+    },
+    {
+      "id": "A2_SURFACEFLINGER_LATENCY_BROKEN",
+      "severity": "HIGH",
+      "summary": "ab_run_final_51765052408 collected unique_frames=0 and gfxinfo={} across all 3 APKs, so official_clean and v1_6 have ZERO per-frame timing distribution (no median/P95/P99/P99.9/1%-low/jank).",
+      "evidence": "Android 15 dumpsys SurfaceFlinger --list wraps names in RequestedLayerState{... relativeParentId=... z=...} which failed regex matching; BLAST layer --latency returned empty on Android 15.",
+      "remediation": "Use Android 15 Perfetto (frame_timeline + gfx + sched) and/or dumpsys SurfaceFlinger --frametimeline + high-freq SurfaceFlinger frameNumber polling + v1.8 per-frame monotonic telemetry to capture exact per-frame intervals for ALL APKs."
+    },
+    {
+      "id": "A3_OFFICIAL_CLEAN_EMULATOR_DECAL_DBUFFER_SPAM",
+      "severity": "MEDIUM",
+      "summary": "Official Clean 4.2 ran on OpenGL ES 3 (not Vulkan) under SwiftShader emulator and emitted 705x 'E Unity: Decal DBuffer technique is not supported with OpenGL.' (7,520 error lines with full managed stack traces).",
+      "evidence": "Official Mobile_Renderer DecalRendererFeature (pid=2915) sets m_Technique=1 (DBuffer) assuming Vulkan on real devices, whereas Mod base DecalRendererFeature (pid=1901) sets m_Technique=0 (Automatic -> ScreenSpace on GLES3).",
+      "impact": "Partly depresses Official Clean FPS on SwiftShader emulator; must be explicitly documented when interpreting Official vs v1.7 emulator FPS ratio (1.09 vs 4.57 FPS)."
+    },
+    {
+      "id": "A4_UNREPORTED_SWIFTSHADER_GLSL_UNIFORM_WARNINGS",
+      "severity": "MEDIUM",
+      "summary": "Existing ab_summary.json reported shader_error_count=0 for all 3 APKs, missing thousands of SwiftShader GLES3 GLSL link warnings due to narrow regex.",
+      "evidence": {
+        "official_clean_own_pid_W_lines": 8447,
+        "official_clean_glsl_frag_exceed": 1658,
+        "official_clean_glsl_vert_exceed": 440,
+        "official_clean_navmesh_warn": 44,
+        "v1_6_own_pid_W_lines": 9028,
+        "v1_6_glsl_vert_exceed": 1465,
+        "v1_6_glsl_frag_exceed": 312,
+        "v1_6_set_constant_buffer": 240,
+        "v1_7_own_pid_W_lines": 8235,
+        "v1_7_glsl_vert_exceed": 1744,
+        "v1_7_glsl_frag_exceed": 312,
+        "v1_7_set_constant_buffer": 0
+      },
+      "impact": "Caused by SwiftShader's GL_MAX_VERTEX_UNIFORM_VECTORS=256 / GL_MAX_FRAGMENT_UNIFORM_VECTORS=261 caps; real mobile GPUs have much higher limits/UBOs, but must be reported transparently."
+    },
+    {
+      "id": "A5_RUNNER_CPU_HETEROGENEITY_AND_RUN_VARIANCE",
+      "severity": "MEDIUM",
+      "summary": "Emulator reported 'Cores = 2' despite workflow cores=4, and E2E v1.7 runs varied up to 1.9x across different GitHub Actions runners (Community Center 3.23 FPS in run 51760889258 vs 1.70 FPS in run 51765058366; Convenience Store 3.46 FPS in ab_run 51760883906 vs 4.57 FPS in ab_run 51765052408).",
+      "remediation": "Always compare all APKs on the EXACT same VM instance, record host CPU model + core count + bogomips, and run at least 2 full independent repeated rounds to compute mean, SD, and 95% CI."
+    },
+    {
+      "id": "A6_SINGLE_MAP_ONLY_FOR_THREE_WAY_COMPARISON",
+      "severity": "HIGH",
+      "summary": "Existing 3-way A/B only tested 1 map (Convenience Store, level1); the other 5 maps (NightClub, CommunityCenter, SuperMarket, Office, Gas Station) were only run for v1.7 E2E, never compared across Official vs v1.6 vs v1.7.",
+      "remediation": "Add multi-map 3/4-way benchmark covering all 6 playable maps (level1/2/3/5/6/7) with identical workloads."
+    },
+    {
+      "id": "A7_MODMENU_HEADER_CLIPPING_AND_V17_REMAINING_GAPS",
+      "severity": "MEDIUM",
+      "summary": "Visual screenshot audit of v1.7 Mod Menu (27/28/31/32/33/34-tour-modmenu-*.png) caught top-left sidebar title 'DeadCheck 汉化' clipping right edge to 'DeadCheck 汉亻'. Binary diff also revealed remaining Official Mobile vs v1.7 gaps.",
+      "v1_8_optimization_candidates": [
+        "QualitySettings.skinWeights: 4 -> 2 (matches Official Clean Mobile; halves skeletal bone blending cost for 18-48 SkinnedMeshRenderers/map)",
+        "PC_RPAsset +244 m_AdditionalLightsCookieResolution: 2048 -> 1024 (matches Official Clean Mobile; 4x smaller cookie atlas)",
+        "PC_RPAsset +296 m_UseFastSRGBLinearConversion: 0 -> 1 (matches Official Clean Mobile)",
+        "PC_RPAsset +216 m_CascadeBorder: 0.0 -> 0.2 (matches Official Clean Mobile)",
+        "PlayerSettings.m_StackTraceTypes: disable managed stack walks for Log & Warning ([1,1,1,1,1,1] -> [1,1,0,1,0,1] or keep Error/Assert/Exception only)",
+        "dcmod_main.cpp: thread_local lock-free L1 translation cache (eliminates per-call std::mutex lock in translate_il2cpp_str on main thread)",
+        "dcmod_main.cpp: eliminate redundant per-frame TMP_Text.set_text calls / quantify and minimize Mod.OnGUI & MobileUIUpdater.Refresh overhead",
+        "dcmod_main.cpp: add precision internal telemetry (per-frame dt histogram, P50/P95/P99/P99.9/1%-low, jank counts, exact us/frame of Mod.Update, Mod.OnGUI, MuiRefresh, translate_il2cpp_str, GC.CollectionCount & TotalMemory)",
+        "UI fix: prevent 'DeadCheck 汉化' clipping in Mod Menu sidebar header while keeping main menu title intact",
+        "APK compression: use deflate compresslevel=6 instead of 1 in build script (reclaims ~20-24 MB APK size with 0 runtime cost)"
+      ]
+    }
+  ],
+  "existing_verified_metrics_summary": {
+    "ab_run_final_51765052408_level1": {
+      "official_clean": {
+        "boot_to_menu_sec": 66.98,
+        "map_load_sec": 182.88,
+        "sf_frame_delta": 89,
+        "bench_wall_sec": 81.46,
+        "sf_fps": 1.09,
+        "avg_ms": 917.4,
+        "pss_kb": 986116,
+        "rss_kb": 1216672,
+        "native_heap_pss_kb": 56035,
+        "unknown_pss_kb": 583043,
+        "other_mmap_pss_kb": 227156,
+        "own_pid_unity_E": 7520,
+        "own_pid_unity_W": 8447,
+        "decal_dbuffer_err": 705,
+        "set_cb": 0,
+        "swappy": 0,
+        "crashes": 0
+      },
+      "v1_6": {
+        "boot_to_menu_sec": 157.95,
+        "map_load_sec": 111.32,
+        "sf_frame_delta": 36,
+        "bench_wall_sec": 94.27,
+        "sf_fps": 0.38,
+        "avg_ms": 2631.6,
+        "pss_kb": 882819,
+        "rss_kb": 1118076,
+        "native_heap_pss_kb": 75137,
+        "unknown_pss_kb": 440455,
+        "other_mmap_pss_kb": 241839,
+        "own_pid_unity_E": 0,
+        "own_pid_unity_W": 9028,
+        "set_cb": 240,
+        "swappy": 2,
+        "crashes": 0
+      },
+      "v1_7": {
+        "boot_to_menu_sec": 44.09,
+        "map_load_sec": 37.12,
+        "sf_frame_delta": 368,
+        "bench_wall_sec": 80.54,
+        "sf_fps": 4.57,
+        "dcmod_weighted_fps": 4.55,
+        "dcmod_weighted_avg_ms": 219.9,
+        "dcmod_median_p95_ms": 261.3,
+        "dcmod_max_p95_ms": 395.2,
+        "pss_kb": 888259,
+        "rss_kb": 1122544,
+        "native_heap_pss_kb": 69471,
+        "unknown_pss_kb": 457659,
+        "other_mmap_pss_kb": 241403,
+        "own_pid_unity_E": 0,
+        "own_pid_unity_W": 8235,
+        "set_cb": 0,
+        "swappy": 0,
+        "crashes": 0
+      }
+    },
+    "static_asset_audit_highlights": {
+      "official_clean": {
+        "apk_mb": 716.98,
+        "unpacked_mb": 870.86,
+        "abis": ["arm64-v8a", "armeabi-v7a"],
+        "textures_count": 937,
+        "textures_raw_mb": 1428.44,
+        "lightmaps_total": 290,
+        "shaders_count": 122,
+        "shader_platforms": ["GLES3(9)", "Vulkan(18)"],
+        "shaders_decompressed_mb": 356.37,
+        "audio_clips": 115,
+        "audio_stream_mb": 20.75,
+        "apv_mb": 137.47,
+        "color_space": "Linear(1)",
+        "skin_weights": 2
+      },
+      "mod_base_v16_v17": {
+        "apk_mb_v17": 320.71,
+        "unpacked_mb_v17": 791.63,
+        "abis": ["arm64-v8a"],
+        "textures_count": 301,
+        "textures_raw_mb": 130.54,
+        "lightmaps_total": 0,
+        "shaders_count": 65,
+        "shader_platforms": ["GLES3(9)"],
+        "shaders_decompressed_mb": 38.01,
+        "audio_clips": 81,
+        "audio_stream_mb": 8.68,
+        "apv_mb_unused": 137.47,
+        "color_space": "Gamma(0)",
+        "skin_weights_v17": 4
+      }
+    }
+  },
+  "parameter_matrix_gaps": [
+    "1. Frame Time Distribution (all builds): Missing median/P95/P99/P99.9/1%-low/jank counts/histogram for Official Clean and v1.6; missing P99/P99.9/1%-low/raw histogram for v1.7.",
+    "2. Startup & Scene Load: Missing warm start time, cold-to-first-frame breakdown, and per-map load times across all 6 maps for Official Clean & v1.6 (v1.7 only had E2E composite stage timings).",
+    "3. Memory Dynamics & GC: Only 1 end-of-bench PSS/RSS snapshot exists; missing PSS/RSS time-series (menu -> load peak -> gameplay steady state -> long-run), missing Unity GC.CollectionCount / GC pause time / managed heap allocation rate, and missing resource breakdown by map.",
+    "4. CPU Thread Breakdown & Mod/i18n Overhead Isolation: Zero measurement of Main Thread vs Render Thread (UnityGfxDeviceWorker) vs Worker Thread CPU usage; zero isolated microbenchmark of Mod.Update, Mod.OnGUI, MobileUIUpdater.Refresh, and translate_il2cpp_str per-frame overhead (us/frame).",
+    "5. GPU / Rendering Runtime Metrics & Depth Z-Fighting Quantification: Static mesh/triangle/material/shader audit exists, but missing runtime Draw Call / SetPass / Triangle / Batch count telemetry, missing quantitative GLES3 depth-buffer precision math + visual Z-fighting pixel-flicker temporal variance metric comparing Official vs v1.6 vs v1.7.",
+    "6. Quality/Graphics/Player/RPAsset/Texture/Audio/LOD Diff: 95% complete (found skinWeights=4 vs 2, CookieRes 2048 vs 1024, FastSRGB 0 vs 1, CascadeBorder 0 vs 0.2, StackTraceTypes, Decal DBuffer vs Auto); need full scene-by-scene texture/mesh/material/PostFX/Audio/LOD JSON diff including Static Batching Combined Mesh analysis.",
+    "7. Stability & Long-Run Degradation: Need clean zero-contamination repeated runs (>=2 rounds) + 10-minute sustained soak test measuring FPS/PSS drift over time across Official Clean, v1.6, v1.7 (and v1.8).",
+    "8. Package & Resource Diff: apk_package_diff.json complete; need detailed per-file diff table explaining 144 MB unused APV + 24 MB deflate level-1 overhead.",
+    "9. Localization Completeness: 1,161 dictionary entries audited; need full scan of remaining English strings in Assembly-CSharp & scenes (filtering internal identifiers vs player-visible UI), plus fix for Mod Menu 'DeadCheck 汉亻' header clipping and full screenshot audit across all panels.",
+    "10. Energy Proxy: Zero measurement yet of total CPU-time (utime+stime from /proc/<pid>/stat and per-thread /proc/<pid>/task/*/stat) per fixed workload and per frame across all builds."
+  ]
+}

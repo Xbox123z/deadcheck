@@ -1,0 +1,5975 @@
+{
+  "round": 3,
+  "runs": [
+    "51789885135",
+    "51790683063"
+  ],
+  "e2e_v18_runs": [
+    "51789968416",
+    "51790687622"
+  ],
+  "five_way_convenience_store": {
+    "ult-evidence-ab-5way-r1-forward": {
+      "order": [
+        "official_clean",
+        "mod_base",
+        "v1_6",
+        "v1_7",
+        "v1_8"
+      ],
+      "builds": {
+        "official_clean": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.30;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 9.83,
+          "boot_cold_sec": 63.07,
+          "warm_wall_sec": 0.381,
+          "warm_am_total_ms": null,
+          "warm_same_pid": true,
+          "map_load_sec": 183.2,
+          "entered": true,
+          "bench_wall_sec": 82.97,
+          "sf_frame_delta": 87,
+          "sf_fps": 1.049,
+          "sf_avg_ms": 953.29,
+          "watcher_stats": {
+            "count": 85,
+            "avg_fps": 1.027,
+            "avg_ms": 973.68,
+            "std_ms": 500.8,
+            "min_ms": 101.13,
+            "p50_ms": 995.49,
+            "p90_ms": 1661.12,
+            "p95_ms": 1940.92,
+            "p99_ms": 2006.0,
+            "p999_ms": 2006.0,
+            "max_ms": 2037.96,
+            "one_pct_low_fps": 0.491,
+            "one_pct_low_ms": 2037.96,
+            "jank_gt100_count": 85,
+            "jank_gt250_count": 74,
+            "jank_gt500_count": 71,
+            "jank_gt1000_count": 42,
+            "jank_gt500_total_ms": 80180.7,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              11,
+              3,
+              29,
+              42
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 82.97,
+            "proc_cpu_sec": 62.04,
+            "proc_utime_sec": 5.01,
+            "proc_stime_sec": 57.03,
+            "proc_cpu_pct_of_1core": 74.8,
+            "cpu_ms_per_frame": 713.1,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 54.11,
+              "Audio": 3.19,
+              "UnityMain": 2.71,
+              "Other": 1.23,
+              "UnityWorkers": 0.63,
+              "Binder": 0.05
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 65.2,
+              "Audio": 3.8,
+              "UnityMain": 3.3,
+              "Other": 1.5,
+              "UnityWorkers": 0.8,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "3978",
+                "cpu_sec": 54.11,
+                "cpu_pct": 65.2
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "3929",
+                "cpu_sec": 2.71,
+                "cpu_pct": 3.3
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "3981",
+                "cpu_sec": 2.28,
+                "cpu_pct": 2.7
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "4006",
+                "cpu_sec": 0.91,
+                "cpu_pct": 1.1
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "3944",
+                "cpu_sec": 0.63,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Thread-4",
+                "tid": "4201",
+                "cpu_sec": 0.62,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": ".Studio.Rampage",
+                "tid": "3905",
+                "cpu_sec": 0.58,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "binder:3905_6",
+                "tid": "4691",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "3946",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:3905_5",
+                "tid": "4476",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:3905_4",
+                "tid": "3932",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 849.78,
+          "mem_post_load_pss_mb": 978.92,
+          "mem_mid_pss_mb": 966.04,
+          "mem_end_pss_mb": 966.59,
+          "mem_end_rss_mb": 1193.7,
+          "mem_end_native_mb": 57.49,
+          "own_pid_warnings": {
+            "own_pids": [
+              "3905"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 8192,
+            "unity_W_lines": 5751,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 768,
+            "GLSL_Vertex_Uniform": 472,
+            "GLSL_Fragment_Uniform": 952,
+            "NavMesh_Warning": 44,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "mod_base": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.30;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.17,
+          "boot_cold_sec": 158.0,
+          "warm_wall_sec": 0.226,
+          "warm_am_total_ms": null,
+          "warm_same_pid": true,
+          "map_load_sec": 94.17,
+          "entered": true,
+          "bench_wall_sec": 84.16,
+          "sf_frame_delta": 27,
+          "sf_fps": 0.321,
+          "sf_avg_ms": 3115.26,
+          "watcher_stats": {
+            "count": 26,
+            "avg_fps": 0.318,
+            "avg_ms": 3144.42,
+            "std_ms": 299.13,
+            "min_ms": 1757.28,
+            "p50_ms": 3159.59,
+            "p90_ms": 3344.58,
+            "p95_ms": 3366.31,
+            "p99_ms": 3429.36,
+            "p999_ms": 3429.36,
+            "max_ms": 3429.96,
+            "one_pct_low_fps": 0.292,
+            "one_pct_low_ms": 3429.96,
+            "jank_gt100_count": 26,
+            "jank_gt250_count": 26,
+            "jank_gt500_count": 26,
+            "jank_gt1000_count": 26,
+            "jank_gt500_total_ms": 81755.0,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              26
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 84.16,
+            "proc_cpu_sec": 62.31,
+            "proc_utime_sec": 8.79,
+            "proc_stime_sec": 53.52,
+            "proc_cpu_pct_of_1core": 74.0,
+            "cpu_ms_per_frame": 2307.78,
+            "thread_groups_cpu_sec": {
+              "Other": 54.66,
+              "UnityMain": 3.18,
+              "Audio": 2.88,
+              "UnityWorkers": 1.91,
+              "Binder": 0.03
+            },
+            "thread_groups_cpu_pct": {
+              "Other": 64.9,
+              "UnityMain": 3.8,
+              "Audio": 3.4,
+              "UnityWorkers": 2.3,
+              "Binder": 0.0
+            },
+            "top_threads": [
+              {
+                "comm": "Thread-4",
+                "tid": "10909",
+                "cpu_sec": 53.47,
+                "cpu_pct": 63.5
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "10858",
+                "cpu_sec": 2.92,
+                "cpu_pct": 3.5
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "10919",
+                "cpu_sec": 2.38,
+                "cpu_pct": 2.8
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "10889",
+                "cpu_sec": 1.91,
+                "cpu_pct": 2.3
+              },
+              {
+                "comm": "Thread-5",
+                "tid": "10941",
+                "cpu_sec": 0.64,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "k.redux.modmenu",
+                "tid": "10842",
+                "cpu_sec": 0.5,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "10921",
+                "cpu_sec": 0.5,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "10915",
+                "cpu_sec": 0.26,
+                "cpu_pct": 0.3
+              },
+              {
+                "comm": "binder:10842_4",
+                "tid": "10860",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "10891",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "AChoreographer_",
+                "tid": "10912",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:10842_4",
+                "tid": "10884",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 724.97,
+          "mem_post_load_pss_mb": 1009.5,
+          "mem_mid_pss_mb": 1012.52,
+          "mem_end_pss_mb": 1012.46,
+          "mem_end_rss_mb": 1244.02,
+          "mem_end_native_mb": 91.07,
+          "own_pid_warnings": {
+            "own_pids": [
+              "10842"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 17111,
+            "SetConstantBuffer": 220,
+            "SwappyDisplayManager": 2,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 3525,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_6": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.30;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 3.76,
+          "boot_cold_sec": 153.02,
+          "warm_wall_sec": 0.211,
+          "warm_am_total_ms": null,
+          "warm_same_pid": true,
+          "map_load_sec": 98.74,
+          "entered": true,
+          "bench_wall_sec": 85.83,
+          "sf_frame_delta": 33,
+          "sf_fps": 0.384,
+          "sf_avg_ms": 2604.17,
+          "watcher_stats": {
+            "count": 31,
+            "avg_fps": 0.374,
+            "avg_ms": 2673.68,
+            "std_ms": 472.2,
+            "min_ms": 234.39,
+            "p50_ms": 2701.28,
+            "p90_ms": 2914.38,
+            "p95_ms": 3054.28,
+            "p99_ms": 3147.58,
+            "p999_ms": 3147.58,
+            "max_ms": 3219.29,
+            "one_pct_low_fps": 0.311,
+            "one_pct_low_ms": 3219.29,
+            "jank_gt100_count": 31,
+            "jank_gt250_count": 30,
+            "jank_gt500_count": 30,
+            "jank_gt1000_count": 30,
+            "jank_gt500_total_ms": 82649.8,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              0,
+              30
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 85.83,
+            "proc_cpu_sec": 61.78,
+            "proc_utime_sec": 10.43,
+            "proc_stime_sec": 51.35,
+            "proc_cpu_pct_of_1core": 72.0,
+            "cpu_ms_per_frame": 1872.12,
+            "thread_groups_cpu_sec": {
+              "Other": 50.0,
+              "UnityMain": 8.68,
+              "Audio": 2.55,
+              "UnityWorkers": 0.32,
+              "Binder": 0.04,
+              "GC_Runtime": 0.01
+            },
+            "thread_groups_cpu_pct": {
+              "Other": 58.3,
+              "UnityMain": 10.1,
+              "Audio": 3.0,
+              "UnityWorkers": 0.4,
+              "Binder": 0.0,
+              "GC_Runtime": 0.0
+            },
+            "top_threads": [
+              {
+                "comm": "Thread-4",
+                "tid": "19192",
+                "cpu_sec": 48.82,
+                "cpu_pct": 56.9
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "19135",
+                "cpu_sec": 8.57,
+                "cpu_pct": 10.0
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "19201",
+                "cpu_sec": 2.07,
+                "cpu_pct": 2.4
+              },
+              {
+                "comm": "Thread-5",
+                "tid": "19219",
+                "cpu_sec": 0.62,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "19120",
+                "cpu_sec": 0.49,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "19203",
+                "cpu_sec": 0.48,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "19171",
+                "cpu_sec": 0.32,
+                "cpu_pct": 0.4
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "19198",
+                "cpu_sec": 0.11,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:19120_1",
+                "tid": "19130",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "AChoreographer_",
+                "tid": "19195",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:19120_2",
+                "tid": "19131",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Loading.Preload",
+                "tid": "19204",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 746.52,
+          "mem_post_load_pss_mb": 877.39,
+          "mem_mid_pss_mb": 872.12,
+          "mem_end_pss_mb": 874.01,
+          "mem_end_rss_mb": 1103.48,
+          "mem_end_native_mb": 77.75,
+          "own_pid_warnings": {
+            "own_pids": [
+              "19120"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 10448,
+            "SetConstantBuffer": 278,
+            "SwappyDisplayManager": 2,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1744,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_7": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.30;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.94,
+          "boot_cold_sec": 46.33,
+          "warm_wall_sec": 0.216,
+          "warm_am_total_ms": 119,
+          "warm_same_pid": true,
+          "map_load_sec": 34.14,
+          "entered": true,
+          "bench_wall_sec": 79.6,
+          "sf_frame_delta": 317,
+          "sf_fps": 3.983,
+          "sf_avg_ms": 251.07,
+          "watcher_stats": {
+            "count": 306,
+            "avg_fps": 3.86,
+            "avg_ms": 259.04,
+            "std_ms": 78.21,
+            "min_ms": 77.76,
+            "p50_ms": 273.22,
+            "p90_ms": 342.77,
+            "p95_ms": 386.79,
+            "p99_ms": 431.4,
+            "p999_ms": 496.85,
+            "max_ms": 610.36,
+            "one_pct_low_fps": 1.959,
+            "one_pct_low_ms": 510.36,
+            "jank_gt100_count": 293,
+            "jank_gt250_count": 178,
+            "jank_gt500_count": 1,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 610.4,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              13,
+              115,
+              177,
+              1,
+              0
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 79.6,
+            "proc_cpu_sec": 72.82,
+            "proc_utime_sec": 14.23,
+            "proc_stime_sec": 58.59,
+            "proc_cpu_pct_of_1core": 91.5,
+            "cpu_ms_per_frame": 229.72,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 56.77,
+              "UnityMain": 9.6,
+              "UnityWorkers": 2.61,
+              "Audio": 2.54,
+              "Other": 1.21,
+              "Binder": 0.1
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 71.3,
+              "UnityMain": 12.1,
+              "UnityWorkers": 3.3,
+              "Audio": 3.2,
+              "Other": 1.5,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "26807",
+                "cpu_sec": 56.77,
+                "cpu_pct": 71.3
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "26777",
+                "cpu_sec": 9.6,
+                "cpu_pct": 12.1
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "26788",
+                "cpu_sec": 2.61,
+                "cpu_pct": 3.3
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "26810",
+                "cpu_sec": 1.99,
+                "cpu_pct": 2.5
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "26836",
+                "cpu_sec": 0.57,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "26812",
+                "cpu_sec": 0.55,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "26744",
+                "cpu_sec": 0.53,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "26790",
+                "cpu_sec": 0.1,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:26744_6",
+                "tid": "27840",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:26744_1",
+                "tid": "26772",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:26744_5",
+                "tid": "27131",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:26744_3",
+                "tid": "26774",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 750.7,
+          "mem_post_load_pss_mb": 873.26,
+          "mem_mid_pss_mb": 874.94,
+          "mem_end_pss_mb": 876.07,
+          "mem_end_rss_mb": 1104.71,
+          "mem_end_native_mb": 72.2,
+          "own_pid_warnings": {
+            "own_pids": [
+              "26744"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 10679,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 2355,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_8": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.30;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.43,
+          "boot_cold_sec": 46.23,
+          "warm_wall_sec": 0.17,
+          "warm_am_total_ms": 88,
+          "warm_same_pid": true,
+          "map_load_sec": 33.91,
+          "entered": true,
+          "bench_wall_sec": 80.84,
+          "sf_frame_delta": 338,
+          "sf_fps": 4.181,
+          "sf_avg_ms": 239.18,
+          "watcher_stats": {
+            "count": 328,
+            "avg_fps": 4.063,
+            "avg_ms": 246.13,
+            "std_ms": 74.5,
+            "min_ms": 88.97,
+            "p50_ms": 244.35,
+            "p90_ms": 333.19,
+            "p95_ms": 370.77,
+            "p99_ms": 399.78,
+            "p999_ms": 435.47,
+            "max_ms": 466.07,
+            "one_pct_low_fps": 2.297,
+            "one_pct_low_ms": 435.36,
+            "jank_gt100_count": 319,
+            "jank_gt250_count": 154,
+            "jank_gt500_count": 0,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 0,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              9,
+              165,
+              154,
+              0,
+              0
+            ]
+          },
+          "dcmod_perf_session": {
+            "scene": 1,
+            "total_frames": 414,
+            "avg_ms": 255.6,
+            "p50": 251.5,
+            "p90": 309.8,
+            "p95": 336.4,
+            "p99": 389.1,
+            "p999": 422.7,
+            "max": 640.5,
+            "low1_fps": 2.2,
+            "hist": [
+              0,
+              0,
+              0,
+              0,
+              196,
+              217,
+              1,
+              0
+            ]
+          },
+          "dcmod_overhead_samples": [
+            {
+              "scene": 1,
+              "frames": 18,
+              "mod_upd_orig_us": 3237.6,
+              "mod_upd_wrap_us": 19.9,
+              "mod_gui_orig_us": 1188.4,
+              "mod_gui_wrap_us": 3.0,
+              "gui_calls_f": 3.44,
+              "mui_orig_us": 41.2,
+              "mui_wrap_us": 1.8,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 16.78,
+              "tr_us": 8.5,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 18,
+              "mod_upd_orig_us": 1563.0,
+              "mod_upd_wrap_us": 29.0,
+              "mod_gui_orig_us": 1386.0,
+              "mod_gui_wrap_us": 7.6,
+              "gui_calls_f": 13.56,
+              "mui_orig_us": 16.3,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 57.22,
+              "tr_us": 16.8,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 1564.2,
+              "mod_upd_wrap_us": 29.9,
+              "mod_gui_orig_us": 994.1,
+              "mod_gui_wrap_us": 4.3,
+              "gui_calls_f": 7.79,
+              "mui_orig_us": 24.0,
+              "mui_wrap_us": 1.4,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 34.16,
+              "tr_us": 31.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 21,
+              "mod_upd_orig_us": 2333.2,
+              "mod_upd_wrap_us": 13.4,
+              "mod_gui_orig_us": 1237.5,
+              "mod_gui_wrap_us": 15.0,
+              "gui_calls_f": 14.95,
+              "mui_orig_us": 24.7,
+              "mui_wrap_us": 1.9,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 62.81,
+              "tr_us": 21.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 24,
+              "mod_upd_orig_us": 2325.6,
+              "mod_upd_wrap_us": 20.7,
+              "mod_gui_orig_us": 756.1,
+              "mod_gui_wrap_us": 2.2,
+              "gui_calls_f": 3.33,
+              "mui_orig_us": 21.6,
+              "mui_wrap_us": 1.8,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 16.33,
+              "tr_us": 7.8,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 22,
+              "mod_upd_orig_us": 3385.0,
+              "mod_upd_wrap_us": 42.2,
+              "mod_gui_orig_us": 1516.6,
+              "mod_gui_wrap_us": 3.1,
+              "gui_calls_f": 7.18,
+              "mui_orig_us": 25.0,
+              "mui_wrap_us": 2.1,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 31.73,
+              "tr_us": 11.5,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 20,
+              "mod_upd_orig_us": 2136.5,
+              "mod_upd_wrap_us": 18.7,
+              "mod_gui_orig_us": 2174.2,
+              "mod_gui_wrap_us": 3.7,
+              "gui_calls_f": 11.3,
+              "mui_orig_us": 27.6,
+              "mui_wrap_us": 1.8,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 48.2,
+              "tr_us": 20.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 17,
+              "mod_upd_orig_us": 1665.3,
+              "mod_upd_wrap_us": 22.0,
+              "mod_gui_orig_us": 682.2,
+              "mod_gui_wrap_us": 3.0,
+              "gui_calls_f": 4.94,
+              "mui_orig_us": 14.0,
+              "mui_wrap_us": 1.4,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 22.76,
+              "tr_us": 9.0,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 2407.1,
+              "mod_upd_wrap_us": 113.3,
+              "mod_gui_orig_us": 901.4,
+              "mod_gui_wrap_us": 3.8,
+              "gui_calls_f": 9.68,
+              "mui_orig_us": 13.7,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 41.74,
+              "tr_us": 13.0,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 21,
+              "mod_upd_orig_us": 4427.7,
+              "mod_upd_wrap_us": 58.7,
+              "mod_gui_orig_us": 715.6,
+              "mod_gui_wrap_us": 9.0,
+              "gui_calls_f": 12.86,
+              "mui_orig_us": 18.1,
+              "mui_wrap_us": 1.7,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 54.43,
+              "tr_us": 15.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 23,
+              "mod_upd_orig_us": 1971.7,
+              "mod_upd_wrap_us": 15.9,
+              "mod_gui_orig_us": 1697.2,
+              "mod_gui_wrap_us": 2.1,
+              "gui_calls_f": 2.43,
+              "mui_orig_us": 13.4,
+              "mui_wrap_us": 1.9,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 12.74,
+              "tr_us": 7.2,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 22,
+              "mod_upd_orig_us": 1531.4,
+              "mod_upd_wrap_us": 185.3,
+              "mod_gui_orig_us": 1466.6,
+              "mod_gui_wrap_us": 6.0,
+              "gui_calls_f": 18.36,
+              "mui_orig_us": 16.8,
+              "mui_wrap_us": 1.7,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 76.45,
+              "tr_us": 21.0,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 25,
+              "mod_upd_orig_us": 2888.1,
+              "mod_upd_wrap_us": 16.0,
+              "mod_gui_orig_us": 1065.5,
+              "mod_gui_wrap_us": 2.4,
+              "gui_calls_f": 2.64,
+              "mui_orig_us": 14.4,
+              "mui_wrap_us": 1.8,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 13.56,
+              "tr_us": 7.5,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 22,
+              "mod_upd_orig_us": 1793.4,
+              "mod_upd_wrap_us": 18.1,
+              "mod_gui_orig_us": 1118.0,
+              "mod_gui_wrap_us": 4.4,
+              "gui_calls_f": 14.91,
+              "mui_orig_us": 12.2,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 62.64,
+              "tr_us": 16.5,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 1917.0,
+              "mod_upd_wrap_us": 78.5,
+              "mod_gui_orig_us": 1357.0,
+              "mod_gui_wrap_us": 3.5,
+              "gui_calls_f": 6.95,
+              "mui_orig_us": 12.4,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 30.79,
+              "tr_us": 11.9,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 21,
+              "mod_upd_orig_us": 1552.8,
+              "mod_upd_wrap_us": 131.3,
+              "mod_gui_orig_us": 802.3,
+              "mod_gui_wrap_us": 3.4,
+              "gui_calls_f": 9.24,
+              "mui_orig_us": 12.2,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 39.95,
+              "tr_us": 11.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 20,
+              "mod_upd_orig_us": 2107.1,
+              "mod_upd_wrap_us": 43.3,
+              "mod_gui_orig_us": 481.6,
+              "mod_gui_wrap_us": 1.7,
+              "gui_calls_f": 2.0,
+              "mui_orig_us": 15.3,
+              "mui_wrap_us": 1.9,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 11.0,
+              "tr_us": 8.2,
+              "tr_l1_pct": 100.0
+            }
+          ],
+          "dcmod_memgc_samples": [
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.29,
+              "mono_delta_kbs": 53.8,
+              "unity_alloc_mb": 286.54,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.84,
+              "mono_delta_kbs": 110.2,
+              "unity_alloc_mb": 287.18,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.25,
+              "mono_delta_kbs": 83.3,
+              "unity_alloc_mb": 287.2,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 1,
+              "mono_mb": 15.02,
+              "mono_delta_kbs": -453.7,
+              "unity_alloc_mb": 287.23,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.21,
+              "mono_delta_kbs": 36.8,
+              "unity_alloc_mb": 287.2,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.61,
+              "mono_delta_kbs": 80.1,
+              "unity_alloc_mb": 287.23,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.11,
+              "mono_delta_kbs": 98.9,
+              "unity_alloc_mb": 287.19,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.41,
+              "mono_delta_kbs": 61.0,
+              "unity_alloc_mb": 287.26,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.86,
+              "mono_delta_kbs": 90.9,
+              "unity_alloc_mb": 287.19,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 17.47,
+              "mono_delta_kbs": 120.9,
+              "unity_alloc_mb": 287.24,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 30,
+              "gc_delta": 1,
+              "mono_mb": 14.91,
+              "mono_delta_kbs": -518.0,
+              "unity_alloc_mb": 287.21,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 30,
+              "gc_delta": 0,
+              "mono_mb": 15.43,
+              "mono_delta_kbs": 103.3,
+              "unity_alloc_mb": 287.24,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 30,
+              "gc_delta": 0,
+              "mono_mb": 15.73,
+              "mono_delta_kbs": 60.7,
+              "unity_alloc_mb": 287.21,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 30,
+              "gc_delta": 0,
+              "mono_mb": 16.38,
+              "mono_delta_kbs": 132.4,
+              "unity_alloc_mb": 287.24,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 30,
+              "gc_delta": 0,
+              "mono_mb": 16.76,
+              "mono_delta_kbs": 77.7,
+              "unity_alloc_mb": 287.21,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 30,
+              "gc_delta": 0,
+              "mono_mb": 17.25,
+              "mono_delta_kbs": 95.1,
+              "unity_alloc_mb": 287.25,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 30,
+              "gc_delta": 0,
+              "mono_mb": 17.49,
+              "mono_delta_kbs": 47.7,
+              "unity_alloc_mb": 287.2,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            }
+          ],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 80.84,
+            "proc_cpu_sec": 70.68,
+            "proc_utime_sec": 13.72,
+            "proc_stime_sec": 56.96,
+            "proc_cpu_pct_of_1core": 87.4,
+            "cpu_ms_per_frame": 209.11,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 54.06,
+              "UnityMain": 10.1,
+              "Audio": 2.76,
+              "UnityWorkers": 2.61,
+              "Other": 1.4,
+              "Binder": 0.11
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 66.9,
+              "UnityMain": 12.5,
+              "Audio": 3.4,
+              "UnityWorkers": 3.2,
+              "Other": 1.7,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "3767",
+                "cpu_sec": 54.06,
+                "cpu_pct": 66.9
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "3716",
+                "cpu_sec": 10.1,
+                "cpu_pct": 12.5
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "3743",
+                "cpu_sec": 2.61,
+                "cpu_pct": 3.2
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "3773",
+                "cpu_sec": 2.09,
+                "cpu_pct": 2.6
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "3801",
+                "cpu_sec": 0.69,
+                "cpu_pct": 0.9
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "3775",
+                "cpu_sec": 0.67,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "3643",
+                "cpu_sec": 0.59,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "3745",
+                "cpu_sec": 0.12,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:3643_6",
+                "tid": "4042",
+                "cpu_sec": 0.05,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:3643_1",
+                "tid": "3653",
+                "cpu_sec": 0.05,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:3643_5",
+                "tid": "3736",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 744.82,
+          "mem_post_load_pss_mb": 871.39,
+          "mem_mid_pss_mb": 873.73,
+          "mem_end_pss_mb": 874.59,
+          "mem_end_rss_mb": 1101.12,
+          "mem_end_native_mb": 72.68,
+          "own_pid_warnings": {
+            "own_pids": [
+              "3643"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 7613,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1591,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        }
+      }
+    },
+    "ult-evidence-ab-5way-r2-reversed": {
+      "order": [
+        "v1_8",
+        "v1_7",
+        "v1_6",
+        "mod_base",
+        "official_clean"
+      ],
+      "builds": {
+        "v1_8": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.26;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 8.18,
+          "boot_cold_sec": 65.86,
+          "warm_wall_sec": 0.217,
+          "warm_am_total_ms": 106,
+          "warm_same_pid": true,
+          "map_load_sec": 33.75,
+          "entered": true,
+          "bench_wall_sec": 78.91,
+          "sf_frame_delta": 316,
+          "sf_fps": 4.005,
+          "sf_avg_ms": 249.69,
+          "watcher_stats": {
+            "count": 304,
+            "avg_fps": 3.887,
+            "avg_ms": 257.29,
+            "std_ms": 84.28,
+            "min_ms": 79.07,
+            "p50_ms": 254.8,
+            "p90_ms": 334.49,
+            "p95_ms": 402.32,
+            "p99_ms": 488.86,
+            "p999_ms": 524.42,
+            "max_ms": 542.37,
+            "one_pct_low_fps": 1.931,
+            "one_pct_low_ms": 517.73,
+            "jank_gt100_count": 294,
+            "jank_gt250_count": 153,
+            "jank_gt500_count": 3,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 1571.6,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              10,
+              141,
+              150,
+              3,
+              0
+            ]
+          },
+          "dcmod_perf_session": {
+            "scene": 1,
+            "total_frames": 394,
+            "avg_ms": 268.8,
+            "p50": 265.9,
+            "p90": 330.6,
+            "p95": 353.1,
+            "p99": 385.9,
+            "p999": 547.2,
+            "max": 851.6,
+            "low1_fps": 1.8,
+            "hist": [
+              0,
+              0,
+              0,
+              0,
+              154,
+              238,
+              2,
+              0
+            ]
+          },
+          "dcmod_overhead_samples": [
+            {
+              "scene": 1,
+              "frames": 18,
+              "mod_upd_orig_us": 2530.7,
+              "mod_upd_wrap_us": 182.3,
+              "mod_gui_orig_us": 3017.5,
+              "mod_gui_wrap_us": 8.5,
+              "gui_calls_f": 14.56,
+              "mui_orig_us": 16.7,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 61.22,
+              "tr_us": 20.3,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 23,
+              "mod_upd_orig_us": 2266.1,
+              "mod_upd_wrap_us": 33.6,
+              "mod_gui_orig_us": 720.5,
+              "mod_gui_wrap_us": 3.6,
+              "gui_calls_f": 2.7,
+              "mui_orig_us": 20.1,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 13.78,
+              "tr_us": 9.2,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 3069.3,
+              "mod_upd_wrap_us": 17.6,
+              "mod_gui_orig_us": 1533.9,
+              "mod_gui_wrap_us": 19.0,
+              "gui_calls_f": 17.47,
+              "mui_orig_us": 67.5,
+              "mui_wrap_us": 1.7,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 72.89,
+              "tr_us": 26.2,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 18,
+              "mod_upd_orig_us": 1975.5,
+              "mod_upd_wrap_us": 21.9,
+              "mod_gui_orig_us": 634.4,
+              "mod_gui_wrap_us": 3.5,
+              "gui_calls_f": 6.56,
+              "mui_orig_us": 22.9,
+              "mui_wrap_us": 1.4,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 29.22,
+              "tr_us": 14.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 20,
+              "mod_upd_orig_us": 1717.1,
+              "mod_upd_wrap_us": 157.8,
+              "mod_gui_orig_us": 884.1,
+              "mod_gui_wrap_us": 8.4,
+              "gui_calls_f": 9.0,
+              "mui_orig_us": 17.3,
+              "mui_wrap_us": 1.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 39.0,
+              "tr_us": 13.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 6088.4,
+              "mod_upd_wrap_us": 21.8,
+              "mod_gui_orig_us": 1319.6,
+              "mod_gui_wrap_us": 4.2,
+              "gui_calls_f": 8.21,
+              "mui_orig_us": 23.9,
+              "mui_wrap_us": 1.7,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 35.84,
+              "tr_us": 14.2,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 22,
+              "mod_upd_orig_us": 2482.1,
+              "mod_upd_wrap_us": 312.5,
+              "mod_gui_orig_us": 1596.9,
+              "mod_gui_wrap_us": 5.4,
+              "gui_calls_f": 7.36,
+              "mui_orig_us": 44.0,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 32.45,
+              "tr_us": 22.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 22,
+              "mod_upd_orig_us": 1607.4,
+              "mod_upd_wrap_us": 86.4,
+              "mod_gui_orig_us": 967.8,
+              "mod_gui_wrap_us": 3.2,
+              "gui_calls_f": 8.55,
+              "mui_orig_us": 14.8,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 37.18,
+              "tr_us": 12.3,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 2360.5,
+              "mod_upd_wrap_us": 20.8,
+              "mod_gui_orig_us": 891.3,
+              "mod_gui_wrap_us": 4.4,
+              "gui_calls_f": 14.0,
+              "mui_orig_us": 21.5,
+              "mui_wrap_us": 4.4,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 59.0,
+              "tr_us": 23.0,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 22,
+              "mod_upd_orig_us": 1253.4,
+              "mod_upd_wrap_us": 15.5,
+              "mod_gui_orig_us": 800.5,
+              "mod_gui_wrap_us": 2.4,
+              "gui_calls_f": 2.73,
+              "mui_orig_us": 13.7,
+              "mui_wrap_us": 2.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 13.91,
+              "tr_us": 8.0,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 2697.2,
+              "mod_upd_wrap_us": 85.2,
+              "mod_gui_orig_us": 2131.6,
+              "mod_gui_wrap_us": 7.2,
+              "gui_calls_f": 17.68,
+              "mui_orig_us": 13.2,
+              "mui_wrap_us": 1.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 73.74,
+              "tr_us": 22.8,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 18,
+              "mod_upd_orig_us": 1996.0,
+              "mod_upd_wrap_us": 41.2,
+              "mod_gui_orig_us": 1836.7,
+              "mod_gui_wrap_us": 3.4,
+              "gui_calls_f": 6.0,
+              "mui_orig_us": 11.2,
+              "mui_wrap_us": 1.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 27.0,
+              "tr_us": 11.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 18,
+              "mod_upd_orig_us": 1413.1,
+              "mod_upd_wrap_us": 22.6,
+              "mod_gui_orig_us": 965.0,
+              "mod_gui_wrap_us": 4.8,
+              "gui_calls_f": 15.33,
+              "mui_orig_us": 11.8,
+              "mui_wrap_us": 1.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 64.33,
+              "tr_us": 24.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 20,
+              "mod_upd_orig_us": 1769.9,
+              "mod_upd_wrap_us": 56.7,
+              "mod_gui_orig_us": 1589.9,
+              "mod_gui_wrap_us": 4.7,
+              "gui_calls_f": 7.5,
+              "mui_orig_us": 12.0,
+              "mui_wrap_us": 1.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 33.0,
+              "tr_us": 11.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 21,
+              "mod_upd_orig_us": 1600.6,
+              "mod_upd_wrap_us": 24.9,
+              "mod_gui_orig_us": 808.2,
+              "mod_gui_wrap_us": 3.5,
+              "gui_calls_f": 9.43,
+              "mui_orig_us": 12.0,
+              "mui_wrap_us": 1.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 40.71,
+              "tr_us": 15.2,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 1,
+              "frames": 19,
+              "mod_upd_orig_us": 2918.2,
+              "mod_upd_wrap_us": 40.5,
+              "mod_gui_orig_us": 1002.7,
+              "mod_gui_wrap_us": 1.8,
+              "gui_calls_f": 2.0,
+              "mui_orig_us": 12.7,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 11.0,
+              "tr_us": 6.9,
+              "tr_l1_pct": 100.0
+            }
+          ],
+          "dcmod_memgc_samples": [
+            {
+              "scene": 1,
+              "gc0": 27,
+              "gc_delta": 0,
+              "mono_mb": 16.8,
+              "mono_delta_kbs": 121.4,
+              "unity_alloc_mb": 286.62,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 27,
+              "gc_delta": 0,
+              "mono_mb": 17.07,
+              "mono_delta_kbs": 51.5,
+              "unity_alloc_mb": 286.73,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 1,
+              "mono_mb": 14.93,
+              "mono_delta_kbs": -427.6,
+              "unity_alloc_mb": 287.13,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 15.09,
+              "mono_delta_kbs": 32.4,
+              "unity_alloc_mb": 287.12,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 15.48,
+              "mono_delta_kbs": 77.1,
+              "unity_alloc_mb": 287.16,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 15.88,
+              "mono_delta_kbs": 80.7,
+              "unity_alloc_mb": 287.12,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.32,
+              "mono_delta_kbs": 90.3,
+              "unity_alloc_mb": 287.18,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.79,
+              "mono_delta_kbs": 95.1,
+              "unity_alloc_mb": 287.12,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.38,
+              "mono_delta_kbs": 115.6,
+              "unity_alloc_mb": 287.16,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 1,
+              "mono_mb": 14.87,
+              "mono_delta_kbs": -499.8,
+              "unity_alloc_mb": 287.14,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.23,
+              "mono_delta_kbs": 70.6,
+              "unity_alloc_mb": 287.17,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.56,
+              "mono_delta_kbs": 63.8,
+              "unity_alloc_mb": 287.14,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.12,
+              "mono_delta_kbs": 111.8,
+              "unity_alloc_mb": 287.18,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.54,
+              "mono_delta_kbs": 84.1,
+              "unity_alloc_mb": 287.14,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 17.01,
+              "mono_delta_kbs": 96.8,
+              "unity_alloc_mb": 287.18,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 1,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 17.26,
+              "mono_delta_kbs": 48.7,
+              "unity_alloc_mb": 287.14,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            }
+          ],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 78.91,
+            "proc_cpu_sec": 69.9,
+            "proc_utime_sec": 13.51,
+            "proc_stime_sec": 56.39,
+            "proc_cpu_pct_of_1core": 88.6,
+            "cpu_ms_per_frame": 221.2,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 53.32,
+              "UnityMain": 9.91,
+              "Audio": 2.73,
+              "UnityWorkers": 2.4,
+              "Other": 1.38,
+              "Binder": 0.09
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 67.6,
+              "UnityMain": 12.6,
+              "Audio": 3.5,
+              "UnityWorkers": 3.0,
+              "Other": 1.7,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "3717",
+                "cpu_sec": 53.32,
+                "cpu_pct": 67.6
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "3616",
+                "cpu_sec": 9.91,
+                "cpu_pct": 12.6
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "3692",
+                "cpu_sec": 2.4,
+                "cpu_pct": 3.0
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "3721",
+                "cpu_sec": 2.14,
+                "cpu_pct": 2.7
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "3570",
+                "cpu_sec": 0.67,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "4023",
+                "cpu_sec": 0.6,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "3727",
+                "cpu_sec": 0.59,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "3694",
+                "cpu_sec": 0.11,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:3570_1",
+                "tid": "3580",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:3570_5",
+                "tid": "4412",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:3570_2",
+                "tid": "3581",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:3570_4",
+                "tid": "3620",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 743.71,
+          "mem_post_load_pss_mb": 867.83,
+          "mem_mid_pss_mb": 870.39,
+          "mem_end_pss_mb": 871.52,
+          "mem_end_rss_mb": 1101.75,
+          "mem_end_native_mb": 72.24,
+          "own_pid_warnings": {
+            "own_pids": [
+              "3570"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 7897,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1662,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_7": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.26;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.43,
+          "boot_cold_sec": 46.8,
+          "warm_wall_sec": 0.222,
+          "warm_am_total_ms": 105,
+          "warm_same_pid": true,
+          "map_load_sec": 33.19,
+          "entered": true,
+          "bench_wall_sec": 78.23,
+          "sf_frame_delta": 324,
+          "sf_fps": 4.142,
+          "sf_avg_ms": 241.43,
+          "watcher_stats": {
+            "count": 313,
+            "avg_fps": 4.028,
+            "avg_ms": 248.27,
+            "std_ms": 77.41,
+            "min_ms": 83.36,
+            "p50_ms": 245.01,
+            "p90_ms": 326.32,
+            "p95_ms": 356.58,
+            "p99_ms": 445.37,
+            "p999_ms": 501.52,
+            "max_ms": 531.15,
+            "one_pct_low_fps": 2.026,
+            "one_pct_low_ms": 493.69,
+            "jank_gt100_count": 300,
+            "jank_gt250_count": 150,
+            "jank_gt500_count": 2,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 1032.7,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              13,
+              150,
+              148,
+              2,
+              0
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 78.23,
+            "proc_cpu_sec": 70.37,
+            "proc_utime_sec": 14.17,
+            "proc_stime_sec": 56.2,
+            "proc_cpu_pct_of_1core": 90.0,
+            "cpu_ms_per_frame": 217.19,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 53.28,
+              "UnityMain": 10.05,
+              "UnityWorkers": 2.74,
+              "Audio": 2.62,
+              "Other": 1.44,
+              "Binder": 0.09
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 68.1,
+              "UnityMain": 12.8,
+              "UnityWorkers": 3.5,
+              "Audio": 3.3,
+              "Other": 1.8,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "11980",
+                "cpu_sec": 53.28,
+                "cpu_pct": 68.1
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "11927",
+                "cpu_sec": 10.05,
+                "cpu_pct": 12.8
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "11961",
+                "cpu_sec": 2.74,
+                "cpu_pct": 3.5
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "11983",
+                "cpu_sec": 1.95,
+                "cpu_pct": 2.5
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "11911",
+                "cpu_sec": 0.67,
+                "cpu_pct": 0.9
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "11985",
+                "cpu_sec": 0.67,
+                "cpu_pct": 0.9
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "12005",
+                "cpu_sec": 0.65,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "11963",
+                "cpu_sec": 0.12,
+                "cpu_pct": 0.2
+              },
+              {
+                "comm": "binder:11911_5",
+                "tid": "11957",
+                "cpu_sec": 0.05,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:11911_4",
+                "tid": "11941",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 744.23,
+          "mem_post_load_pss_mb": 870.44,
+          "mem_mid_pss_mb": 872.76,
+          "mem_end_pss_mb": 873.81,
+          "mem_end_rss_mb": 1105.1,
+          "mem_end_native_mb": 72.27,
+          "own_pid_warnings": {
+            "own_pids": [
+              "11911"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 8291,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1758,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_6": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.26;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.3,
+          "boot_cold_sec": 159.67,
+          "warm_wall_sec": 0.22,
+          "warm_am_total_ms": null,
+          "warm_same_pid": true,
+          "map_load_sec": 106.7,
+          "entered": true,
+          "bench_wall_sec": 84.91,
+          "sf_frame_delta": 32,
+          "sf_fps": 0.377,
+          "sf_avg_ms": 2652.52,
+          "watcher_stats": {
+            "count": 30,
+            "avg_fps": 0.364,
+            "avg_ms": 2749.02,
+            "std_ms": 144.18,
+            "min_ms": 2489.66,
+            "p50_ms": 2755.91,
+            "p90_ms": 2931.83,
+            "p95_ms": 2932.66,
+            "p99_ms": 2940.2,
+            "p999_ms": 2940.2,
+            "max_ms": 3044.23,
+            "one_pct_low_fps": 0.328,
+            "one_pct_low_ms": 3044.23,
+            "jank_gt100_count": 30,
+            "jank_gt250_count": 30,
+            "jank_gt500_count": 30,
+            "jank_gt1000_count": 30,
+            "jank_gt500_total_ms": 82470.7,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              30
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 84.91,
+            "proc_cpu_sec": 62.89,
+            "proc_utime_sec": 10.44,
+            "proc_stime_sec": 52.45,
+            "proc_cpu_pct_of_1core": 74.1,
+            "cpu_ms_per_frame": 1965.31,
+            "thread_groups_cpu_sec": {
+              "Other": 51.0,
+              "UnityMain": 8.77,
+              "Audio": 2.41,
+              "UnityWorkers": 0.34,
+              "Binder": 0.04,
+              "GC_Runtime": 0.01
+            },
+            "thread_groups_cpu_pct": {
+              "Other": 60.1,
+              "UnityMain": 10.3,
+              "Audio": 2.8,
+              "UnityWorkers": 0.4,
+              "Binder": 0.0,
+              "GC_Runtime": 0.0
+            },
+            "top_threads": [
+              {
+                "comm": "Thread-4",
+                "tid": "19421",
+                "cpu_sec": 49.85,
+                "cpu_pct": 58.7
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "19380",
+                "cpu_sec": 8.62,
+                "cpu_pct": 10.2
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "19430",
+                "cpu_sec": 1.91,
+                "cpu_pct": 2.2
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "19364",
+                "cpu_sec": 0.54,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "Thread-5",
+                "tid": "19467",
+                "cpu_sec": 0.54,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "19432",
+                "cpu_sec": 0.5,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "19402",
+                "cpu_sec": 0.34,
+                "cpu_pct": 0.4
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "19427",
+                "cpu_sec": 0.15,
+                "cpu_pct": 0.2
+              },
+              {
+                "comm": "binder:19364_2",
+                "tid": "19375",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "AChoreographer_",
+                "tid": "19424",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Filter1",
+                "tid": "19423",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:19364_4",
+                "tid": "19382",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 754.25,
+          "mem_post_load_pss_mb": 862.84,
+          "mem_mid_pss_mb": 868.34,
+          "mem_end_pss_mb": 870.08,
+          "mem_end_rss_mb": 1099.03,
+          "mem_end_native_mb": 77.24,
+          "own_pid_warnings": {
+            "own_pids": [
+              "19364"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 9120,
+            "SetConstantBuffer": 244,
+            "SwappyDisplayManager": 2,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1480,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "mod_base": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.26;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.27,
+          "boot_cold_sec": 154.73,
+          "warm_wall_sec": 0.705,
+          "warm_am_total_ms": null,
+          "warm_same_pid": true,
+          "map_load_sec": 80.1,
+          "entered": true,
+          "bench_wall_sec": 95.42,
+          "sf_frame_delta": 37,
+          "sf_fps": 0.388,
+          "sf_avg_ms": 2577.32,
+          "watcher_stats": {
+            "count": 35,
+            "avg_fps": 0.377,
+            "avg_ms": 2655.18,
+            "std_ms": 1610.41,
+            "min_ms": 98.5,
+            "p50_ms": 2704.07,
+            "p90_ms": 5291.13,
+            "p95_ms": 5351.88,
+            "p99_ms": 5567.83,
+            "p999_ms": 5567.83,
+            "max_ms": 5660.21,
+            "one_pct_low_fps": 0.177,
+            "one_pct_low_ms": 5660.21,
+            "jank_gt100_count": 34,
+            "jank_gt250_count": 28,
+            "jank_gt500_count": 28,
+            "jank_gt1000_count": 28,
+            "jank_gt500_total_ms": 92114.4,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              1,
+              6,
+              0,
+              0,
+              28
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 95.42,
+            "proc_cpu_sec": 62.72,
+            "proc_utime_sec": 5.02,
+            "proc_stime_sec": 57.7,
+            "proc_cpu_pct_of_1core": 65.7,
+            "cpu_ms_per_frame": 1695.14,
+            "thread_groups_cpu_sec": {
+              "Other": 56.53,
+              "Audio": 3.24,
+              "UnityMain": 2.38,
+              "UnityWorkers": 0.39,
+              "Binder": 0.05
+            },
+            "thread_groups_cpu_pct": {
+              "Other": 59.2,
+              "Audio": 3.4,
+              "UnityMain": 2.5,
+              "UnityWorkers": 0.4,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "Thread-4",
+                "tid": "27374",
+                "cpu_sec": 55.19,
+                "cpu_pct": 57.8
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "27383",
+                "cpu_sec": 2.55,
+                "cpu_pct": 2.7
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "27332",
+                "cpu_sec": 2.07,
+                "cpu_pct": 2.2
+              },
+              {
+                "comm": "Thread-5",
+                "tid": "27405",
+                "cpu_sec": 0.75,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "27385",
+                "cpu_sec": 0.69,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "k.redux.modmenu",
+                "tid": "27317",
+                "cpu_sec": 0.5,
+                "cpu_pct": 0.5
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "27355",
+                "cpu_sec": 0.39,
+                "cpu_pct": 0.4
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "27380",
+                "cpu_sec": 0.31,
+                "cpu_pct": 0.3
+              },
+              {
+                "comm": "AChoreographer_",
+                "tid": "27377",
+                "cpu_sec": 0.05,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:27317_2",
+                "tid": "27328",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Filter1",
+                "tid": "27376",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:27317_3",
+                "tid": "27329",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 726.65,
+          "mem_post_load_pss_mb": 828.81,
+          "mem_mid_pss_mb": 814.76,
+          "mem_end_pss_mb": 815.35,
+          "mem_end_rss_mb": 1044.38,
+          "mem_end_native_mb": 60.79,
+          "own_pid_warnings": {
+            "own_pids": [
+              "27317"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 7964,
+            "SetConstantBuffer": 246,
+            "SwappyDisplayManager": 2,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1187,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "official_clean": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V74 80-Core Processor;BogoMIPS:                                5192.26;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 4.45,
+          "boot_cold_sec": 49.18,
+          "warm_wall_sec": 0.194,
+          "warm_am_total_ms": null,
+          "warm_same_pid": true,
+          "map_load_sec": 175.73,
+          "entered": true,
+          "bench_wall_sec": 80.0,
+          "sf_frame_delta": 82,
+          "sf_fps": 1.025,
+          "sf_avg_ms": 975.61,
+          "watcher_stats": {
+            "count": 79,
+            "avg_fps": 0.993,
+            "avg_ms": 1007.01,
+            "std_ms": 264.91,
+            "min_ms": 117.86,
+            "p50_ms": 1014.86,
+            "p90_ms": 1256.98,
+            "p95_ms": 1305.14,
+            "p99_ms": 1740.93,
+            "p999_ms": 1740.93,
+            "max_ms": 1866.3,
+            "one_pct_low_fps": 0.536,
+            "one_pct_low_ms": 1866.3,
+            "jank_gt100_count": 79,
+            "jank_gt250_count": 76,
+            "jank_gt500_count": 76,
+            "jank_gt1000_count": 43,
+            "jank_gt500_total_ms": 79182.9,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              3,
+              0,
+              33,
+              43
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 80.0,
+            "proc_cpu_sec": 66.59,
+            "proc_utime_sec": 5.78,
+            "proc_stime_sec": 60.81,
+            "proc_cpu_pct_of_1core": 83.2,
+            "cpu_ms_per_frame": 812.07,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 59.47,
+              "Audio": 2.77,
+              "UnityMain": 2.62,
+              "Other": 1.2,
+              "UnityWorkers": 0.65,
+              "Binder": 0.05
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 74.3,
+              "Audio": 3.5,
+              "UnityMain": 3.3,
+              "Other": 1.5,
+              "UnityWorkers": 0.8,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "3083",
+                "cpu_sec": 59.47,
+                "cpu_pct": 74.3
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "3009",
+                "cpu_sec": 2.62,
+                "cpu_pct": 3.3
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "3086",
+                "cpu_sec": 2.05,
+                "cpu_pct": 2.6
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "3088",
+                "cpu_sec": 0.72,
+                "cpu_pct": 0.9
+              },
+              {
+                "comm": "Thread-4",
+                "tid": "3123",
+                "cpu_sec": 0.64,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "3059",
+                "cpu_sec": 0.64,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": ".Studio.Rampage",
+                "tid": "2992",
+                "cpu_sec": 0.53,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "binder:2992_3",
+                "tid": "3005",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "3061",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:2992_5",
+                "tid": "3048",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:2992_2",
+                "tid": "3004",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "CloudJob.Worker",
+                "tid": "3113",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 853.22,
+          "mem_post_load_pss_mb": 982.17,
+          "mem_mid_pss_mb": 968.57,
+          "mem_end_pss_mb": 969.57,
+          "mem_end_rss_mb": 1193.62,
+          "mem_end_native_mb": 57.52,
+          "own_pid_warnings": {
+            "own_pids": [
+              "2992"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 7744,
+            "unity_W_lines": 9151,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 726,
+            "GLSL_Vertex_Uniform": 480,
+            "GLSL_Fragment_Uniform": 1794,
+            "NavMesh_Warning": 44,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        }
+      }
+    }
+  },
+  "multimap_4way": {
+    "nightclub": {
+      "order": [
+        "official_clean",
+        "v1_6",
+        "v1_7",
+        "v1_8"
+      ],
+      "builds": {
+        "official_clean": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              INTEL(R) XEON(R) PLATINUM 8573C;BogoMIPS:                                4600.00;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 12.22,
+          "boot_cold_sec": 62.12,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 206.48,
+          "entered": true,
+          "bench_wall_sec": 55.69,
+          "sf_frame_delta": 32,
+          "sf_fps": 0.575,
+          "sf_avg_ms": 1739.13,
+          "watcher_stats": {
+            "count": 30,
+            "avg_fps": 0.559,
+            "avg_ms": 1788.73,
+            "std_ms": 250.13,
+            "min_ms": 592.52,
+            "p50_ms": 1798.27,
+            "p90_ms": 1955.71,
+            "p95_ms": 1963.69,
+            "p99_ms": 2110.42,
+            "p999_ms": 2110.42,
+            "max_ms": 2111.66,
+            "one_pct_low_fps": 0.474,
+            "one_pct_low_ms": 2111.66,
+            "jank_gt100_count": 30,
+            "jank_gt250_count": 30,
+            "jank_gt500_count": 30,
+            "jank_gt1000_count": 29,
+            "jank_gt500_total_ms": 53661.8,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              29
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 55.69,
+            "proc_cpu_sec": 50.44,
+            "proc_utime_sec": 9.06,
+            "proc_stime_sec": 41.38,
+            "proc_cpu_pct_of_1core": 90.6,
+            "cpu_ms_per_frame": 1576.25,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 42.93,
+              "UnityMain": 2.49,
+              "Audio": 2.34,
+              "Other": 1.79,
+              "UnityWorkers": 0.88,
+              "Binder": 0.05
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 77.1,
+              "UnityMain": 4.5,
+              "Audio": 4.2,
+              "Other": 3.2,
+              "UnityWorkers": 1.6,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "3772",
+                "cpu_sec": 42.93,
+                "cpu_pct": 77.1
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "3737",
+                "cpu_sec": 2.49,
+                "cpu_pct": 4.5
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "3775",
+                "cpu_sec": 1.6,
+                "cpu_pct": 2.9
+              },
+              {
+                "comm": ".Studio.Rampage",
+                "tid": "3697",
+                "cpu_sec": 0.9,
+                "cpu_pct": 1.6
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "3747",
+                "cpu_sec": 0.88,
+                "cpu_pct": 1.6
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "4093",
+                "cpu_sec": 0.84,
+                "cpu_pct": 1.5
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "3777",
+                "cpu_sec": 0.74,
+                "cpu_pct": 1.3
+              },
+              {
+                "comm": "Thread-8",
+                "tid": "3750",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:3697_7",
+                "tid": "4887",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:3697_2",
+                "tid": "3742",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:3697_1",
+                "tid": "3718",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "3749",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 859.4,
+          "mem_post_load_pss_mb": 1052.17,
+          "mem_mid_pss_mb": 1053.2,
+          "mem_end_pss_mb": 1052.39,
+          "mem_end_rss_mb": 1275.55,
+          "mem_end_native_mb": 57.99,
+          "own_pid_warnings": {
+            "own_pids": [
+              "3697"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 6336,
+            "unity_W_lines": 15591,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 594,
+            "GLSL_Vertex_Uniform": 1067,
+            "GLSL_Fragment_Uniform": 2801,
+            "NavMesh_Warning": 108,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_6": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              INTEL(R) XEON(R) PLATINUM 8573C;BogoMIPS:                                4600.00;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.61,
+          "boot_cold_sec": 103.56,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 108.58,
+          "entered": true,
+          "bench_wall_sec": 57.25,
+          "sf_frame_delta": 22,
+          "sf_fps": 0.384,
+          "sf_avg_ms": 2604.17,
+          "watcher_stats": {
+            "count": 21,
+            "avg_fps": 0.371,
+            "avg_ms": 2695.91,
+            "std_ms": 326.9,
+            "min_ms": 1355.3,
+            "p50_ms": 2771.41,
+            "p90_ms": 2921.64,
+            "p95_ms": 3021.99,
+            "p99_ms": 3021.99,
+            "p999_ms": 3021.99,
+            "max_ms": 3045.17,
+            "one_pct_low_fps": 0.328,
+            "one_pct_low_ms": 3045.17,
+            "jank_gt100_count": 21,
+            "jank_gt250_count": 21,
+            "jank_gt500_count": 21,
+            "jank_gt1000_count": 21,
+            "jank_gt500_total_ms": 56614.1,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              21
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 57.25,
+            "proc_cpu_sec": 47.36,
+            "proc_utime_sec": 14.25,
+            "proc_stime_sec": 33.11,
+            "proc_cpu_pct_of_1core": 82.7,
+            "cpu_ms_per_frame": 2152.73,
+            "thread_groups_cpu_sec": {
+              "Other": 33.01,
+              "UnityMain": 11.3,
+              "Audio": 2.34,
+              "UnityWorkers": 0.67,
+              "Binder": 0.04,
+              "GC_Runtime": 0.01
+            },
+            "thread_groups_cpu_pct": {
+              "Other": 57.7,
+              "UnityMain": 19.7,
+              "Audio": 4.1,
+              "UnityWorkers": 1.2,
+              "Binder": 0.1,
+              "GC_Runtime": 0.0
+            },
+            "top_threads": [
+              {
+                "comm": "Thread-4",
+                "tid": "10808",
+                "cpu_sec": 31.32,
+                "cpu_pct": 54.7
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "10775",
+                "cpu_sec": 11.14,
+                "cpu_pct": 19.5
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "10817",
+                "cpu_sec": 1.68,
+                "cpu_pct": 2.9
+              },
+              {
+                "comm": "Thread-5",
+                "tid": "10839",
+                "cpu_sec": 0.91,
+                "cpu_pct": 1.6
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "10742",
+                "cpu_sec": 0.7,
+                "cpu_pct": 1.2
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "10789",
+                "cpu_sec": 0.67,
+                "cpu_pct": 1.2
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "10819",
+                "cpu_sec": 0.66,
+                "cpu_pct": 1.2
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "10814",
+                "cpu_sec": 0.16,
+                "cpu_pct": 0.3
+              },
+              {
+                "comm": "AChoreographer_",
+                "tid": "10811",
+                "cpu_sec": 0.05,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:10742_5",
+                "tid": "10783",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:10742_6",
+                "tid": "11664",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:10742_1",
+                "tid": "10752",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 739.64,
+          "mem_post_load_pss_mb": 961.99,
+          "mem_mid_pss_mb": 969.61,
+          "mem_end_pss_mb": 974.35,
+          "mem_end_rss_mb": 1201.12,
+          "mem_end_native_mb": 77.83,
+          "own_pid_warnings": {
+            "own_pids": [
+              "10742"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 13496,
+            "SetConstantBuffer": 254,
+            "SwappyDisplayManager": 2,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 2554,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_7": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              INTEL(R) XEON(R) PLATINUM 8573C;BogoMIPS:                                4600.00;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.58,
+          "boot_cold_sec": 40.65,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 38.87,
+          "entered": true,
+          "bench_wall_sec": 57.35,
+          "sf_frame_delta": 157,
+          "sf_fps": 2.737,
+          "sf_avg_ms": 365.36,
+          "watcher_stats": {
+            "count": 152,
+            "avg_fps": 2.651,
+            "avg_ms": 377.15,
+            "std_ms": 119.34,
+            "min_ms": 124.04,
+            "p50_ms": 371.7,
+            "p90_ms": 518.91,
+            "p95_ms": 542.03,
+            "p99_ms": 617.3,
+            "p999_ms": 633.18,
+            "max_ms": 644.06,
+            "one_pct_low_fps": 1.566,
+            "one_pct_low_ms": 638.62,
+            "jank_gt100_count": 152,
+            "jank_gt250_count": 119,
+            "jank_gt500_count": 32,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 17151.5,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              33,
+              87,
+              32,
+              0
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 57.35,
+            "proc_cpu_sec": 58.53,
+            "proc_utime_sec": 21.17,
+            "proc_stime_sec": 37.36,
+            "proc_cpu_pct_of_1core": 102.1,
+            "cpu_ms_per_frame": 372.8,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 38.63,
+              "UnityMain": 11.69,
+              "UnityWorkers": 4.01,
+              "Audio": 2.66,
+              "Other": 1.68,
+              "Binder": 0.11
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 67.4,
+              "UnityMain": 20.4,
+              "UnityWorkers": 7.0,
+              "Audio": 4.6,
+              "Other": 2.9,
+              "Binder": 0.2
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "16767",
+                "cpu_sec": 38.63,
+                "cpu_pct": 67.4
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "16736",
+                "cpu_sec": 11.69,
+                "cpu_pct": 20.4
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "16748",
+                "cpu_sec": 4.01,
+                "cpu_pct": 7.0
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "16770",
+                "cpu_sec": 1.95,
+                "cpu_pct": 3.4
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "16791",
+                "cpu_sec": 0.8,
+                "cpu_pct": 1.4
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "16704",
+                "cpu_sec": 0.78,
+                "cpu_pct": 1.4
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "16772",
+                "cpu_sec": 0.71,
+                "cpu_pct": 1.2
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "16750",
+                "cpu_sec": 0.1,
+                "cpu_pct": 0.2
+              },
+              {
+                "comm": "binder:16704_3",
+                "tid": "16717",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:16704_2",
+                "tid": "16716",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:16704_1",
+                "tid": "16715",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:16704_5",
+                "tid": "16742",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 736.0,
+          "mem_post_load_pss_mb": 963.01,
+          "mem_mid_pss_mb": 963.65,
+          "mem_end_pss_mb": 965.64,
+          "mem_end_rss_mb": 1193.49,
+          "mem_end_native_mb": 71.44,
+          "own_pid_warnings": {
+            "own_pids": [
+              "16704"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 7963,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1676,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_8": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              INTEL(R) XEON(R) PLATINUM 8573C;BogoMIPS:                                4600.00;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.59,
+          "boot_cold_sec": 40.61,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 40.56,
+          "entered": true,
+          "bench_wall_sec": 54.66,
+          "sf_frame_delta": 159,
+          "sf_fps": 2.909,
+          "sf_avg_ms": 343.76,
+          "watcher_stats": {
+            "count": 155,
+            "avg_fps": 2.85,
+            "avg_ms": 350.94,
+            "std_ms": 142.18,
+            "min_ms": 82.47,
+            "p50_ms": 358.67,
+            "p90_ms": 517.24,
+            "p95_ms": 539.16,
+            "p99_ms": 583.31,
+            "p999_ms": 587.77,
+            "max_ms": 626.27,
+            "one_pct_low_fps": 1.647,
+            "one_pct_low_ms": 607.02,
+            "jank_gt100_count": 150,
+            "jank_gt250_count": 104,
+            "jank_gt500_count": 30,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 15924.6,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              5,
+              46,
+              74,
+              30,
+              0
+            ]
+          },
+          "dcmod_perf_session": {
+            "scene": 2,
+            "total_frames": 197,
+            "avg_ms": 384.3,
+            "p50": 424.6,
+            "p90": 528.6,
+            "p95": 548.7,
+            "p99": 649.6,
+            "p999": 981.8,
+            "max": 999.4,
+            "low1_fps": 1.01,
+            "hist": [
+              0,
+              0,
+              0,
+              0,
+              53,
+              109,
+              35,
+              0
+            ]
+          },
+          "dcmod_overhead_samples": [
+            {
+              "scene": 2,
+              "frames": 10,
+              "mod_upd_orig_us": 7123.1,
+              "mod_upd_wrap_us": 39.4,
+              "mod_gui_orig_us": 2104.5,
+              "mod_gui_wrap_us": 11.8,
+              "gui_calls_f": 23.6,
+              "mui_orig_us": 31.4,
+              "mui_wrap_us": 1.8,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 97.4,
+              "tr_us": 86.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 11,
+              "mod_upd_orig_us": 5497.9,
+              "mod_upd_wrap_us": 59.0,
+              "mod_gui_orig_us": 783.0,
+              "mod_gui_wrap_us": 5.2,
+              "gui_calls_f": 2.91,
+              "mui_orig_us": 26.0,
+              "mui_wrap_us": 2.0,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 14.64,
+              "tr_us": 15.5,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 11,
+              "mod_upd_orig_us": 7032.9,
+              "mod_upd_wrap_us": 37.2,
+              "mod_gui_orig_us": 4676.9,
+              "mod_gui_wrap_us": 17.9,
+              "gui_calls_f": 34.0,
+              "mui_orig_us": 26.3,
+              "mui_wrap_us": 2.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 139.0,
+              "tr_us": 51.5,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 22,
+              "mod_upd_orig_us": 7129.2,
+              "mod_upd_wrap_us": 138.8,
+              "mod_gui_orig_us": 1255.8,
+              "mod_gui_wrap_us": 8.6,
+              "gui_calls_f": 3.0,
+              "mui_orig_us": 27.4,
+              "mui_wrap_us": 2.7,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 15.0,
+              "tr_us": 22.9,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 19,
+              "mod_upd_orig_us": 6200.2,
+              "mod_upd_wrap_us": 410.1,
+              "mod_gui_orig_us": 3464.9,
+              "mod_gui_wrap_us": 7.1,
+              "gui_calls_f": 9.37,
+              "mui_orig_us": 25.4,
+              "mui_wrap_us": 2.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 40.47,
+              "tr_us": 23.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 13,
+              "mod_upd_orig_us": 11160.3,
+              "mod_upd_wrap_us": 40.8,
+              "mod_gui_orig_us": 1100.9,
+              "mod_gui_wrap_us": 26.8,
+              "gui_calls_f": 6.15,
+              "mui_orig_us": 31.8,
+              "mui_wrap_us": 2.1,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 27.62,
+              "tr_us": 20.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 12,
+              "mod_upd_orig_us": 7018.6,
+              "mod_upd_wrap_us": 47.8,
+              "mod_gui_orig_us": 2089.7,
+              "mod_gui_wrap_us": 9.6,
+              "gui_calls_f": 16.5,
+              "mui_orig_us": 31.0,
+              "mui_wrap_us": 2.3,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 69.0,
+              "tr_us": 44.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 11,
+              "mod_upd_orig_us": 6364.3,
+              "mod_upd_wrap_us": 88.1,
+              "mod_gui_orig_us": 1680.5,
+              "mod_gui_wrap_us": 7.4,
+              "gui_calls_f": 15.64,
+              "mui_orig_us": 30.9,
+              "mui_wrap_us": 1.9,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 65.55,
+              "tr_us": 30.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 16,
+              "mod_upd_orig_us": 7142.1,
+              "mod_upd_wrap_us": 72.4,
+              "mod_gui_orig_us": 1722.3,
+              "mod_gui_wrap_us": 6.5,
+              "gui_calls_f": 15.75,
+              "mui_orig_us": 214.7,
+              "mui_wrap_us": 2.2,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 66.0,
+              "tr_us": 34.8,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 21,
+              "mod_upd_orig_us": 4974.5,
+              "mod_upd_wrap_us": 30.1,
+              "mod_gui_orig_us": 1099.7,
+              "mod_gui_wrap_us": 12.5,
+              "gui_calls_f": 5.52,
+              "mui_orig_us": 32.4,
+              "mui_wrap_us": 2.9,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 25.1,
+              "tr_us": 45.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 2,
+              "frames": 12,
+              "mod_upd_orig_us": 13862.4,
+              "mod_upd_wrap_us": 99.0,
+              "mod_gui_orig_us": 1597.0,
+              "mod_gui_wrap_us": 4.3,
+              "gui_calls_f": 7.5,
+              "mui_orig_us": 41.7,
+              "mui_wrap_us": 2.2,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 33.0,
+              "tr_us": 21.3,
+              "tr_l1_pct": 100.0
+            }
+          ],
+          "dcmod_memgc_samples": [
+            {
+              "scene": 2,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.07,
+              "mono_delta_kbs": 97.9,
+              "unity_alloc_mb": 361.91,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.28,
+              "mono_delta_kbs": 41.8,
+              "unity_alloc_mb": 362.07,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.02,
+              "mono_delta_kbs": 151.6,
+              "unity_alloc_mb": 362.06,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.38,
+              "mono_delta_kbs": 70.9,
+              "unity_alloc_mb": 362.13,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 29,
+              "gc_delta": 1,
+              "mono_mb": 15.04,
+              "mono_delta_kbs": -474.7,
+              "unity_alloc_mb": 362.13,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.19,
+              "mono_delta_kbs": 29.7,
+              "unity_alloc_mb": 362.07,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.61,
+              "mono_delta_kbs": 85.2,
+              "unity_alloc_mb": 362.1,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.05,
+              "mono_delta_kbs": 83.9,
+              "unity_alloc_mb": 362.09,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.63,
+              "mono_delta_kbs": 115.5,
+              "unity_alloc_mb": 362.1,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 17.02,
+              "mono_delta_kbs": 78.7,
+              "unity_alloc_mb": 362.15,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 2,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 17.36,
+              "mono_delta_kbs": 69.3,
+              "unity_alloc_mb": 362.14,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            }
+          ],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 54.66,
+            "proc_cpu_sec": 57.39,
+            "proc_utime_sec": 19.78,
+            "proc_stime_sec": 37.61,
+            "proc_cpu_pct_of_1core": 105.0,
+            "cpu_ms_per_frame": 360.94,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 37.58,
+              "UnityMain": 11.53,
+              "UnityWorkers": 3.94,
+              "Audio": 2.46,
+              "Other": 1.75,
+              "Binder": 0.11
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 68.8,
+              "UnityMain": 21.1,
+              "UnityWorkers": 7.2,
+              "Audio": 4.5,
+              "Other": 3.2,
+              "Binder": 0.2
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "22817",
+                "cpu_sec": 37.58,
+                "cpu_pct": 68.8
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "22786",
+                "cpu_sec": 11.53,
+                "cpu_pct": 21.1
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "22798",
+                "cpu_sec": 3.94,
+                "cpu_pct": 7.2
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "22820",
+                "cpu_sec": 1.8,
+                "cpu_pct": 3.3
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "22845",
+                "cpu_sec": 0.84,
+                "cpu_pct": 1.5
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "22748",
+                "cpu_sec": 0.82,
+                "cpu_pct": 1.5
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "22822",
+                "cpu_sec": 0.66,
+                "cpu_pct": 1.2
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "22800",
+                "cpu_sec": 0.07,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:22748_1",
+                "tid": "22758",
+                "cpu_sec": 0.06,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:22748_4",
+                "tid": "22788",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:22748_3",
+                "tid": "22760",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Loading.Preload",
+                "tid": "22824",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 744.52,
+          "mem_post_load_pss_mb": 959.16,
+          "mem_mid_pss_mb": 960.7,
+          "mem_end_pss_mb": 961.89,
+          "mem_end_rss_mb": 1188.57,
+          "mem_end_native_mb": 71.52,
+          "own_pid_warnings": {
+            "own_pids": [
+              "22748"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 8641,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1848,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        }
+      }
+    },
+    "community_center": {
+      "order": [
+        "official_clean",
+        "v1_6",
+        "v1_7",
+        "v1_8"
+      ],
+      "builds": {
+        "official_clean": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V45 96-Core Processor;BogoMIPS:                                5192.19;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 8.23,
+          "boot_cold_sec": 53.3,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 338.5,
+          "entered": true,
+          "bench_wall_sec": 53.13,
+          "sf_frame_delta": 37,
+          "sf_fps": 0.696,
+          "sf_avg_ms": 1436.78,
+          "watcher_stats": {
+            "count": 36,
+            "avg_fps": 0.679,
+            "avg_ms": 1472.66,
+            "std_ms": 188.08,
+            "min_ms": 562.85,
+            "p50_ms": 1465.78,
+            "p90_ms": 1601.03,
+            "p95_ms": 1636.24,
+            "p99_ms": 1793.48,
+            "p999_ms": 1793.48,
+            "max_ms": 1795.15,
+            "one_pct_low_fps": 0.557,
+            "one_pct_low_ms": 1795.15,
+            "jank_gt100_count": 36,
+            "jank_gt250_count": 36,
+            "jank_gt500_count": 36,
+            "jank_gt1000_count": 35,
+            "jank_gt500_total_ms": 53015.9,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              35
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 53.13,
+            "proc_cpu_sec": 52.92,
+            "proc_utime_sec": 5.65,
+            "proc_stime_sec": 47.27,
+            "proc_cpu_pct_of_1core": 99.6,
+            "cpu_ms_per_frame": 1430.27,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 48.13,
+              "UnityMain": 1.68,
+              "Audio": 1.47,
+              "Other": 0.68,
+              "UnityWorkers": 0.65,
+              "Binder": 0.02
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 90.6,
+              "UnityMain": 3.2,
+              "Audio": 2.8,
+              "Other": 1.3,
+              "UnityWorkers": 1.2,
+              "Binder": 0.0
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "3841",
+                "cpu_sec": 48.13,
+                "cpu_pct": 90.6
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "3791",
+                "cpu_sec": 1.68,
+                "cpu_pct": 3.2
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "3843",
+                "cpu_sec": 1.25,
+                "cpu_pct": 2.4
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "3816",
+                "cpu_sec": 0.65,
+                "cpu_pct": 1.2
+              },
+              {
+                "comm": ".Studio.Rampage",
+                "tid": "3757",
+                "cpu_sec": 0.35,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "4076",
+                "cpu_sec": 0.31,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "3846",
+                "cpu_sec": 0.22,
+                "cpu_pct": 0.4
+              },
+              {
+                "comm": "binder:3757_5",
+                "tid": "3940",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Jit thread pool",
+                "tid": "3772",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "3818",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 851.0,
+          "mem_post_load_pss_mb": 1093.44,
+          "mem_mid_pss_mb": 1089.94,
+          "mem_end_pss_mb": 1089.95,
+          "mem_end_rss_mb": 1315.41,
+          "mem_end_native_mb": 78.28,
+          "own_pid_warnings": {
+            "own_pids": [
+              "3757"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 11040,
+            "unity_W_lines": 33228,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 1035,
+            "GLSL_Vertex_Uniform": 1616,
+            "GLSL_Fragment_Uniform": 6652,
+            "NavMesh_Warning": 100,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_6": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V45 96-Core Processor;BogoMIPS:                                5192.19;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 1.81,
+          "boot_cold_sec": 114.47,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 86.61,
+          "entered": true,
+          "bench_wall_sec": 56.9,
+          "sf_frame_delta": 33,
+          "sf_fps": 0.58,
+          "sf_avg_ms": 1724.14,
+          "watcher_stats": {
+            "count": 33,
+            "avg_fps": 0.581,
+            "avg_ms": 1721.12,
+            "std_ms": 272.8,
+            "min_ms": 283.61,
+            "p50_ms": 1746.74,
+            "p90_ms": 1879.95,
+            "p95_ms": 1916.24,
+            "p99_ms": 1947.93,
+            "p999_ms": 1947.93,
+            "max_ms": 1970.12,
+            "one_pct_low_fps": 0.508,
+            "one_pct_low_ms": 1970.12,
+            "jank_gt100_count": 33,
+            "jank_gt250_count": 33,
+            "jank_gt500_count": 32,
+            "jank_gt1000_count": 32,
+            "jank_gt500_total_ms": 56513.2,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+              32
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 56.9,
+            "proc_cpu_sec": 52.47,
+            "proc_utime_sec": 12.58,
+            "proc_stime_sec": 39.89,
+            "proc_cpu_pct_of_1core": 92.2,
+            "cpu_ms_per_frame": 1590.0,
+            "thread_groups_cpu_sec": {
+              "Other": 40.06,
+              "UnityMain": 10.2,
+              "Audio": 1.62,
+              "UnityWorkers": 0.75,
+              "Binder": 0.03
+            },
+            "thread_groups_cpu_pct": {
+              "Other": 70.4,
+              "UnityMain": 17.9,
+              "Audio": 2.8,
+              "UnityWorkers": 1.3,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "Thread-4",
+                "tid": "12388",
+                "cpu_sec": 39.35,
+                "cpu_pct": 69.2
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "12348",
+                "cpu_sec": 10.01,
+                "cpu_pct": 17.6
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "12397",
+                "cpu_sec": 1.28,
+                "cpu_pct": 2.2
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "12369",
+                "cpu_sec": 0.75,
+                "cpu_pct": 1.3
+              },
+              {
+                "comm": "Thread-5",
+                "tid": "12437",
+                "cpu_sec": 0.36,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "12400",
+                "cpu_sec": 0.34,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "12333",
+                "cpu_sec": 0.28,
+                "cpu_pct": 0.5
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "12394",
+                "cpu_sec": 0.19,
+                "cpu_pct": 0.3
+              },
+              {
+                "comm": "binder:12333_4",
+                "tid": "12350",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Filter1",
+                "tid": "12390",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "12371",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "AChoreographer_",
+                "tid": "12391",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 756.24,
+          "mem_post_load_pss_mb": 1121.84,
+          "mem_mid_pss_mb": 1131.86,
+          "mem_end_pss_mb": 1131.74,
+          "mem_end_rss_mb": 1360.74,
+          "mem_end_native_mb": 171.69,
+          "own_pid_warnings": {
+            "own_pids": [
+              "12333"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 15392,
+            "SetConstantBuffer": 260,
+            "SwappyDisplayManager": 2,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 3016,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_7": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V45 96-Core Processor;BogoMIPS:                                5192.19;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 1.83,
+          "boot_cold_sec": 36.81,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 40.03,
+          "entered": true,
+          "bench_wall_sec": 54.48,
+          "sf_frame_delta": 313,
+          "sf_fps": 5.746,
+          "sf_avg_ms": 174.03,
+          "watcher_stats": {
+            "count": 306,
+            "avg_fps": 5.626,
+            "avg_ms": 177.76,
+            "std_ms": 76.48,
+            "min_ms": 71.83,
+            "p50_ms": 178.0,
+            "p90_ms": 282.27,
+            "p95_ms": 338.3,
+            "p99_ms": 395.78,
+            "p999_ms": 443.71,
+            "max_ms": 451.32,
+            "one_pct_low_fps": 2.299,
+            "one_pct_low_ms": 435.05,
+            "jank_gt100_count": 253,
+            "jank_gt250_count": 45,
+            "jank_gt500_count": 0,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 0,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              53,
+              208,
+              45,
+              0,
+              0
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 54.48,
+            "proc_cpu_sec": 57.04,
+            "proc_utime_sec": 18.63,
+            "proc_stime_sec": 38.41,
+            "proc_cpu_pct_of_1core": 104.7,
+            "cpu_ms_per_frame": 182.24,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 34.71,
+              "UnityMain": 14.02,
+              "UnityWorkers": 5.66,
+              "Audio": 1.66,
+              "Other": 0.9,
+              "Binder": 0.1
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 63.7,
+              "UnityMain": 25.7,
+              "UnityWorkers": 10.4,
+              "Audio": 3.0,
+              "Other": 1.7,
+              "Binder": 0.2
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "19022",
+                "cpu_sec": 34.71,
+                "cpu_pct": 63.7
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "18985",
+                "cpu_sec": 14.02,
+                "cpu_pct": 25.7
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "19002",
+                "cpu_sec": 5.66,
+                "cpu_pct": 10.4
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "19025",
+                "cpu_sec": 1.34,
+                "cpu_pct": 2.5
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "18969",
+                "cpu_sec": 0.42,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "19044",
+                "cpu_sec": 0.37,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "19027",
+                "cpu_sec": 0.32,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "19004",
+                "cpu_sec": 0.11,
+                "cpu_pct": 0.2
+              },
+              {
+                "comm": "binder:18969_4",
+                "tid": "18987",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:18969_6",
+                "tid": "19141",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:18969_1",
+                "tid": "18979",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 752.91,
+          "mem_post_load_pss_mb": 1099.35,
+          "mem_mid_pss_mb": 1102.18,
+          "mem_end_pss_mb": 1103.54,
+          "mem_end_rss_mb": 1331.0,
+          "mem_end_native_mb": 163.12,
+          "own_pid_warnings": {
+            "own_pids": [
+              "18969"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 8219,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1740,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_8": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 9V45 96-Core Processor;BogoMIPS:                                5192.19;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 1.77,
+          "boot_cold_sec": 37.19,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 39.84,
+          "entered": true,
+          "bench_wall_sec": 55.28,
+          "sf_frame_delta": 325,
+          "sf_fps": 5.879,
+          "sf_avg_ms": 170.1,
+          "watcher_stats": {
+            "count": 319,
+            "avg_fps": 5.792,
+            "avg_ms": 172.66,
+            "std_ms": 72.82,
+            "min_ms": 74.31,
+            "p50_ms": 175.88,
+            "p90_ms": 266.46,
+            "p95_ms": 296.12,
+            "p99_ms": 396.58,
+            "p999_ms": 458.3,
+            "max_ms": 577.54,
+            "one_pct_low_fps": 2.149,
+            "one_pct_low_ms": 465.27,
+            "jank_gt100_count": 262,
+            "jank_gt250_count": 41,
+            "jank_gt500_count": 1,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 577.5,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              57,
+              221,
+              40,
+              1,
+              0
+            ]
+          },
+          "dcmod_perf_session": {
+            "scene": 3,
+            "total_frames": 371,
+            "avg_ms": 204.0,
+            "p50": 170.5,
+            "p90": 354.1,
+            "p95": 382.6,
+            "p99": 456.9,
+            "p999": 512.9,
+            "max": 870.9,
+            "low1_fps": 1.69,
+            "hist": [
+              0,
+              0,
+              0,
+              7,
+              289,
+              73,
+              2,
+              0
+            ]
+          },
+          "dcmod_overhead_samples": [
+            {
+              "scene": 3,
+              "frames": 23,
+              "mod_upd_orig_us": 5546.7,
+              "mod_upd_wrap_us": 73.5,
+              "mod_gui_orig_us": 1441.7,
+              "mod_gui_wrap_us": 7.1,
+              "gui_calls_f": 12.17,
+              "mui_orig_us": 17.6,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 51.7,
+              "tr_us": 171.3,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 32,
+              "mod_upd_orig_us": 4468.8,
+              "mod_upd_wrap_us": 308.6,
+              "mod_gui_orig_us": 725.2,
+              "mod_gui_wrap_us": 2.9,
+              "gui_calls_f": 2.44,
+              "mui_orig_us": 18.2,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 12.75,
+              "tr_us": 7.1,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 25,
+              "mod_upd_orig_us": 4308.8,
+              "mod_upd_wrap_us": 29.0,
+              "mod_gui_orig_us": 1022.3,
+              "mod_gui_wrap_us": 5.5,
+              "gui_calls_f": 16.08,
+              "mui_orig_us": 46.5,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 67.32,
+              "tr_us": 18.3,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 32,
+              "mod_upd_orig_us": 2704.1,
+              "mod_upd_wrap_us": 311.5,
+              "mod_gui_orig_us": 846.3,
+              "mod_gui_wrap_us": 2.4,
+              "gui_calls_f": 2.44,
+              "mui_orig_us": 16.8,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 12.75,
+              "tr_us": 6.6,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 31,
+              "mod_upd_orig_us": 3639.8,
+              "mod_upd_wrap_us": 44.8,
+              "mod_gui_orig_us": 1272.5,
+              "mod_gui_wrap_us": 7.6,
+              "gui_calls_f": 6.65,
+              "mui_orig_us": 96.0,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 29.58,
+              "tr_us": 9.1,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 27,
+              "mod_upd_orig_us": 4300.7,
+              "mod_upd_wrap_us": 159.9,
+              "mod_gui_orig_us": 581.5,
+              "mod_gui_wrap_us": 2.1,
+              "gui_calls_f": 5.11,
+              "mui_orig_us": 27.6,
+              "mui_wrap_us": 1.9,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 23.44,
+              "tr_us": 7.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 30,
+              "mod_upd_orig_us": 6343.4,
+              "mod_upd_wrap_us": 21.0,
+              "mod_gui_orig_us": 649.2,
+              "mod_gui_wrap_us": 3.2,
+              "gui_calls_f": 7.13,
+              "mui_orig_us": 53.4,
+              "mui_wrap_us": 1.8,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 31.53,
+              "tr_us": 11.3,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 33,
+              "mod_upd_orig_us": 3051.9,
+              "mod_upd_wrap_us": 40.5,
+              "mod_gui_orig_us": 692.7,
+              "mod_gui_wrap_us": 2.8,
+              "gui_calls_f": 6.42,
+              "mui_orig_us": 14.1,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 28.7,
+              "tr_us": 9.0,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 25,
+              "mod_upd_orig_us": 4227.9,
+              "mod_upd_wrap_us": 27.9,
+              "mod_gui_orig_us": 685.9,
+              "mod_gui_wrap_us": 3.4,
+              "gui_calls_f": 11.6,
+              "mui_orig_us": 17.9,
+              "mui_wrap_us": 1.4,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 49.4,
+              "tr_us": 16.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 33,
+              "mod_upd_orig_us": 4556.2,
+              "mod_upd_wrap_us": 13.7,
+              "mod_gui_orig_us": 1170.3,
+              "mod_gui_wrap_us": 2.2,
+              "gui_calls_f": 4.42,
+              "mui_orig_us": 22.4,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 20.7,
+              "tr_us": 8.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 3,
+              "frames": 29,
+              "mod_upd_orig_us": 6652.1,
+              "mod_upd_wrap_us": 45.8,
+              "mod_gui_orig_us": 1142.5,
+              "mod_gui_wrap_us": 1.9,
+              "gui_calls_f": 4.41,
+              "mui_orig_us": 122.7,
+              "mui_wrap_us": 1.7,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 20.66,
+              "tr_us": 7.6,
+              "tr_l1_pct": 100.0
+            }
+          ],
+          "dcmod_memgc_samples": [
+            {
+              "scene": 3,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.64,
+              "mono_delta_kbs": 127.6,
+              "unity_alloc_mb": 368.29,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.98,
+              "mono_delta_kbs": 69.0,
+              "unity_alloc_mb": 368.48,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.79,
+              "mono_delta_kbs": 165.8,
+              "unity_alloc_mb": 368.39,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 29,
+              "gc_delta": 1,
+              "mono_mb": 15.47,
+              "mono_delta_kbs": -470.7,
+              "unity_alloc_mb": 368.42,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.84,
+              "mono_delta_kbs": 76.1,
+              "unity_alloc_mb": 368.2,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.25,
+              "mono_delta_kbs": 80.6,
+              "unity_alloc_mb": 368.35,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.8,
+              "mono_delta_kbs": 110.7,
+              "unity_alloc_mb": 368.39,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 17.37,
+              "mono_delta_kbs": 112.7,
+              "unity_alloc_mb": 368.02,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 18.04,
+              "mono_delta_kbs": 134.9,
+              "unity_alloc_mb": 368.15,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 30,
+              "gc_delta": 1,
+              "mono_mb": 15.56,
+              "mono_delta_kbs": -495.0,
+              "unity_alloc_mb": 368.15,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 3,
+              "gc0": 30,
+              "gc_delta": 0,
+              "mono_mb": 15.82,
+              "mono_delta_kbs": 53.4,
+              "unity_alloc_mb": 367.95,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            }
+          ],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 55.28,
+            "proc_cpu_sec": 56.33,
+            "proc_utime_sec": 19.12,
+            "proc_stime_sec": 37.21,
+            "proc_cpu_pct_of_1core": 101.9,
+            "cpu_ms_per_frame": 173.32,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 33.29,
+              "UnityMain": 14.74,
+              "UnityWorkers": 5.79,
+              "Audio": 1.71,
+              "Other": 0.93,
+              "Binder": 0.1
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 60.2,
+              "UnityMain": 26.7,
+              "UnityWorkers": 10.5,
+              "Audio": 3.1,
+              "Other": 1.7,
+              "Binder": 0.2
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "25020",
+                "cpu_sec": 33.29,
+                "cpu_pct": 60.2
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "24983",
+                "cpu_sec": 14.74,
+                "cpu_pct": 26.7
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "24999",
+                "cpu_sec": 5.79,
+                "cpu_pct": 10.5
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "25023",
+                "cpu_sec": 1.39,
+                "cpu_pct": 2.5
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "25041",
+                "cpu_sec": 0.44,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "24967",
+                "cpu_sec": 0.37,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "25025",
+                "cpu_sec": 0.32,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "25001",
+                "cpu_sec": 0.12,
+                "cpu_pct": 0.2
+              },
+              {
+                "comm": "binder:24967_4",
+                "tid": "24985",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:24967_3",
+                "tid": "24979",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:24967_1",
+                "tid": "24977",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:24967_4",
+                "tid": "24995",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 745.72,
+          "mem_post_load_pss_mb": 1112.56,
+          "mem_mid_pss_mb": 1115.35,
+          "mem_end_pss_mb": 1117.71,
+          "mem_end_rss_mb": 1343.89,
+          "mem_end_native_mb": 163.53,
+          "own_pid_warnings": {
+            "own_pids": [
+              "24967"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 7781,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 1633,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        }
+      }
+    },
+    "supermarket": {
+      "order": [
+        "official_clean",
+        "v1_6",
+        "v1_7",
+        "v1_8"
+      ],
+      "builds": {
+        "official_clean": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 7763 64-Core Processor;BogoMIPS:                                4890.86;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 15.66,
+          "boot_cold_sec": 85.39,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 272.22,
+          "entered": true,
+          "bench_wall_sec": 55.6,
+          "sf_frame_delta": 6,
+          "sf_fps": 0.108,
+          "sf_avg_ms": 9259.26,
+          "watcher_stats": {
+            "count": 6,
+            "avg_fps": 0.117,
+            "avg_ms": 8521.96,
+            "std_ms": 1066.11,
+            "min_ms": 6205.42,
+            "p50_ms": 8835.78,
+            "p90_ms": 9069.51,
+            "p95_ms": 9069.51,
+            "p99_ms": 9069.51,
+            "p999_ms": 9069.51,
+            "max_ms": 9458.25,
+            "one_pct_low_fps": 0.106,
+            "one_pct_low_ms": 9458.25,
+            "jank_gt100_count": 6,
+            "jank_gt250_count": 6,
+            "jank_gt500_count": 6,
+            "jank_gt1000_count": 6,
+            "jank_gt500_total_ms": 51131.8,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 55.6,
+            "proc_cpu_sec": 56.73,
+            "proc_utime_sec": 5.98,
+            "proc_stime_sec": 50.75,
+            "proc_cpu_pct_of_1core": 102.0,
+            "cpu_ms_per_frame": 9455.0,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 52.47,
+              "Audio": 2.03,
+              "Other": 0.83,
+              "UnityMain": 0.77,
+              "UnityWorkers": 0.41,
+              "Binder": 0.02
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 94.4,
+              "Audio": 3.7,
+              "Other": 1.5,
+              "UnityMain": 1.4,
+              "UnityWorkers": 0.7,
+              "Binder": 0.0
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "3888",
+                "cpu_sec": 52.47,
+                "cpu_pct": 94.4
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "3893",
+                "cpu_sec": 1.71,
+                "cpu_pct": 3.1
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "3837",
+                "cpu_sec": 0.77,
+                "cpu_pct": 1.4
+              },
+              {
+                "comm": ".Studio.Rampage",
+                "tid": "3786",
+                "cpu_sec": 0.42,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Thread-4",
+                "tid": "4197",
+                "cpu_sec": 0.41,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "3858",
+                "cpu_sec": 0.41,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "3896",
+                "cpu_sec": 0.32,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "binder:3786_6",
+                "tid": "4001",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 850.87,
+          "mem_post_load_pss_mb": 1109.62,
+          "mem_mid_pss_mb": 1106.6,
+          "mem_end_pss_mb": 1106.97,
+          "mem_end_rss_mb": 1328.54,
+          "mem_end_native_mb": 77.97,
+          "own_pid_warnings": {
+            "own_pids": [
+              "3786"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 4160,
+            "unity_W_lines": 38990,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 390,
+            "GLSL_Vertex_Uniform": 448,
+            "GLSL_Fragment_Uniform": 9108,
+            "NavMesh_Warning": 89,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_6": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 7763 64-Core Processor;BogoMIPS:                                4890.86;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.57,
+          "boot_cold_sec": 183.67,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 150.25,
+          "entered": true,
+          "bench_wall_sec": 66.29,
+          "sf_frame_delta": 17,
+          "sf_fps": 0.256,
+          "sf_avg_ms": 3906.25,
+          "watcher_stats": {
+            "count": 16,
+            "avg_fps": 0.251,
+            "avg_ms": 3978.57,
+            "std_ms": 368.74,
+            "min_ms": 2755.42,
+            "p50_ms": 4023.9,
+            "p90_ms": 4304.88,
+            "p95_ms": 4314.78,
+            "p99_ms": 4314.78,
+            "p999_ms": 4314.78,
+            "max_ms": 4378.28,
+            "one_pct_low_fps": 0.228,
+            "one_pct_low_ms": 4378.28,
+            "jank_gt100_count": 16,
+            "jank_gt250_count": 16,
+            "jank_gt500_count": 16,
+            "jank_gt1000_count": 16,
+            "jank_gt500_total_ms": 63657.0,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              16
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 66.29,
+            "proc_cpu_sec": 62.44,
+            "proc_utime_sec": 21.21,
+            "proc_stime_sec": 41.23,
+            "proc_cpu_pct_of_1core": 94.2,
+            "cpu_ms_per_frame": 3672.94,
+            "thread_groups_cpu_sec": {
+              "Other": 41.16,
+              "UnityMain": 17.06,
+              "Audio": 2.5,
+              "UnityWorkers": 1.56,
+              "Binder": 0.02
+            },
+            "thread_groups_cpu_pct": {
+              "Other": 62.1,
+              "UnityMain": 25.7,
+              "Audio": 3.8,
+              "UnityWorkers": 2.4,
+              "Binder": 0.0
+            },
+            "top_threads": [
+              {
+                "comm": "Thread-4",
+                "tid": "11913",
+                "cpu_sec": 40.22,
+                "cpu_pct": 60.7
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "11880",
+                "cpu_sec": 16.92,
+                "cpu_pct": 25.5
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "11922",
+                "cpu_sec": 1.94,
+                "cpu_pct": 2.9
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "11894",
+                "cpu_sec": 1.56,
+                "cpu_pct": 2.4
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "11924",
+                "cpu_sec": 0.56,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Thread-5",
+                "tid": "12002",
+                "cpu_sec": 0.46,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "11847",
+                "cpu_sec": 0.42,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "11919",
+                "cpu_sec": 0.14,
+                "cpu_pct": 0.2
+              },
+              {
+                "comm": "AChoreographer_",
+                "tid": "11916",
+                "cpu_sec": 0.03,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:11847_2",
+                "tid": "11858",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Filter1",
+                "tid": "11914",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "11896",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 742.75,
+          "mem_post_load_pss_mb": 1051.72,
+          "mem_mid_pss_mb": 1056.59,
+          "mem_end_pss_mb": 1058.64,
+          "mem_end_rss_mb": 1285.1,
+          "mem_end_native_mb": 102.57,
+          "own_pid_warnings": {
+            "own_pids": [
+              "11847"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 15287,
+            "SetConstantBuffer": 232,
+            "SwappyDisplayManager": 2,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 3045,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_7": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 7763 64-Core Processor;BogoMIPS:                                4890.86;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.53,
+          "boot_cold_sec": 55.61,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 49.72,
+          "entered": true,
+          "bench_wall_sec": 56.2,
+          "sf_frame_delta": 88,
+          "sf_fps": 1.566,
+          "sf_avg_ms": 638.57,
+          "watcher_stats": {
+            "count": 84,
+            "avg_fps": 1.496,
+            "avg_ms": 668.29,
+            "std_ms": 76.83,
+            "min_ms": 526.0,
+            "p50_ms": 661.9,
+            "p90_ms": 731.99,
+            "p95_ms": 774.79,
+            "p99_ms": 871.54,
+            "p999_ms": 871.54,
+            "max_ms": 1061.76,
+            "one_pct_low_fps": 0.942,
+            "one_pct_low_ms": 1061.76,
+            "jank_gt100_count": 84,
+            "jank_gt250_count": 84,
+            "jank_gt500_count": 84,
+            "jank_gt1000_count": 1,
+            "jank_gt500_total_ms": 56136.5,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              83,
+              1
+            ]
+          },
+          "dcmod_perf_session": null,
+          "dcmod_overhead_samples": [],
+          "dcmod_memgc_samples": [],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 56.2,
+            "proc_cpu_sec": 65.52,
+            "proc_utime_sec": 29.04,
+            "proc_stime_sec": 36.48,
+            "proc_cpu_pct_of_1core": 116.6,
+            "cpu_ms_per_frame": 744.55,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 37.1,
+              "UnityMain": 14.7,
+              "UnityWorkers": 10.74,
+              "Audio": 2.02,
+              "Other": 0.85,
+              "Binder": 0.06
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 66.0,
+              "UnityMain": 26.2,
+              "UnityWorkers": 19.1,
+              "Audio": 3.6,
+              "Other": 1.5,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "18553",
+                "cpu_sec": 37.1,
+                "cpu_pct": 66.0
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "18523",
+                "cpu_sec": 14.7,
+                "cpu_pct": 26.2
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "18534",
+                "cpu_sec": 10.74,
+                "cpu_pct": 19.1
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "18556",
+                "cpu_sec": 1.66,
+                "cpu_pct": 3.0
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "18491",
+                "cpu_sec": 0.44,
+                "cpu_pct": 0.8
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "18584",
+                "cpu_sec": 0.39,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "18558",
+                "cpu_sec": 0.36,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "binder:18491_1",
+                "tid": "18501",
+                "cpu_sec": 0.04,
+                "cpu_pct": 0.1
+              },
+              {
+                "comm": "binder:18491_5",
+                "tid": "18920",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "18536",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 746.59,
+          "mem_post_load_pss_mb": 1032.65,
+          "mem_mid_pss_mb": 1033.69,
+          "mem_end_pss_mb": 1034.68,
+          "mem_end_rss_mb": 1261.99,
+          "mem_end_native_mb": 94.55,
+          "own_pid_warnings": {
+            "own_pids": [
+              "18491"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 4414,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 788,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        },
+        "v1_8": {
+          "env": {
+            "host_cpu": "CPU(s):                                  4;Model name:                              AMD EPYC 7763 64-Core Processor;BogoMIPS:                                4890.86;NUMA node0 CPU(s):                       0-3;",
+            "guest_cores": "4",
+            "android_api": "35",
+            "device_model": "sdk_gphone64_x86_64"
+          },
+          "install_sec": 2.39,
+          "boot_cold_sec": 48.46,
+          "warm_wall_sec": null,
+          "warm_am_total_ms": null,
+          "warm_same_pid": null,
+          "map_load_sec": 49.43,
+          "entered": true,
+          "bench_wall_sec": 55.93,
+          "sf_frame_delta": 90,
+          "sf_fps": 1.609,
+          "sf_avg_ms": 621.5,
+          "watcher_stats": {
+            "count": 86,
+            "avg_fps": 1.548,
+            "avg_ms": 646.04,
+            "std_ms": 63.26,
+            "min_ms": 473.73,
+            "p50_ms": 629.75,
+            "p90_ms": 734.03,
+            "p95_ms": 748.61,
+            "p99_ms": 812.27,
+            "p999_ms": 812.27,
+            "max_ms": 873.25,
+            "one_pct_low_fps": 1.145,
+            "one_pct_low_ms": 873.25,
+            "jank_gt100_count": 86,
+            "jank_gt250_count": 86,
+            "jank_gt500_count": 85,
+            "jank_gt1000_count": 0,
+            "jank_gt500_total_ms": 55086.1,
+            "histogram_buckets_ms": [
+              "<16.7",
+              "16.7-33.3",
+              "33.3-50",
+              "50-100",
+              "100-250",
+              "250-500",
+              "500-1000",
+              ">1000"
+            ],
+            "histogram_counts": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              85,
+              0
+            ]
+          },
+          "dcmod_perf_session": {
+            "scene": 5,
+            "total_frames": 119,
+            "avg_ms": 645.0,
+            "p50": 626.6,
+            "p90": 713.4,
+            "p95": 755.1,
+            "p99": 821.9,
+            "p999": 1162.2,
+            "max": 2022.6,
+            "low1_fps": 0.63,
+            "hist": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              116,
+              2
+            ]
+          },
+          "dcmod_overhead_samples": [
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 9623.4,
+              "mod_upd_wrap_us": 109.6,
+              "mod_gui_orig_us": 2933.0,
+              "mod_gui_wrap_us": 18.4,
+              "gui_calls_f": 31.25,
+              "mui_orig_us": 15.5,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 128.0,
+              "tr_us": 162.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 8491.7,
+              "mod_upd_wrap_us": 89.7,
+              "mod_gui_orig_us": 1631.4,
+              "mod_gui_wrap_us": 7.2,
+              "gui_calls_f": 11.0,
+              "mui_orig_us": 16.2,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 47.0,
+              "tr_us": 38.5,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 9816.0,
+              "mod_upd_wrap_us": 76.8,
+              "mod_gui_orig_us": 3309.9,
+              "mod_gui_wrap_us": 26.1,
+              "gui_calls_f": 40.5,
+              "mui_orig_us": 20.0,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 165.0,
+              "tr_us": 81.9,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 9517.2,
+              "mod_upd_wrap_us": 78.5,
+              "mod_gui_orig_us": 698.2,
+              "mod_gui_wrap_us": 4.1,
+              "gui_calls_f": 3.25,
+              "mui_orig_us": 21.8,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 16.0,
+              "tr_us": 11.2,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 7,
+              "mod_upd_orig_us": 12052.0,
+              "mod_upd_wrap_us": 172.0,
+              "mod_gui_orig_us": 2277.0,
+              "mod_gui_wrap_us": 13.4,
+              "gui_calls_f": 22.86,
+              "mui_orig_us": 19.3,
+              "mui_wrap_us": 1.8,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 94.43,
+              "tr_us": 55.3,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 11357.9,
+              "mod_upd_wrap_us": 31.0,
+              "mod_gui_orig_us": 1291.6,
+              "mod_gui_wrap_us": 29.0,
+              "gui_calls_f": 14.5,
+              "mui_orig_us": 15.3,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 61.0,
+              "tr_us": 44.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 12780.1,
+              "mod_upd_wrap_us": 76.1,
+              "mod_gui_orig_us": 1358.7,
+              "mod_gui_wrap_us": 9.6,
+              "gui_calls_f": 18.25,
+              "mui_orig_us": 14.5,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 76.0,
+              "tr_us": 45.4,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 13484.0,
+              "mod_upd_wrap_us": 86.4,
+              "mod_gui_orig_us": 1829.9,
+              "mod_gui_wrap_us": 12.3,
+              "gui_calls_f": 23.25,
+              "mui_orig_us": 16.2,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 96.0,
+              "tr_us": 64.7,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 9,
+              "mod_upd_orig_us": 8112.0,
+              "mod_upd_wrap_us": 74.7,
+              "mod_gui_orig_us": 1760.5,
+              "mod_gui_wrap_us": 27.1,
+              "gui_calls_f": 25.11,
+              "mui_orig_us": 15.8,
+              "mui_wrap_us": 1.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 103.44,
+              "tr_us": 49.2,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 10008.8,
+              "mod_upd_wrap_us": 86.6,
+              "mod_gui_orig_us": 2061.3,
+              "mod_gui_wrap_us": 9.1,
+              "gui_calls_f": 21.25,
+              "mui_orig_us": 15.8,
+              "mui_wrap_us": 1.6,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 88.0,
+              "tr_us": 38.8,
+              "tr_l1_pct": 100.0
+            },
+            {
+              "scene": 5,
+              "frames": 8,
+              "mod_upd_orig_us": 9615.1,
+              "mod_upd_wrap_us": 64.9,
+              "mod_gui_orig_us": 1041.1,
+              "mod_gui_wrap_us": 2.6,
+              "gui_calls_f": 2.0,
+              "mui_orig_us": 15.3,
+              "mui_wrap_us": 2.5,
+              "mui_calls_f": 1.0,
+              "tr_calls_f": 11.0,
+              "tr_us": 8.3,
+              "tr_l1_pct": 100.0
+            }
+          ],
+          "dcmod_memgc_samples": [
+            {
+              "scene": 5,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.5,
+              "mono_delta_kbs": 96.1,
+              "unity_alloc_mb": 380.74,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 16.77,
+              "mono_delta_kbs": 53.2,
+              "unity_alloc_mb": 380.92,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.37,
+              "mono_delta_kbs": 117.0,
+              "unity_alloc_mb": 380.92,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.55,
+              "mono_delta_kbs": 37.7,
+              "unity_alloc_mb": 380.97,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 28,
+              "gc_delta": 0,
+              "mono_mb": 17.95,
+              "mono_delta_kbs": 80.5,
+              "unity_alloc_mb": 380.97,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 29,
+              "gc_delta": 1,
+              "mono_mb": 15.49,
+              "mono_delta_kbs": -463.0,
+              "unity_alloc_mb": 380.92,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 15.7,
+              "mono_delta_kbs": 41.9,
+              "unity_alloc_mb": 380.95,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.09,
+              "mono_delta_kbs": 80.1,
+              "unity_alloc_mb": 380.95,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.55,
+              "mono_delta_kbs": 84.3,
+              "unity_alloc_mb": 380.95,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 16.94,
+              "mono_delta_kbs": 79.6,
+              "unity_alloc_mb": 380.99,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            },
+            {
+              "scene": 5,
+              "gc0": 29,
+              "gc_delta": 0,
+              "mono_mb": 17.11,
+              "mono_delta_kbs": 33.5,
+              "unity_alloc_mb": 381.03,
+              "draw": -1,
+              "tris": -1,
+              "setpass": -1,
+              "batches": -1,
+              "gc_alloc_f": -1
+            }
+          ],
+          "cpu_and_energy_proxy": {
+            "wall_sec": 55.93,
+            "proc_cpu_sec": 63.97,
+            "proc_utime_sec": 28.85,
+            "proc_stime_sec": 35.12,
+            "proc_cpu_pct_of_1core": 114.4,
+            "cpu_ms_per_frame": 710.78,
+            "thread_groups_cpu_sec": {
+              "UnityGfxDeviceWorker": 35.74,
+              "UnityMain": 14.19,
+              "UnityWorkers": 11.12,
+              "Audio": 2.05,
+              "Other": 0.79,
+              "Binder": 0.03
+            },
+            "thread_groups_cpu_pct": {
+              "UnityGfxDeviceWorker": 63.9,
+              "UnityMain": 25.4,
+              "UnityWorkers": 19.9,
+              "Audio": 3.7,
+              "Other": 1.4,
+              "Binder": 0.1
+            },
+            "top_threads": [
+              {
+                "comm": "UnityGfxDeviceW",
+                "tid": "24813",
+                "cpu_sec": 35.74,
+                "cpu_pct": 63.9
+              },
+              {
+                "comm": "UnityMain",
+                "tid": "24779",
+                "cpu_sec": 14.19,
+                "cpu_pct": 25.4
+              },
+              {
+                "comm": "Job.Worker 0",
+                "tid": "24794",
+                "cpu_sec": 11.12,
+                "cpu_pct": 19.9
+              },
+              {
+                "comm": "AudioTrack",
+                "tid": "24816",
+                "cpu_sec": 1.72,
+                "cpu_pct": 3.1
+              },
+              {
+                "comm": "edux.modmenu.zh",
+                "tid": "24743",
+                "cpu_sec": 0.39,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "Thread-3",
+                "tid": "24840",
+                "cpu_sec": 0.38,
+                "cpu_pct": 0.7
+              },
+              {
+                "comm": "FMOD stream thr",
+                "tid": "24818",
+                "cpu_sec": 0.33,
+                "cpu_pct": 0.6
+              },
+              {
+                "comm": "binder:24743_1",
+                "tid": "24755",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "Background Job.",
+                "tid": "24796",
+                "cpu_sec": 0.02,
+                "cpu_pct": 0.0
+              },
+              {
+                "comm": "binder:24743_3",
+                "tid": "24757",
+                "cpu_sec": 0.01,
+                "cpu_pct": 0.0
+              }
+            ]
+          },
+          "mem_menu_pss_mb": 739.84,
+          "mem_post_load_pss_mb": 1027.68,
+          "mem_mid_pss_mb": 1030.88,
+          "mem_end_pss_mb": 1031.64,
+          "mem_end_rss_mb": 1256.71,
+          "mem_end_native_mb": 94.22,
+          "own_pid_warnings": {
+            "own_pids": [
+              "24743"
+            ],
+            "other_pid_unity_lines": 0,
+            "unity_E_lines": 0,
+            "unity_W_lines": 4116,
+            "SetConstantBuffer": 0,
+            "SwappyDisplayManager": 0,
+            "Decal_DBuffer_OpenGL": 0,
+            "GLSL_Vertex_Uniform": 716,
+            "GLSL_Fragment_Uniform": 312,
+            "NavMesh_Warning": 0,
+            "crash_count": 0,
+            "crash_samples": []
+          },
+          "cleanup_leftover_pids": {}
+        }
+      }
+    }
+  },
+  "failures_to_rerun_in_round4": [
+    {
+      "job": "ult-evidence-map-office-4way",
+      "slug": "office",
+      "reason": "official_clean crashed emulator when run first; will re-run with official_clean last"
+    },
+    {
+      "job": "ult-evidence-map-gasstation-4way",
+      "slug": "gas_station",
+      "reason": "official_clean crashed emulator when run first; will re-run with official_clean last"
+    },
+    {
+      "job": "ult-evidence-soak-5min-4way",
+      "slug": "convenience_store_soak",
+      "reason": "official_clean crashed emulator when run first; will re-run with official_clean last"
+    }
+  ]
+}
