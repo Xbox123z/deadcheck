@@ -19,6 +19,7 @@ jobs:
         run: |
           curl -L --fail -o v184.apk "https://github.com/Xbox123z/deadcheck/releases/download/v1.8.4-zh/DeadCheck-1.04.2-ZH-Mod-v1.8.4-compat.apk"
           curl -L --fail -o v183.apk "https://github.com/Xbox123z/deadcheck/releases/download/v1.8.3-zh/DeadCheck-1.04.2-ZH-Mod-v1.8.3-compat.apk"
+          curl -L --fail -o v182.apk "https://github.com/Xbox123z/deadcheck/releases/download/v1.8.2-zh/DeadCheck-1.04.2-ZH-Mod-v1.8.2-compat.apk"
           ls -l v183.apk v184.apk
           sha256sum v183.apk v184.apk
       - name: Run emulator crash QA A/B/C
@@ -34,11 +35,11 @@ jobs:
           disk-size: 8192M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash qa-crash-v184.sh
+          script: bash qa-crash-v184b.sh
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: qa-crash-v184-evidence
-          path: qa-out
+          path: qa-out2
           if-no-files-found: warn
