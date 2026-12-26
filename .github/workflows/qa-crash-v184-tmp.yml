@@ -35,11 +35,11 @@ jobs:
           disk-size: 8192M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash qa-crash-v184b.sh
+          script: bash qa-crash-v184c.sh
       - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: qa-crash-v184-evidence
-          path: qa-out2
+          path: qa-out3
           if-no-files-found: warn
