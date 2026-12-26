@@ -59,7 +59,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-PKG = "com.deadcheck.redux.modmenu.zh"
+import os
+PKG = os.environ.get("DC_PKG", "com.deadcheck.redux.modmenu.zh")
 ACTIVITY = "com.deadcheck.mod.DcMainActivity"
 COMPONENT = f"{PKG}/{ACTIVITY}"
 
