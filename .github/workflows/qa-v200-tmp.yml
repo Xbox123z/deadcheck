@@ -1,0 +1,49 @@
+name: qa-v200-tmp
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Temporary QA release tag"
+        required: true
+        default: "qa-tmp-v200-p2"
+      apk_name:
+        description: "APK asset filename"
+        required: true
+        default: "DeadCheck-1.04.2-ZH-Mod-v2.0.0-p2-qa.apk"
+      script_name:
+        description: "QA script filename"
+        required: true
+        default: "qa_v200_p2.sh"
+permissions:
+  contents: read
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download QA Assets
+        run: |
+          curl -L --fail -o dc.apk "https://github.com/Xbox123z/deadcheck/releases/download/${{ inputs.tag }}/${{ inputs.apk_name }}"
+          curl -L --fail -o qa.sh "https://github.com/Xbox123z/deadcheck/releases/download/${{ inputs.tag }}/${{ inputs.script_name }}"
+          sha256sum dc.apk; ls -l
+      - name: Run emulator QA
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash qa.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qa-v200-out
+          path: qa-out
